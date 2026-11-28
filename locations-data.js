@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-11-28T09:16:34.510Z.
+// Généré le 2026-11-28T21:12:58.565Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -28787,6 +28787,215 @@ window.STATIC_LOCATIONS = [
     ],
     "officialLink": "https://www.masterfang.com.tw/?srsltid=AYCX9vKBQmdjwo4EZc3Hm8OdLxlHF-UREVrY--oJiBHFc3oBkpBPrfk7",
     "ytId": "3B10GwvJxOU"
+  },
+  {
+    "id": "new-manual-1795893979089-im7nj1",
+    "name": "Château de Prunay",
+    "group": "BTS",
+    "member": "Jungkook",
+    "country": "France",
+    "category": "Photoshoot Location",
+    "year": "2026",
+    "address": "25 Rue de Prunay, 78430 Louveciennes, France",
+    "lat": 48.87322505,
+    "lng": 2.1152276,
+    "city": "Louveciennes",
+    "img": "images/admin-upload-new-manual-1795893979089-im7nj1-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect Private Property"
+        },
+        "text": {
+          "en": "Because Château de Prunay is a private event venue and not a public museum, you cannot simply walk onto the grounds or enter the building for sightseeing or photos. Access is strictly limited to booked private events, corporate functions, or scheduled productions."
+        }
+      },
+      {
+        "title": {
+          "en": "Explore Historic Louveciennes"
+        },
+        "text": {
+          "en": "Even without stepping inside the château gates, the surrounding town of Louveciennes is well worth a day trip from Paris. Famous for inspiring Impressionist painters like Camille Pissarro and Alfred Sisley, the village offers charming historic streets, the Aqueduct of Louveciennes, and peaceful walks along the Seine."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with Versailles or Saint-Germain-en-Laye"
+        },
+        "text": {
+          "en": "Since Louveciennes sits right between two major royal towns, you can easily combine a scenic pass by the estate's neighborhood with a full visit to the Palace of Versailles or the Château de Saint-Germain-en-Laye, both just a short drive or bus ride away."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Tucked away in the leafy, affluent commune of Louveciennes in the Yvelines department—just west of Paris near Versailles—Château de Prunay is an elegant 19th-century French estate. Surrounded by a serene, 7-hectare wooded park, the property exudes classic aristocratic charm with its refined neoclassical facade, grand interiors, and manicured grounds. Rather than operating as a traditional public museum, the château functions today as an exclusive private and corporate venue, hosting high-end weddings, receptions, seminars, and luxury fashion productions.</p><!--stss:footsteps--><p>In November 2026, Jungkook stepped into the timeless grandeur of Château de Prunay for a high-fashion Vogue Korea editorial in collaboration with Chanel Beauty. With the striking images shared online around November 25, 2026, the shoot paired Jungkook's modern, magnetic presence with the classical French architecture and secluded woodland atmosphere of the estate. The editorial quickly captured global attention across social media, showcasing a sophisticated, cinematic side of Jungkook set against one of the Île-de-France region's most picturesque private châteaux.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "From Paris, take the Transilien Line L train from Gare Saint-Lazare directly to Louveciennes station (roughly 30 minutes). From the station, the estate's exterior gates are about a 15-minute walk or a quick 5-minute taxi/Uber ride."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Closed to the general public. The estate is only accessible by private reservation for weddings, corporate seminars, and commercial shoots."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The surrounding public roads in Louveciennes are paved, though some residential streets can be sloped. For guests attending a private event on-site, accessibility arrangements for the 19th-century building and park grounds should be confirmed directly with the venue's management in advance."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "naverLink": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "instagramUrl": "https://www.instagram.com/p/DgOcuNPSmbW/",
+    "officialLink": "https://chateaudeprunay.fr/",
+    "imgCredit": "Henry Salomé / CC BY-SA 3.0",
+    "episodeLink": "https://www.vogue.co.kr/2026/11/25/%ec%9e%90%ec%9c%a0%ec%9d%98-%ed%96%a5%ea%b8%b0-%ec%a0%95%ea%b5%ad/",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1795893979089-im7nj1-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.3659,
+            "y": 0.7079,
+            "member": "Jungkook"
+          }
+        ]
+      },
+      {
+        "url": "images/admin-upload-new-manual-1795893979089-im7nj1-recreated-1.jpg",
+        "markers": [
+          {
+            "x": 0.3268,
+            "y": 0.6058,
+            "member": "Jungkook"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "new-manual-1795898176768-vbtr2t",
+    "name": "Gang Yuan Beef Noodle Restaurant (銘邦港園牛肉麵)",
+    "group": "BTS",
+    "member": "Jin, J-Hope, V, Jungkook",
+    "country": "Taiwan",
+    "city": "Kaohsiung",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "No. 55, Dacheng St, Nanduan Village, Yancheng District, Kaohsiung City, 803, Taiwan (高雄市鹽埕區大成街55號).",
+    "lat": 22.6215931,
+    "lng": 120.2872946,
+    "img": "images/admin-upload-new-manual-1795898176768-vbtr2t-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Order Like a Local"
+        },
+        "text": {
+          "en": "The menu is famously focused. Choose between the Beef Noodle Soup (Niuroumian / 牛肉湯麵) or the Dry Mixed Beef Noodles (Niurou Banmian / 牛肉拌麵), which comes with a side bowl of their signature clear broth. Don't skip the jars of freshly minced garlic and house chili oil on the table—adding a spoonful elevates the flavor completely."
+        }
+      },
+      {
+        "title": {
+          "en": "Beat the Queue"
+        },
+        "text": {
+          "en": "Even before BTS's visit, Gang Yuan regularly drew long lines of locals and travelers. To avoid a lengthy wait, aim to arrive right around opening (10:30 AM) or during the mid-afternoon lull between 2:00 PM and 4:30 PM."
+        }
+      },
+      {
+        "title": {
+          "en": "Bring Cash & Explore Yancheng"
+        },
+        "text": {
+          "en": "Traditional local noodle shops in Kaohsiung typically operate on a cash-only basis (New Taiwan Dollars / TWD). After your meal, take advantage of the location by strolling over to the nearby Love River or the Pier-2 Art Center, both just a short walk away."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Established in the 1950s in Kaohsiung's historic Yancheng District, Gang Yuan Beef Noodle Restaurant is a legendary culinary institution beloved by generations of locals. Unlike the heavy, dark soy-braised beef noodles commonly found in northern Taiwan, Gang Yuan is famous for its distinct, lighter broth—simmered to a rich, savory clarity—paired with thick, chewy noodles and tender chunks of beef. Unpretentious, bustling, and fast-paced, the dining room embodies the authentic, no-frills charm of classic Taiwanese comfort food.</p><!--stss:footsteps--><p>On November 22, 2026, during their stay in Kaohsiung, the members traded upscale dining rooms for one of the city's most iconic local eateries. Taehyung shared candid photos of Jin and Jungkook happily digging into their bowls at Gang Yuan Beef Noodle Restaurant. Shortly afterward, J-Hope also posted a photo of the restaurant, confirming that he was right there with them. The relaxed group meal offered fans a heartwarming glimpse of the members unwinding together and diving headfirst into authentic Taiwanese local cuisine.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the Kaohsiung Light Rail (LRT) to Love Pier Station (真愛碼頭站) and walk about 5 minutes, or take the Kaohsiung MRT Orange Line to Yanchengpu Station (鹽埕埔站, Exit 4) for an easy 8-minute walk through the historic neighborhood."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 10:30 AM to 8:00 PM. Free to enter; bowls of beef noodles are very affordable (generally around 120–150 TWD)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The restaurant features a street-level entrance into a bustling ground-floor dining area. While wheelchair users can access the main floor, the tables are closely spaced, making it much easier to navigate during off-peak hours."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1795898176768-vbtr2t-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.2591,
+            "y": 0.4683,
+            "member": "Jin"
+          },
+          {
+            "x": 0.6133,
+            "y": 0.4496,
+            "member": "Jungkook"
+          }
+        ]
+      }
+    ],
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "imgCredit": "AI-generated illustrative image",
+    "tweetUrl": "https://x.com/9123kv/status/2125530929506697386",
+    "officialLink": "https://www.openrice.com/en/kaohsiung-pingtung/r-gang-yuan-beef-noodle-restaurant-yancheng-district-taiwanese-light-food-r154541"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
