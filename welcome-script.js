@@ -234,6 +234,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateLangUI();
 
+    // Icone "oeil" afficher/masquer le mot de passe (demande du 29/11/2026, "ajoute un
+    // icone oeil dans la barre du mot de passe... quand on clique dessus ça affiche le
+    // mot de passe") — un seul bouton générique pour les 3 champs mot de passe de ce
+    // modal (Log in, Account - password et confirm password), voir .password-field-wrap/
+    // .password-toggle-btn dans welcome-style.css. Le bouton suit toujours directement
+    // son <input> dans le HTML (même div .password-field-wrap), d'où previousElementSibling
+    // plutôt qu'un id par champ.
+    const EYE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_OFF_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.27 21.27 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 7 11 7a21.27 21.27 0 0 1-3.22 4.36M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+    document.querySelectorAll('.password-toggle-btn').forEach(btn => {
+        btn.innerHTML = EYE_ICON;
+        btn.addEventListener('click', () => {
+            const input = btn.previousElementSibling;
+            if (!input) return;
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.innerHTML = show ? EYE_OFF_ICON : EYE_ICON;
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        });
+    });
+
     // Rendre la timeline (stepper) cliquable pour revenir en arrière
     for(let i=1; i<=4; i++) {
         const stepBtn = document.getElementById('step-btn-' + i);

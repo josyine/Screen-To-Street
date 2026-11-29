@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="welcome-style.css?v=20261102" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="welcome-style.css?v=20261129" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <!-- Onboarding de Mei (demande du 03/10/2026), mobile uniquement — voir mei-onboarding.css/
      .js et la note dans welcome-script.js (.open-auth-btn). Chargé ici seulement, jamais sur
      les autres pages du site. -->
@@ -281,7 +281,7 @@
                 <div class="input-group"><label><span data-i18n="emailOrUsernameLabel">Email or username</span> <span style="color:#D42759;">*</span></label><input type="text" id="login-email" class="field-input" placeholder="jane.doe@example.com or janedoe99" required></div>
                 <div class="input-group">
                     <label><span data-i18n="password">Password</span> <span style="color:#D42759;">*</span></label>
-                    <input type="password" id="login-password" class="field-input" placeholder="••••••••" required>
+                    <div class="password-field-wrap"><input type="password" id="login-password" class="field-input" placeholder="••••••••" required><button type="button" class="password-toggle-btn" aria-label="Show password"></button></div>
                 </div>
                 <div style="text-align:right; margin-bottom:16px; margin-top:-6px;">
                     <a href="#" id="forgot-password-link" style="font-size:11.5px; color:#D42759; font-weight:600;" data-i18n="forgotPassword">Forgot password?</a>
@@ -318,8 +318,8 @@
                 <h2 data-i18n="step1Title">Account</h2>
                 <p data-i18n="emailCheck">Create your account with an email and password.</p>
                 <div class="input-group"><label><span data-i18n="emailLabel">Email address</span> <span style="color:#D42759;">*</span></label><input type="email" id="user-email" class="field-input" placeholder="jane.doe@example.com" required></div>
-                <div class="input-group"><label><span data-i18n="password">Password</span> <span style="color:#D42759;">*</span></label><input type="password" id="user-password" class="field-input" minlength="6" placeholder="••••••••" required></div>
-                <div class="input-group"><label><span data-i18n="confirmPassword">Confirm password</span> <span style="color:#D42759;">*</span></label><input type="password" id="user-password-confirm" class="field-input" minlength="6" placeholder="••••••••" required></div>
+                <div class="input-group"><label><span data-i18n="password">Password</span> <span style="color:#D42759;">*</span></label><div class="password-field-wrap"><input type="password" id="user-password" class="field-input" minlength="6" placeholder="••••••••" required><button type="button" class="password-toggle-btn" aria-label="Show password"></button></div></div>
+                <div class="input-group"><label><span data-i18n="confirmPassword">Confirm password</span> <span style="color:#D42759;">*</span></label><div class="password-field-wrap"><input type="password" id="user-password-confirm" class="field-input" minlength="6" placeholder="••••••••" required><button type="button" class="password-toggle-btn" aria-label="Show password"></button></div></div>
                 <button class="pay-btn" id="btn-to-step2" data-i18n="btnContinue">Continue</button>
                 <p class="terms" style="margin-top:14px;">
                     <span data-i18n="haveAccountYet">Already have an account?</span> <a href="#" class="link-to-login" style="color:#D42759;font-weight:600;" data-i18n="logInLink">Log in</a>
@@ -462,7 +462,7 @@
 </div>
 
 <script src="countries.js?v=20261102"></script>
-<script type="module" src="welcome-script.js?v=20261102"></script>
+<script type="module" src="welcome-script.js?v=20261129"></script>
 
 <!-- Onboarding de Mei (demande du 03/10/2026) — markup repris du prototype fourni, voir
      mei-onboarding.css/.js. Masqué par défaut (.hidden) : window.MeiOnboarding.open()

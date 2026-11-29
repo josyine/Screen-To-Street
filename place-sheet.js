@@ -312,15 +312,22 @@
         beginDrag(e, { immediate: true });
     });
 
-    // Zone "tout le panneau" en "half" (demande explicite) — exclut boutons/cases/onglets
-    // (ils doivent garder leur comportement normal, jamais interprétés comme un geste).
+    // Zone "tout le panneau" en "half"/"full".
+    // BUG corrigé (demande du 29/11/2026, "parfois ça ne glisse pas la fenêtre pour
+    // l'ouvrir") : exclure d'emblée tout geste parti d'un bouton/onglet/case (fréquents
+    // dans le contenu d'une fiche lieu : tags, onglets...) empêchait purement et simplement
+    // tout glissement COMMENCÉ sur l'un de ces éléments de jamais s'engager, même en cas de
+    // glissement net et volontaire — rien n'était même suivi (beginDrag() jamais appelé).
+    // Ces éléments sont maintenant traités comme le reste du panneau : un geste y est
+    // toujours candidat (immediate:false), et seul un déplacement nettement au-delà du
+    // seuil (DRAG_TAP_PX, voir onPointerMove) l'engage réellement (preventDefault + capture
+    // du pointeur) — un simple tap y reste donc sous ce seuil et déclenche son comportement
+    // natif (clic du bouton, etc.) exactement comme avant, aucune régression là-dessus.
     sheet.addEventListener('pointerdown', (e) => {
         if (e.target.closest('.place-sheet-handle, .detail-hero')) return; // déjà gérés par leurs propres écouteurs ci-dessus
         if (state === 'half') {
-            if (e.target.closest('button, a, input, label, select, textarea, [role="tab"], .tab-btn')) return;
-            beginDrag(e, { immediate: true });
+            beginDrag(e, { immediate: false });
         } else if (state === 'full') {
-            if (e.target.closest('button, a, input, label, select, textarea, [role="tab"], .tab-btn')) return;
             // Candidat seulement si parti du haut du contenu (scrollTop=0) — tranché au 1er
             // pointermove (voir onPointerMove), jamais ici : on ne sait pas encore si la
             // personne va tirer vers le bas (fermer) ou faire défiler normalement.
