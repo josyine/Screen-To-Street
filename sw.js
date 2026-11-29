@@ -26,7 +26,7 @@
 // force enfin cette détection, où aucun des bumps précédents de cette session n'avait
 // de prise. À refaire à chaque fois que la LOGIQUE de ce fichier change ; inutile pour
 // un simple changement dans script.js/map.html/etc. (déjà couvert par leur propre ?v=).
-const CACHE_VERSION = 'stns-static-v20261010';
+const CACHE_VERSION = 'stns-static-v20261128';
 
 // Bibliothèques externes figées par version dans leur URL (unpkg pour Leaflet,
 // gstatic pour le SDK Firebase) : contrairement à Firestore/Auth (données live,

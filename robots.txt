@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /admin-scripts/
+Allow: /
+
+Sitemap: https://screentostreet.app/sitemap.xml

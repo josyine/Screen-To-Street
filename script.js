@@ -3470,7 +3470,7 @@ const ShareStory = (() => {
     addEventListener('resize', () => root.classList.contains('sst-on') && fit());
     const api = {
         open(data) {
-            D = { stats: [], url: 'https://screentostreet.com', ...data };
+            D = { stats: [], url: 'https://screentostreet.app', ...data };
             user = null; tpl = 0; closeFriendPanel(); clearFileCache();
             renderChrome();
             root.classList.add('sst-on'); fit(); renderStories(); car.scrollLeft = 0; sync();

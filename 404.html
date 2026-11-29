@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Page not found — Screen To Street</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Screen To Street">
+<meta name="theme-color" content="#D42759">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(135deg, #F5F3FC, #E3DEF5, #D8CFF0, #E3DEF5);
+        color: #2E3644;
+    }
+    .not-found {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 24px;
+    }
+    .not-found-pin {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 20px;
+    }
+    .not-found h1 {
+        font-size: 72px;
+        font-weight: 700;
+        color: #D42759;
+        margin: 0;
+        line-height: 1;
+    }
+    .not-found h2 {
+        font-size: 22px;
+        font-weight: 600;
+        color: #2E3644;
+        margin: 12px 0 8px;
+    }
+    .not-found p {
+        font-size: 15px;
+        color: #2E3644;
+        opacity: 0.75;
+        max-width: 420px;
+        margin: 0 0 28px;
+        line-height: 1.5;
+    }
+    .not-found-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .not-found-btn {
+        display: inline-block;
+        padding: 13px 28px;
+        border-radius: 999px;
+        font-family: 'Poppins', sans-serif;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none !important;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .not-found-btn-primary {
+        background: #D42759;
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(212, 39, 89, 0.3);
+    }
+    .not-found-btn-secondary {
+        background: #fff;
+        color: #2E3644;
+        border: 1px solid #D8CFF0;
+    }
+    .not-found-btn:hover {
+        transform: translateY(-2px);
+    }
+</style>
+</head>
+<body>
+<div class="not-found">
+    <svg class="not-found-pin" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2C7.58 2 4 5.58 4 10c0 5.25 6.5 11.25 7.3 11.95a1 1 0 0 0 1.4 0C13.5 21.25 20 15.25 20 10c0-4.42-3.58-8-8-8z" fill="#D42759"/>
+        <circle cx="12" cy="10" r="3.2" fill="#fff"/>
+    </svg>
+    <h1>404</h1>
+    <h2>This spot isn't on the map</h2>
+    <p>The page you're looking for doesn't exist, or may have moved. Let's get you back on track.</p>
+    <div class="not-found-actions">
+        <a class="not-found-btn not-found-btn-primary" href="map.html">Open the map</a>
+        <a class="not-found-btn not-found-btn-secondary" href="index.html">Back to home</a>
+    </div>
+</div>
+</body>
+</html>
