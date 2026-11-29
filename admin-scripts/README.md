@@ -306,9 +306,8 @@ Community.
   (Resend dashboard → Domains → Add Domain, then its DNS records), add a
   `RESEND_FROM_EMAIL` secret (e.g. `"Screen To Street <notifications@yourdomain.com>"`) —
   the script picks it up automatically, no code change needed.
-- The email's "Open Community" link points at `https://josyine.github.io/Screen-To-Street`
-  (the site's current GitHub Pages URL, no purchased domain yet) — update `SITE_URL` near
-  the top of the script if that ever changes.
+- The email's "Open Community" link points at `https://screentostreet.app` (the site's
+  custom domain, live since 28/11/2026 — see `SITE_URL` near the top of the script).
 
 ### Setup
 

@@ -50,10 +50,10 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 // Voir la note "IMPORTANT" en tête de fichier : à remplacer automatiquement par le secret
 // RESEND_FROM_EMAIL dès qu'un domaine est vérifié dans Resend.
 const FROM_EMAIL = process.env.RESEND_FROM_EMAIL || 'Screen To Street <onboarding@resend.dev>';
-// Pas encore de nom de domaine perso (confirmé le 03/11/2026) : le site tourne sur GitHub
-// Pages. À mettre à jour ici si un domaine est acheté/branché un jour — rien d'autre à
-// changer dans ce script.
-const SITE_URL = 'https://josyine.github.io/Screen-To-Street';
+// Domaine perso en place depuis le 28/11/2026 (screentostreet.app, acheté chez OVH,
+// branché via Settings > Pages + CNAME) — remplace l'ancienne URL GitHub Pages
+// (josyine.github.io/Screen-To-Street).
+const SITE_URL = 'https://screentostreet.app';
 
 function emailHtml(username) {
     const hello = username ? `Hi ${username},` : 'Hi,';
