@@ -1078,7 +1078,46 @@ recomposée, sans texte ni légende.`;
         if (current && !opts.includes(current)) opts.unshift(current);
         const blankOption = current ? '' : '<option value="">—</option>';
         const optionsHtml = blankOption + opts.map(v => `<option value="${escapeHtml(v)}"${v === current ? ' selected' : ''}>${escapeHtml(v)}</option>`).join('');
-        return `<select class="sub-field-input" data-field="${field}">${optionsHtml}</select>`;
+        // "+ Add new category…" (demande du 29/11/2026, "je veux pouvoir ajouter une
+        // catégorie en plus des champs de la sélection") — Category reste autrement
+        // limité aux valeurs déjà vues sur un lieu existant (voir getLocationFieldOptions()
+        // ci-dessus) ; cette option déclenche un prompt() (wireCategoryAddOption() plus
+        // bas) qui ajoute la nouvelle valeur au <select> plutôt que d'ouvrir ce champ en
+        // texte libre. Group/Member/Country/City/Year gardent leur comportement actuel,
+        // non demandé ici.
+        const addNewOption = field === 'category' ? '<option value="__add_category__">+ Add new category…</option>' : '';
+        return `<select class="sub-field-input" data-field="${field}">${optionsHtml}${addNewOption}</select>`;
+    }
+    // Gère le choix "+ Add new category…" ajouté par metaFieldSelectHtml() ci-dessus,
+    // partagé entre renderCard() (sub) et renderExistingLocationCard() (loc). Attaché
+    // AVANT la boucle générique .sub-field-input de chaque carte (voir les deux appels
+    // plus bas) : stopImmediatePropagation() empêche cette dernière d'enregistrer
+    // temporairement la valeur sentinelle "__add_category__" pendant qu'on demande le nom
+    // via prompt() — un choix normal (pas la sentinelle) n'est jamais intercepté et
+    // continue d'atteindre la boucle générique comme avant. onAdd (optionnel) prévient
+    // l'appelant une fois la nouvelle catégorie ajoutée, pour les cartes qui gardent une
+    // variable JS à jour (sub.category) plutôt que de relire le <select> au moment de
+    // l'enregistrement (loc, qui n'en a pas besoin).
+    function wireCategoryAddOption(selectEl, onAdd) {
+        if (!selectEl) return;
+        selectEl.dataset.prevValue = selectEl.value === '__add_category__' ? '' : selectEl.value;
+        selectEl.addEventListener('change', (e) => {
+            if (selectEl.value !== '__add_category__') {
+                selectEl.dataset.prevValue = selectEl.value;
+                return;
+            }
+            e.stopImmediatePropagation();
+            const name = (prompt('New category name:') || '').trim();
+            if (!name) { selectEl.value = selectEl.dataset.prevValue; return; }
+            const addOpt = selectEl.querySelector('option[value="__add_category__"]');
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            selectEl.insertBefore(opt, addOpt);
+            selectEl.value = name;
+            selectEl.dataset.prevValue = name;
+            if (onAdd) onAdd(name);
+        });
     }
 
     // Sélection multiple des membres BTS (demande du 13/09/2026, "ne mettes que les 7
@@ -1325,6 +1364,7 @@ recomposée, sans texte ni légende.`;
             });
         }
         wireMemberCheckboxes();
+        wireCategoryAddOption(card.querySelector('.sub-field-input[data-field="category"]'), (name) => { sub.category = name; });
 
         // Champs de squelette éditables (demande du 13/09/2026) — modifient `sub`
         // directement, comme les autres champs de cette carte : Approve publie donc bien
@@ -2242,6 +2282,10 @@ recomposée, sans texte ni légende.`;
                 if (memberContainer) memberContainer.outerHTML = memberMultiSelectHtml('', groupSelectEl.value);
             });
         }
+        // Pas de variable `loc.category` à resynchroniser ici (ce champ est relu
+        // directement depuis le <select> au moment de l'enregistrement, voir plus bas) —
+        // onAdd omis, contrairement à renderCard() ci-dessus.
+        wireCategoryAddOption(card.querySelector('.sub-field-input[data-field="category"]'));
 
         // Pré-remplit avec les données locales (immédiat), puis avec le contenu Firestore
         // (la version réellement affichée aux visiteurs) une fois qu'il répond — même
