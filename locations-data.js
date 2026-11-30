@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-11-29T21:26:06.258Z.
+// Généré le 2026-11-30T10:23:42.722Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -28996,6 +28996,103 @@ window.STATIC_LOCATIONS = [
     "imgCredit": "AI-generated illustrative image",
     "tweetUrl": "https://x.com/9123kv/status/2125530929506697386",
     "officialLink": "https://www.openrice.com/en/kaohsiung-pingtung/r-gang-yuan-beef-noodle-restaurant-yancheng-district-taiwanese-light-food-r154541"
+  },
+  {
+    "id": "new-manual-1795989156674-2h7h29",
+    "name": "Dosan-daero 548 (Cheongdam-dong)",
+    "group": "BTS",
+    "member": "V",
+    "country": "South Korea",
+    "city": "Seoul",
+    "year": "2026",
+    "address": "548 Dosan-daero, Gangnam-gu, Seoul, 06071, South Korea (서울특별시 강남구 도산대로 548 / 청담동 77-4).",
+    "lat": 37.52269,
+    "lng": 127.05545,
+    "img": "images/admin-upload-new-manual-1795989156674-2h7h29-photo.jpg",
+    "category": "Landmark",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Shoot at Night in Monochrome"
+        },
+        "text": {
+          "en": "To recreate the exact mood of Taehyung’s Instagram Story, visit after dark, switch your camera to black-and-white, and film from a low angle to emphasize the perspective of the streetlights and towering Cheongdam facades."
+        }
+      },
+      {
+        "title": {
+          "en": "Bring Your Headphones"
+        },
+        "text": {
+          "en": "Lean into the laid-back vibe of the clip by queuing up a jazz or lo-fi playlist as you walk along Dosan-daero, taking in the quiet nighttime rhythm of the neighborhood."
+        }
+      },
+      {
+        "title": {
+          "en": "Explore the Surrounding District"
+        },
+        "text": {
+          "en": "Because this is a public sidewalk rather than a standalone venue, pair your stop with an evening stroll through nearby Cheongdam-dong's luxury street or head west toward Apgujeong Rodeo for late-night cafes and dining."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Stretching through the heart of Gangnam's upscale Cheongdam-dong neighborhood, Dosan-daero is one of Seoul's most stylish and architecturally sleek boulevards. Known for its flagship luxury boutiques, design showrooms, and contemporary buildings, the avenue exudes a polished, metropolitan atmosphere. Once the sun sets, the wide tree-lined sidewalks quiet down, taking on a moody, cinematic glow under the city streetlights—far more refined and serene than the neon-heavy bustle of nearby Gangnam Station or Hongdae.</p><!--stss:footsteps--><p>On July 27, 2026, V (Taehyung) shared a brief, atmospheric black-and-white video on his official Instagram Story (@thv) filmed along this exact stretch of Cheongdam-dong. Captured from a low angle behind him, the clip follows Taehyung casually strolling down the street at night, dressed in a dark t-shirt, a light-colored cap, and wearing over-ear headphones. Stripped of color and set against the quiet urban backdrop, the short clip is a quintessential \"Vante\" moment—turning an ordinary late-night walk in Seoul into a cinematic, effortlessly cool snapshot.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 7 to Cheongdam Station. Leave via Exit 8 or 9 and walk north for approximately 6 to 8 minutes until you reach the intersection with Dosan-daero."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "As a public city street, it is open 24/7 and completely free to visit."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Dosan-daero features wide, flat, well-maintained paved sidewalks with curb cuts at crosswalks, making the entire stretch fully accessible for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "officialLink": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "imgCredit": "Screentostreet",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1795989156674-2h7h29-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5273,
+            "y": 0.8204,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "naverLink": "https://naver.me/xdMdmd2I",
+    "instagramUrl": "https://www.instagram.com/p/DbTEVKRBNgR/"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
