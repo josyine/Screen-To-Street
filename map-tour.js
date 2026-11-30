@@ -233,6 +233,18 @@
     function lang() { return localStorage.getItem('lang') || 'en'; }
     function content() { return TOUR_CONTENT[lang()] || TOUR_CONTENT.en; }
 
+    // Quitter la visite guidée EN MODE DÉMO (bouton "Skip tour"/touche Échap) renvoie sur
+    // index.html plutôt que de simplement refermer le guide sur une carte en mode démo
+    // sans rien à y faire (demande du 30/11/2026, "quand on quitte la demo, il faut
+    // revenir sur la page index"). Ne s'applique PAS à la fin naturelle de la visite
+    // (finishTour(), tout en bas) : celle-ci affiche volontairement la fenêtre de
+    // connexion pour amener vers la création d'un compte, comportement inchangé.
+    function exitDemoIfActive() {
+        if (!window.__demoMode) return false;
+        window.location.href = 'index.html';
+        return true;
+    }
+
     function buildTourDOM() {
         overlay = document.createElement('div');
         overlay.id = 'tour-overlay';
@@ -260,7 +272,7 @@
         // menus déroulants" sur document. Sans ça, ce même clic sur Suivant/Retour remonte
         // jusqu'à document et referme instantanément le menu profil qu'une étape vient
         // d'ouvrir via onEnter, dans le même événement.
-        overlay.querySelector('#tour-skip').addEventListener('click', (e) => { e.stopPropagation(); closeTour(); });
+        overlay.querySelector('#tour-skip').addEventListener('click', (e) => { e.stopPropagation(); if (exitDemoIfActive()) return; closeTour(); });
         overlay.querySelector('#tour-back').addEventListener('click', (e) => { e.stopPropagation(); goToStep(tourIndex - 1); });
         overlay.querySelector('#tour-next').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -271,7 +283,7 @@
 
         document.addEventListener('keydown', (e) => {
             if (!overlay.classList.contains('open')) return;
-            if (e.key === 'Escape') closeTour();
+            if (e.key === 'Escape') { if (exitDemoIfActive()) return; closeTour(); }
             else if (e.key === 'ArrowRight') { if (!TOUR_STEPS[tourIndex].isFinal && tourIndex < TOUR_STEPS.length - 1) goToStep(tourIndex + 1); }
             else if (e.key === 'ArrowLeft') goToStep(tourIndex - 1);
         });

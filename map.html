@@ -90,7 +90,7 @@
      isolé plus tard dans la même visite soit à nouveau rattrapé une fois. Même correctif
      posé sur le <link> équivalent (style.css/welcome-style.css) de toutes les autres
      pages du site. -->
-<link rel="stylesheet" href="style.css?v=20261102" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.css?v=20261130" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
   /* ==========================================
      STYLES DES MODALES ET TIROIRS DE LA CARTE
@@ -1026,7 +1026,7 @@
 
         <div class="sidebar-content" style="height: 100%;">
             
-            <a href="#" onclick="if(document.getElementById('sidebar-details') && !document.getElementById('sidebar-details').classList.contains('hidden')) { closeDetailsPanel(); } else { window.location.href='map.html'; }; return false;" class="brand-row" style="padding-top: 5px; padding-left: 20px; text-decoration: none; display: flex; cursor: pointer;">
+            <a href="#" onclick="if(window.__demoMode) { window.location.href='index.html'; return false; } if(document.getElementById('sidebar-details') && !document.getElementById('sidebar-details').classList.contains('hidden')) { closeDetailsPanel(); } else { window.location.href='map.html'; }; return false;" class="brand-row" style="padding-top: 5px; padding-left: 20px; text-decoration: none; display: flex; cursor: pointer;">
                 <svg width="38" height="38" viewBox="0 0 400 400" style="flex-shrink:0;">
                     <path d="M200,50 C148,50 106,92 106,146 C106,220 200,340 200,340 C200,340 294,220 294,146 C294,92 252,50 200,50 Z" fill="#2E3644"/>
                     <circle cx="200" cy="150" r="26" fill="#D42759"/>
@@ -2353,7 +2353,7 @@
      visited" de CETTE carte — remplace l'approximation SVG ci-dessus pour ce usage
      (demande du 17/10/2026). Doit précéder script.js. -->
 <script src="country-borders.js?v=20261102"></script>
-<script src="script.js?v=20261128"></script>
+<script src="script.js?v=20261130"></script>
 <script src="tour-mode.js"></script>
 <script src="itinerary.js?v=20261102"></script>
 <!-- Tiroir "lieu" mobile (demande du 19/11/2026) — doit suivre script.js (utilise
