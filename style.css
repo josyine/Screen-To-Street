@@ -86,6 +86,24 @@ body { background: #E7E9EC; color: var(--text-main); height: 100vh; width: 100vw
 /* Sidebar Classique */
 .sidebar { width: 360px; flex-shrink: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--sidebar-bg); position: relative; overflow: hidden; transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1); z-index: 1000; border-right: 1px solid rgba(0,0,0,0.05);}
 .sidebar.expanded { width: 480px; padding: 0; }
+/* Largeur de la sidebar selon la langue (demande du 30/11/2026, "quand je mets le site en
+   français, les filtres dépassent du menu de gauche... change la taille de la section")
+   — les libellés des filtres (Verified/Unverified only, Admin view/User view, les options
+   "Toutes les régions"/"Toutes les années"...) sont sensiblement plus longs dans les
+   langues latines qu'en anglais, au point de ne plus tenir dans les 360px habituels.
+   document.body[data-lang] est tenu à jour par updateUI() (script.js) à chaque chargement
+   de page et à chaque changement de langue. :not(.expanded) : ne doit jamais entrer en
+   conflit avec le panneau de détail d'un lieu (480px, prioritaire quelle que soit la
+   langue) — @media (min-width:801px) : jamais sur mobile, où .sidebar est de toute façon
+   toujours à 100% (voir plus bas), une règle plus spécifique ici l'écraserait sinon. */
+@media (min-width: 801px) {
+    body[data-lang="fr"] .sidebar:not(.expanded),
+    body[data-lang="es"] .sidebar:not(.expanded),
+    body[data-lang="it"] .sidebar:not(.expanded),
+    body[data-lang="pt"] .sidebar:not(.expanded) {
+        width: 404px;
+    }
+}
 
 .blob { position: absolute; border-radius: 50%; filter: blur(40px); pointer-events: none; z-index: 0; }
 .blob-1 { top: -60px; left: -60px; width: 220px; height: 220px; background: radial-gradient(circle,rgba(212,39,89,.15),transparent 70%); animation: bm1 15s ease-in-out infinite; }

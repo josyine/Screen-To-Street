@@ -3892,7 +3892,12 @@ window.addEventListener('firebase-ready', async (e) => {
     // Calculé une seule fois ici, réutilisé par l'icône "Message" juste en dessous ET par
     // le bloc admin plus bas (évite un second appel isCurrentUserAdmin()).
     const isRealAdmin = typeof window.isCurrentUserAdmin === 'function' && await window.isCurrentUserAdmin();
-    const effectiveAdminMode = isRealAdmin && window.getAdminViewMode() === 'admin';
+    // Mode démo (demande du 30/11/2026, "dans la demo, il faut utiliser la vue 'user
+    // view', pas la vue admin") : force la vue Utilisateur même si la personne qui
+    // regarde la démo est par ailleurs un·e vraie admin (ex: l'équipe testant le lien
+    // "See Demo" sans s'être déconnectée) — une démo doit toujours montrer ce que voit un
+    // visiteur normal, jamais les outils admin.
+    const effectiveAdminMode = isRealAdmin && !window.__demoMode && window.getAdminViewMode() === 'admin';
     // Icône "Message" (demande du 04/11/2026, "en user view, masque le bouton message...
     // il faut que ce soit seulement disponible en vue Admin pour le moment") : la
     // messagerie n'est pas encore ouverte au public (même principe que Community, lot 1) —
@@ -3949,12 +3954,18 @@ window.addEventListener('firebase-ready', async (e) => {
         // ci-dessus, pour ne jamais s'auto-enfermer hors de la vue Admin).
         const adminViewToggle = document.getElementById('admin-view-toggle');
         if (adminViewToggle) {
-            adminViewToggle.classList.remove('hidden');
-            const mode = window.getAdminViewMode();
-            const adminModeBtn = document.getElementById('admin-view-mode-admin-btn');
-            if (adminModeBtn) adminModeBtn.classList.toggle('active', mode === 'admin');
-            const userModeBtn = document.getElementById('admin-view-mode-user-btn');
-            if (userModeBtn) userModeBtn.classList.toggle('active', mode === 'user');
+            // Jamais affichée en mode démo (voir le commentaire sur effectiveAdminMode
+            // plus haut) : rien à basculer, la démo reste toujours en vue Utilisateur.
+            if (window.__demoMode) {
+                adminViewToggle.classList.add('hidden');
+            } else {
+                adminViewToggle.classList.remove('hidden');
+                const mode = window.getAdminViewMode();
+                const adminModeBtn = document.getElementById('admin-view-mode-admin-btn');
+                if (adminModeBtn) adminModeBtn.classList.toggle('active', mode === 'admin');
+                const userModeBtn = document.getElementById('admin-view-mode-user-btn');
+                if (userModeBtn) userModeBtn.classList.toggle('active', mode === 'user');
+            }
         }
         // Flèche "photos de visiteurs" (demande du 03/11/2026, "en vue user, masque le
         // bouton flèche chevron... seuls les admins peuvent voir cette flèche") : masquée
@@ -5753,7 +5764,7 @@ const translations = {
         itiGroupLabel: "Group", itiCountryLabel: "Country", itiCityLabel: "City", itiOptional: "· optional", itiAllCities: "All cities", itiDatesLabel: "Dates", itiLengthLabel: "Trip length", itiLengthUnit: "· days", itiStayLabel: "Stay", itiCriteriaLabel: "CRITERIA",
         searchTripsPlaceholder: "Search your trips...", noTripsFound: "No trips found.", selectTripToView: "Select a trip to view", deselectTripOption: "— No trip selected —", locationsWord: "location", locationsWordPlural: "locations",
         addAnotherVisit: "Add another visit",
-        tabExplore: "Explore", tabMyItinerary: "My Itinerary", yourRating: "Your rating", foodQualityRating: "Food quality", valueForMoneyRating: "Value for money", accessibilityRating: "Easy to access?", siteQualityRating: "Site quality", wishlistStat: "{pct}% of users added this place to their wishlist", friendsVisitedStat: "{count} friends have visited this place", friendsVisitedStatOne: "1 friend has visited this place", whenDidYouVisit: "When did you visit?", saveMemory: "Save memory", myVisitTab: "My Visit", tabReviews: "Reviews", tabInfo: "Info", tabStory: "Story", lGroup: "Group:", lMembers: "Members:", lCountry: "Country:", lCity: "City:", lDate: "Date:", lEpisode: "Episode:", lWatch: "Link:", lOfficialLink: "Source", lFollow: "Follow:", lWatchEpi: "On Screen", lPractical: "Practical information & access", lLearnMore: "Learn more", lAddress: "Address", lOpenMap: "Open in Google Maps", lOpenNaver: "Open in Naver", lStoryPlace: "The story of this place", lStoryBts: "Following in BTS's footsteps", lRecreatePhoto: "Mei's Pictures", officialPoseLabel: "Official recreation of the celebrity's pose", lTipsTitle: "THE \"SCREEN TO STREET\" TIPS", lHowToGetThere: "How to get there:", memoryNotesLabel: "Your notes (optional)", memoryNotesPlaceholder: "What do you remember about this place?", reviewsCountLabel: "{n} public reviews", reviewsWriteLabel: "Write your review", reviewsComposePlaceholder: "Share what you thought...", reviewsComposeMakePublic: "Make this public", reviewsComposePost: "Post review", memoryPhotoLabel: "Add a photo (optional)", memoryPhotoChoose: "Choose a photo", memoryPhotoRemove: "Remove", memoryMakePublic: "Make this review public (visible to other users)", reviewsLoading: "Loading reviews…", reviewsEmpty: "No public reviews yet for this place — be the first to share yours from the \"My Visit\" tab!", shareTripSub: "Plan it together", shareTripInvite: "Invite", shareTripHint: "Tap the icon next to a name to switch between edit and view-only access.",
+        tabExplore: "Explore", tabMyItinerary: "My Itinerary", yourRating: "Your rating", foodQualityRating: "Food quality", valueForMoneyRating: "Value for money", accessibilityRating: "Easy to access?", siteQualityRating: "Site quality", wishlistStat: "{pct}% of users added this place to their wishlist", friendsVisitedStat: "{count} friends have visited this place", friendsVisitedStatOne: "1 friend has visited this place", whenDidYouVisit: "When did you visit?", saveMemory: "Save memory", myVisitTab: "My Visit", tabReviews: "Reviews", tabInfo: "Info", tabStory: "Story", lGroup: "Group:", lMembers: "Members:", lCountry: "Country:", lCity: "City:", lDate: "Date:", lEpisode: "Episode:", lWatch: "Link:", lOfficialLink: "Source", lFollow: "Follow:", lWatchEpi: "On Screen", lPractical: "Practical information & access", lLearnMore: "Learn more", lAddress: "Address", lOpenMap: "Open in Google Maps", lOpenNaver: "Open in Naver", lStoryPlace: "The story of this place", lStoryBts: "Following in BTS's footsteps", lRecreatePhoto: "Mei's Pictures", officialPoseLabel: "Official recreation of the celebrity's pose", lTipsTitle: "THE \"SCREEN TO STREET\" TIPS", lHowToGetThere: "How to get there:", memoryNotesLabel: "Your notes (optional)", memoryNotesPlaceholder: "What do you remember about this place?", reviewsCountLabel: "{n} public reviews", reviewsWriteLabel: "Write your review", reviewsComposePlaceholder: "Share what you thought...", reviewsComposeMakePublic: "Make this public", reviewsComposePost: "Post review", memoryPhotoLabel: "Add a photo (optional)", memoryPhotoChoose: "Choose a photo", memoryPhotoRemove: "Remove", memoryMakePublic: "Make this review public (visible to other users)", reviewsLoading: "Loading reviews…", reviewsEmpty: "No public reviews yet for this place — be the first to share yours from the \"My Visit\" tab!", shareTripSub: "Plan it together", shareTripInvite: "Invite", shareTripCopyLink: "Copy link", shareTripHint: "Tap the icon next to a name to switch between edit and view-only access.",
         backToMap: "← Back to Map", moreDetails: "More details", openInMaps: "Open in Google Maps", detailsLabel: "Details", aboutPlaceLabel: "About this place",
         mpSearchLabel: "Search Mei's pictures", mpSearchPlaceholder: "Search a user, a group, a place…", mpClear: "Clear", mpPictureSingular: "picture", mpPictureMultiple: "pictures", mpForQuery: "for “{q}”", mpEmptyTitle: "No picture found", mpEmptyDesc: "Try another place, member or group.", mpEmptyDescGroup: "Try another place, member or group — or switch back to All groups.",
         csComingSoonBadge: "Coming soon", csComingSoonTitle: "Fan photos are on their way", csComingSoonDesc: "Soon you'll share your own shots from the map and discover photos from fans around the world. We're putting the finishing touches on it.", csNotifyBtn: "Notify me", csNotifiedBtn: "You'll be notified", csNotifyConfirm: "We'll let you know as soon as Community opens.", csNotifySignInToast: "Sign in to get notified when Community opens.", communityComingSoonToast: "Community is coming soon",
@@ -5823,7 +5834,7 @@ const translations = {
         itiGroupLabel: "Groupe", itiCountryLabel: "Pays", itiCityLabel: "Ville", itiOptional: "· facultatif", itiAllCities: "Toutes les villes", itiDatesLabel: "Dates", itiLengthLabel: "Durée du séjour", itiLengthUnit: "· jours", itiStayLabel: "Hébergement", itiCriteriaLabel: "CRITÈRES",
         searchTripsPlaceholder: "Rechercher vos voyages...", noTripsFound: "Aucun voyage trouvé.", selectTripToView: "Sélectionner un voyage", deselectTripOption: "— Aucun voyage sélectionné —", locationsWord: "lieu", locationsWordPlural: "lieux",
         addAnotherVisit: "Ajouter une autre visite",
-        tabExplore: "Explorer", tabMyItinerary: "Mon Itinéraire", yourRating: "Votre note", foodQualityRating: "Qualité de la nourriture", valueForMoneyRating: "Rapport qualité/prix", accessibilityRating: "Facilement accessible ?", siteQualityRating: "Qualité du lieu", wishlistStat: "{pct}% des utilisateurs ont ajouté ce lieu à leur wishlist", friendsVisitedStat: "{count} amis ont visité cet endroit", friendsVisitedStatOne: "1 ami a visité cet endroit", whenDidYouVisit: "Quand avez-vous visité ce lieu ?", saveMemory: "Enregistrer le souvenir", myVisitTab: "Ma Visite", tabReviews: "Avis", tabInfo: "Infos", tabStory: "Histoire", lGroup: "Groupe :", lMembers: "Membres :", lCountry: "Pays :", lCity: "Ville :", lDate: "Date :", lEpisode: "Épisode :", lWatch: "Lien :", lOfficialLink: "Source", lFollow: "Suivre :", lWatchEpi: "À l'écran", lPractical: "Informations pratiques & accès", lLearnMore: "En savoir plus", lAddress: "Adresse", lOpenMap: "Ouvrir dans Google Maps", lOpenNaver: "Ouvrir dans Naver", lStoryPlace: "L'histoire de ce lieu", lStoryBts: "Sur les traces de BTS", lRecreatePhoto: "Les photos de Mei", officialPoseLabel: "Reproduction officielle de la célébrité", lTipsTitle: "LES CONSEILS « SCREEN TO STREET »", lHowToGetThere: "Comment s'y rendre :", memoryNotesLabel: "Vos notes (facultatif)", memoryNotesPlaceholder: "Que retenez-vous de ce lieu ?", reviewsCountLabel: "{n} avis publics", reviewsWriteLabel: "Écrivez votre avis", reviewsComposePlaceholder: "Partagez votre avis...", reviewsComposeMakePublic: "Rendre cet avis public", reviewsComposePost: "Publier l'avis", memoryPhotoLabel: "Ajouter une photo (facultatif)", memoryPhotoChoose: "Choisir une photo", memoryPhotoRemove: "Retirer", memoryMakePublic: "Rendre cet avis public (visible par les autres utilisateurs)", reviewsLoading: "Chargement des avis…", reviewsEmpty: "Aucun avis public pour ce lieu pour l'instant — soyez le premier à partager le vôtre depuis l'onglet « Ma Visite » !", shareTripSub: "Organisez-le ensemble", shareTripInvite: "Inviter", shareTripHint: "Touchez l'icône à côté d'un nom pour basculer entre modification et lecture seule.",
+        tabExplore: "Explorer", tabMyItinerary: "Mon Itinéraire", yourRating: "Votre note", foodQualityRating: "Qualité de la nourriture", valueForMoneyRating: "Rapport qualité/prix", accessibilityRating: "Facilement accessible ?", siteQualityRating: "Qualité du lieu", wishlistStat: "{pct}% des utilisateurs ont ajouté ce lieu à leur wishlist", friendsVisitedStat: "{count} amis ont visité cet endroit", friendsVisitedStatOne: "1 ami a visité cet endroit", whenDidYouVisit: "Quand avez-vous visité ce lieu ?", saveMemory: "Enregistrer le souvenir", myVisitTab: "Ma Visite", tabReviews: "Avis", tabInfo: "Infos", tabStory: "Histoire", lGroup: "Groupe :", lMembers: "Membres :", lCountry: "Pays :", lCity: "Ville :", lDate: "Date :", lEpisode: "Épisode :", lWatch: "Lien :", lOfficialLink: "Source", lFollow: "Suivre :", lWatchEpi: "À l'écran", lPractical: "Informations pratiques & accès", lLearnMore: "En savoir plus", lAddress: "Adresse", lOpenMap: "Ouvrir dans Google Maps", lOpenNaver: "Ouvrir dans Naver", lStoryPlace: "L'histoire de ce lieu", lStoryBts: "Sur les traces de BTS", lRecreatePhoto: "Les photos de Mei", officialPoseLabel: "Reproduction officielle de la célébrité", lTipsTitle: "LES CONSEILS « SCREEN TO STREET »", lHowToGetThere: "Comment s'y rendre :", memoryNotesLabel: "Vos notes (facultatif)", memoryNotesPlaceholder: "Que retenez-vous de ce lieu ?", reviewsCountLabel: "{n} avis publics", reviewsWriteLabel: "Écrivez votre avis", reviewsComposePlaceholder: "Partagez votre avis...", reviewsComposeMakePublic: "Rendre cet avis public", reviewsComposePost: "Publier l'avis", memoryPhotoLabel: "Ajouter une photo (facultatif)", memoryPhotoChoose: "Choisir une photo", memoryPhotoRemove: "Retirer", memoryMakePublic: "Rendre cet avis public (visible par les autres utilisateurs)", reviewsLoading: "Chargement des avis…", reviewsEmpty: "Aucun avis public pour ce lieu pour l'instant — soyez le premier à partager le vôtre depuis l'onglet « Ma Visite » !", shareTripSub: "Organisez-le ensemble", shareTripInvite: "Inviter", shareTripCopyLink: "Copier le lien", shareTripHint: "Touchez l'icône à côté d'un nom pour basculer entre modification et lecture seule.",
         backToMap: "← Retour à la carte", moreDetails: "Plus de détails", openInMaps: "Ouvrir dans Google Maps", detailsLabel: "Détails", aboutPlaceLabel: "À propos de ce lieu",
         mpSearchLabel: "Rechercher dans les photos de Mei", mpSearchPlaceholder: "Rechercher un utilisateur, un groupe, un lieu…", mpClear: "Effacer", mpPictureSingular: "photo", mpPictureMultiple: "photos", mpForQuery: "pour « {q} »", mpEmptyTitle: "Aucune photo trouvée", mpEmptyDesc: "Essayez un autre lieu, membre ou groupe.", mpEmptyDescGroup: "Essayez un autre lieu, membre ou groupe — ou revenez à Tous les groupes.",
         csComingSoonBadge: "Bientôt disponible", csComingSoonTitle: "Les photos de fans arrivent bientôt", csComingSoonDesc: "Bientôt, vous pourrez partager vos propres photos prises sur les lieux de la carte et découvrir celles des fans du monde entier. On met la dernière touche.", csNotifyBtn: "Me prévenir", csNotifiedBtn: "Vous serez prévenu·e", csNotifyConfirm: "On vous préviendra dès l'ouverture de Community.", csNotifySignInToast: "Connectez-vous pour être prévenu·e à l'ouverture de Community.", communityComingSoonToast: "Community arrive bientôt", awBannerTitle: "Bientôt disponible", awBannerDesc: "On prépare encore ces fonctionnalités. Tu pourras bientôt ajouter des photos, des lieux visités et des avis !", awSoonBadge: "Bientôt", awRowTapMsg: "Bientôt disponible — en cours de préparation",
@@ -6307,6 +6318,10 @@ window.changeLang = function(lang) {
 };
 
 function updateUI() {
+    // Lu par le CSS (voir .sidebar dans style.css, "largeur de la sidebar selon la
+    // langue") : tenu à jour ici (appelé au chargement de la page ET à chaque
+    // changement de langue, voir window.changeLang() juste au-dessus) plutôt qu'à part.
+    if (document.body) document.body.setAttribute('data-lang', currentLang);
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if(translations[currentLang] && translations[currentLang][key]) el.innerHTML = translations[currentLang][key];
@@ -14722,6 +14737,17 @@ function ensureShareTripModal() {
             </div>
             <div id="share-trip-buddies"></div>
             <div id="share-trip-error" class="hidden" style="font-size:11px; color:#D42759; margin-bottom:8px;"></div>
+            <!-- Lien de partage (demande du 30/11/2026, "ajoute un lien afin de pouvoir
+                 copier le lien du trip et le partager") — s'ajoute à l'invitation par
+                 pseudo ci-dessous, ne la remplace pas : pratique pour renvoyer vers CE
+                 voyage précis (plutôt que la liste) à quelqu'un déjà invité, ou vers un
+                 autre de ses propres appareils. Même convention visuelle/mécanique
+                 "Copier le lien" que le partage d'un lieu (voir act('copylink') plus haut
+                 dans ce fichier) : navigator.clipboard + toast(), pas de redirection. -->
+            <button type="button" id="share-trip-copy-link-btn" style="display:flex; align-items:center; justify-content:center; gap:8px; width:100%; background:#faf9fc; border:1.5px solid #cbd5e1; border-radius:100px; padding:10px 16px; font-size:12px; font-weight:700; color:#64748b; font-family:'Poppins',sans-serif; cursor:pointer; margin-bottom:14px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                <span data-i18n="shareTripCopyLink">Copy link</span>
+            </button>
             <div style="position:relative;">
                 <div class="share-trip-invite-row" style="display:flex; gap:8px; margin-top:6px;">
                     <input id="share-trip-invite-input" autocomplete="off" placeholder="${currentLang === 'fr' ? 'Leur pseudo' : 'Their username'}" style="flex:1; min-width:0; border:1.5px solid #cbd5e1; border-radius:100px; padding:10px 14px; font-size:12px; font-family:'Poppins',sans-serif;">
@@ -14746,6 +14772,33 @@ window.openShareTripModal = async function(tripId, event) {
     document.getElementById('share-trip-name').textContent = trip.name;
     modal.classList.remove('hidden');
     await window.renderShareTripBuddies(tripId);
+
+    // "Copy link" (demande du 30/11/2026) — URL relative à l'origine courante (jamais en
+    // dur), même convention que le partage d'un lieu (script.js:~3487, new URL(...,
+    // window.location.href)) : fonctionne donc identiquement sur localhost, l'ancien
+    // sous-dossier GitHub Pages et le nouveau domaine, sans rien à adapter ici.
+    const copyLinkBtn = document.getElementById('share-trip-copy-link-btn');
+    if (copyLinkBtn) {
+        const labelEl = copyLinkBtn.querySelector('span');
+        const defaultLabel = t('shareTripCopyLink');
+        if (labelEl) labelEl.textContent = defaultLabel;
+        copyLinkBtn.onclick = async () => {
+            const url = new URL('trips.html?trip=' + encodeURIComponent(tripId), window.location.href).href;
+            try {
+                await navigator.clipboard.writeText(url);
+                if (labelEl) {
+                    labelEl.textContent = currentLang === 'fr' ? 'Lien copié !' : 'Link copied!';
+                    setTimeout(() => { labelEl.textContent = defaultLabel; }, 1800);
+                }
+            } catch (e) {
+                const errorEl = document.getElementById('share-trip-error');
+                if (errorEl) {
+                    errorEl.textContent = currentLang === 'fr' ? "Impossible de copier le lien" : "Could not copy the link";
+                    errorEl.classList.remove('hidden');
+                }
+            }
+        };
+    }
 
     // Auto-complétion par pseudo (voir window.searchUsernamesByPrefix dans
     // firebase-init.js) : debounce 250ms pour ne pas interroger Firestore à chaque
@@ -15020,13 +15073,21 @@ window.initTrips = function() {
     document.getElementById('empty-state').classList.add('hidden');
     document.getElementById('trip-detail-content').style.display = 'block';
     
-    let activeId = localStorage.getItem('activeTripId');
+    // Lien de partage "Copy link" (demande du 30/11/2026, voir openShareTripModal() plus
+    // bas) : trips.html?trip=<id> ouvre directement ce voyage, prioritaire sur le dernier
+    // voyage consulté (activeTripId) — mais seulement s'il figure bien dans `trips` (la
+    // personne y a accès) ; sinon repli silencieux sur le comportement normal ci-dessous,
+    // jamais d'erreur affichée pour un lien expiré/invalide. Mémorisé dans activeTripId
+    // comme une sélection normale, pour qu'un rechargement ultérieur le garde ouvert.
+    const linkedTripId = new URLSearchParams(location.search).get('trip');
+    let activeId = linkedTripId || localStorage.getItem('activeTripId');
     if (activeId) {
         currentTrip = trips.find(t => t.id === activeId);
     }
     if (!currentTrip) {
         currentTrip = trips[trips.length - 1];
     }
+    if (linkedTripId && currentTrip && currentTrip.id === linkedTripId) localStorage.setItem('activeTripId', linkedTripId);
     if (!currentTrip.days) currentTrip.days = [];
 
     if(document.getElementById('trip-map-container') && !tripPageMap) {
