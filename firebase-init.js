@@ -1937,6 +1937,15 @@ window.approveLocationSubmission = async function (submission) {
             const lightDoc = { id: targetId };
             skeletonFields.forEach(f => { if (submission[f] !== undefined) lightDoc[f] = submission[f]; });
             await setDoc(doc(db, 'newLocations', targetId), lightDoc);
+            // Annonce "nouveaux lieux ajoutés" (demande du 01/12/2026) — uniquement pour un
+            // VRAI nouveau lieu (cette branche), jamais pour une correction d'un lieu déjà
+            // publié (submission.matchedLocId défini, branche else ci-dessous) ni pour une
+            // variante de groupe (isGroupVariant, pas de nouveau pin sur la carte). Best
+            // effort : une erreur ici ne doit jamais faire échouer l'approbation elle-même.
+            if (!isGroupVariant && typeof window.postSiteAnnouncement === 'function') {
+                try { await window.postSiteAnnouncement('newLocation', { locationId: targetId, locationName: submission.name || '' }); }
+                catch (e) { console.warn('Annonce "nouveau lieu" échouée :', e); }
+            }
         } else {
             const overrideDoc = {};
             skeletonFields.forEach(f => { if (submission[f] !== undefined) overrideDoc[f] = submission[f]; });
@@ -3353,6 +3362,62 @@ window.markShareSeen = async function (shareId) {
 };
 
 // ==========================================
+// ANNONCES DIFFUSÉES (demande du 01/12/2026, notification "nouveaux lieux ajoutés") —
+// contrairement à friendShares ci-dessus (un seul destinataire par document, un simple
+// champ `seen` dessus suffit), un siteAnnouncements/{id} est lu par TOUT LE MONDE : son
+// état "vu" ne peut donc pas vivre sur le document lui-même (un `seen` partagé écraserait
+// l'état des uns par les autres) — chaque personne écrit sa propre lecture dans sa propre
+// sous-collection reads/{monUid}, même principe que conversations/{id}/reads/{uid}
+// (voir firestore.rules). Écrit uniquement par un admin (voir approveLocationSubmission()
+// plus bas) — aucun compte normal n'appelle postSiteAnnouncement().
+// ==========================================
+window.postSiteAnnouncement = async function (type, data) {
+    try {
+        const ref = doc(collection(db, 'siteAnnouncements'));
+        await setDoc(ref, Object.assign({ type, createdAt: serverTimestamp() }, data || {}));
+        return { success: true, id: ref.id };
+    } catch (e) {
+        console.warn('Publication de l\'annonce échouée :', e);
+        return { success: false };
+    }
+};
+
+// Les plus récentes d'abord, nombre volontairement limité (par défaut 10) — ce ne sont que
+// des annonces diffusées, pas un flux à faire défiler indéfiniment dans friends.html.
+window.listRecentSiteAnnouncements = async function (maxCount) {
+    try {
+        const snap = await getDocs(query(collection(db, 'siteAnnouncements'), orderBy('createdAt', 'desc'), limit(maxCount || 10)));
+        const result = [];
+        snap.forEach(d => result.push(Object.assign({ id: d.id }, d.data())));
+        return result;
+    } catch (e) {
+        console.warn('Lecture des annonces échouée :', e);
+        return [];
+    }
+};
+
+window.isAnnouncementSeenByMe = async function (announcementId) {
+    const user = auth.currentUser;
+    if (!user) return true;
+    try {
+        const snap = await getDoc(doc(db, 'siteAnnouncements', announcementId, 'reads', user.uid));
+        return snap.exists();
+    } catch (e) {
+        return true;
+    }
+};
+
+window.markAnnouncementSeen = async function (announcementId) {
+    const user = auth.currentUser;
+    if (!user) return;
+    try {
+        await setDoc(doc(db, 'siteAnnouncements', announcementId, 'reads', user.uid), { seenAt: serverTimestamp() });
+    } catch (e) {
+        console.warn('Marquage de l\'annonce comme lue échoué :', e);
+    }
+};
+
+// ==========================================
 // MESSAGERIE (friends.html) — messages directs entre deux amis, et discussion de
 // groupe pour chaque voyage partagé ("un groupe = un trip", voir friends.html).
 // ==========================================
@@ -3401,6 +3466,13 @@ function dmConversationId(uidA, uidB) { return uidA < uidB ? `dm_${uidA}_${uidB}
 function tripConversationId(tripId) { return `trip_${tripId}`; }
 window.dmConversationId = dmConversationId;
 window.tripConversationId = tripConversationId;
+// Groupe indépendant d'un voyage (demande du 01/12/2026, "créer un groupe avec des amis" +
+// "+ New group" dans friends.html) : même principe que trip_<tripId> ci-dessus, la
+// conversation elle-même ne stocke jamais les membres — customGroups/{groupId} en est la
+// SEULE source de vérité (voir isConvoMember() dans firestore.rules), exactement comme
+// trips/{tripId} pour un groupe de voyage.
+function customGroupConversationId(groupId) { return `group_${groupId}`; }
+window.customGroupConversationId = customGroupConversationId;
 
 // N'écrit type/members/memberNames QUE si le document n'existe pas encore : un simple
 // setDoc(..., {merge:true}) sur un document déjà existant est classé "update" par les
@@ -3443,6 +3515,105 @@ window.ensureTripConversation = async function (tripId, tripName) {
     } catch (e) {
         console.warn('Création de la conversation de groupe échouée :', e);
         return null;
+    }
+};
+
+// ==========================================
+// GROUPE INDÉPENDANT D'UN VOYAGE (demande du 01/12/2026, voir le "+ New group" de
+// friends.html) — même schéma que ensureTripConversation() ci-dessus : le type/l'identité
+// de la conversation ne sont écrits qu'à la toute première création (un setDoc avec merge
+// sur un document déjà existant serait classé "update" par les règles Firestore, qui
+// n'autorisent de mettre à jour qu'un sous-ensemble précis de champs — voir le commentaire
+// sur ensureDmConversation() plus haut pour ce même détail).
+// ==========================================
+window.ensureCustomGroupConversation = async function (groupId, groupName) {
+    const convoId = customGroupConversationId(groupId);
+    try {
+        const ref = doc(db, 'conversations', convoId);
+        const existing = await getDoc(ref);
+        if (!existing.exists()) {
+            await setDoc(ref, { type: 'custom', groupId: String(groupId), groupName: groupName || '' });
+        }
+        return convoId;
+    } catch (e) {
+        console.warn('Création de la conversation du groupe échouée :', e);
+        return null;
+    }
+};
+
+// customGroups/{groupId}.members est un objet {uid: true, ...} — la propriétaire y figure
+// dès la création (pas traitée à part comme un cas spécial), ce qui permet une seule
+// requête where('members.<monUid>','==',true) pour lister "mes groupes" (voir
+// listMyCustomGroups() plus bas), contrairement à listMyTripGroups() (script.js) qui doit
+// combiner deux sources (voyages possédés + voyages partagés) parce que trips/{tripId}
+// sépare ownerUid des rôles 'view'/'edit' de members. Pas de rôles ici (demande
+// explicite : "Nom + ajout/retrait de membres", rien sur des permissions différenciées) —
+// n'importe quel membre peut renommer le groupe ou gérer ses membres, voir la règle
+// Firestore correspondante.
+window.createCustomGroup = async function (name, members) {
+    const user = auth.currentUser;
+    if (!user) return { success: false, code: 'not-signed-in' };
+    const myUsername = (localStorage.getItem('userName') || '').trim();
+    try {
+        const membersMap = { [user.uid]: true };
+        const memberNames = { [user.uid]: myUsername };
+        (members || []).forEach(m => { membersMap[m.uid] = true; memberNames[m.uid] = m.username; });
+        const ref = doc(collection(db, 'friendGroups'));
+        await setDoc(ref, { ownerUid: user.uid, name: name || '', members: membersMap, memberNames, createdAt: serverTimestamp() });
+        await window.ensureCustomGroupConversation(ref.id, name);
+        return { success: true, groupId: ref.id };
+    } catch (e) {
+        console.warn('Création du groupe échouée :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
+window.listMyCustomGroups = async function () {
+    const user = auth.currentUser;
+    if (!user) return [];
+    try {
+        const snap = await getDocs(query(collection(db, 'friendGroups'), where(`members.${user.uid}`, '==', true)));
+        const result = [];
+        snap.forEach(d => result.push(Object.assign({ id: d.id }, d.data())));
+        return result;
+    } catch (e) {
+        console.warn('Lecture des groupes échouée :', e);
+        return [];
+    }
+};
+
+window.renameCustomGroup = async function (groupId, newName) {
+    try {
+        await setDoc(doc(db, 'friendGroups', groupId), { name: newName }, { merge: true });
+        await setDoc(doc(db, 'conversations', customGroupConversationId(groupId)), { groupName: newName }, { merge: true });
+        return { success: true };
+    } catch (e) {
+        console.warn('Renommage du groupe échoué :', e);
+        return { success: false };
+    }
+};
+
+window.addCustomGroupMember = async function (groupId, uid, username) {
+    try {
+        await setDoc(doc(db, 'friendGroups', groupId), { members: { [uid]: true }, memberNames: { [uid]: username } }, { merge: true });
+        return { success: true };
+    } catch (e) {
+        console.warn('Ajout d\'un membre au groupe échoué :', e);
+        return { success: false };
+    }
+};
+
+// La propriétaire ne peut pas se retirer elle-même (même limite que removeTripCollaborator
+// pour un voyage) : un groupe sans aucun membre serait inaccessible (plus personne ne
+// validerait isConvoMember()) — la suppression DU GROUPE ENTIER reste le seul moyen pour
+// la propriétaire d'arrêter d'y figurer, pas une suppression de membre ciblée.
+window.removeCustomGroupMember = async function (groupId, uid) {
+    try {
+        await setDoc(doc(db, 'friendGroups', groupId), { members: { [uid]: deleteField() }, memberNames: { [uid]: deleteField() } }, { merge: true });
+        return { success: true };
+    } catch (e) {
+        console.warn('Retrait d\'un membre du groupe échoué :', e);
+        return { success: false };
     }
 };
 
