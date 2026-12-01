@@ -3891,13 +3891,16 @@ window.addEventListener('firebase-ready', async (e) => {
     if (feedIconBtn) feedIconBtn.classList.remove('hidden');
     // Calculé une seule fois ici, réutilisé par l'icône "Message" juste en dessous ET par
     // le bloc admin plus bas (évite un second appel isCurrentUserAdmin()).
-    const isRealAdmin = typeof window.isCurrentUserAdmin === 'function' && await window.isCurrentUserAdmin();
-    // Mode démo (demande du 30/11/2026, "dans la demo, il faut utiliser la vue 'user
-    // view', pas la vue admin") : force la vue Utilisateur même si la personne qui
-    // regarde la démo est par ailleurs un·e vraie admin (ex: l'équipe testant le lien
-    // "See Demo" sans s'être déconnectée) — une démo doit toujours montrer ce que voit un
-    // visiteur normal, jamais les outils admin.
-    const effectiveAdminMode = isRealAdmin && !window.__demoMode && window.getAdminViewMode() === 'admin';
+    // Mode démo (demande du 30/11/2026 puis 01/12/2026, "ça ouvre la map en mode admin...
+    // fais en sorte qu'il n'y ait pas de temps d'attente") : isCurrentUserAdmin() N'EST
+    // MÊME PAS appelée ici — ni nécessaire (la démo reste de toute façon toujours en vue
+    // Utilisateur, voir effectiveAdminMode plus bas), ni anodine en pratique : pour un
+    // compte RÉELLEMENT admin déjà connecté (ex: l'équipe testant "See Demo" sans se
+    // déconnecter), cet appel fait un aller-retour Firestore (voir isCurrentUserAdmin()
+    // dans firebase-init.js) qui retardait tout l'affichage ci-dessous le temps qu'il
+    // réponde — && court-circuite avant même d'évaluer l'appel quand __demoMode est vrai.
+    const isRealAdmin = !window.__demoMode && typeof window.isCurrentUserAdmin === 'function' && await window.isCurrentUserAdmin();
+    const effectiveAdminMode = isRealAdmin && window.getAdminViewMode() === 'admin';
     // Icône "Message" (demande du 04/11/2026, "en user view, masque le bouton message...
     // il faut que ce soit seulement disponible en vue Admin pour le moment") : la
     // messagerie n'est pas encore ouverte au public (même principe que Community, lot 1) —
@@ -3954,18 +3957,15 @@ window.addEventListener('firebase-ready', async (e) => {
         // ci-dessus, pour ne jamais s'auto-enfermer hors de la vue Admin).
         const adminViewToggle = document.getElementById('admin-view-toggle');
         if (adminViewToggle) {
-            // Jamais affichée en mode démo (voir le commentaire sur effectiveAdminMode
-            // plus haut) : rien à basculer, la démo reste toujours en vue Utilisateur.
-            if (window.__demoMode) {
-                adminViewToggle.classList.add('hidden');
-            } else {
-                adminViewToggle.classList.remove('hidden');
-                const mode = window.getAdminViewMode();
-                const adminModeBtn = document.getElementById('admin-view-mode-admin-btn');
-                if (adminModeBtn) adminModeBtn.classList.toggle('active', mode === 'admin');
-                const userModeBtn = document.getElementById('admin-view-mode-user-btn');
-                if (userModeBtn) userModeBtn.classList.toggle('active', mode === 'user');
-            }
+            // isRealAdmin (donc ce bloc tout entier) est désormais toujours false en mode
+            // démo (voir le commentaire plus haut) : rien de spécifique à faire ici pour
+            // ce cas, la bascule reste simplement dans son état masqué par défaut.
+            adminViewToggle.classList.remove('hidden');
+            const mode = window.getAdminViewMode();
+            const adminModeBtn = document.getElementById('admin-view-mode-admin-btn');
+            if (adminModeBtn) adminModeBtn.classList.toggle('active', mode === 'admin');
+            const userModeBtn = document.getElementById('admin-view-mode-user-btn');
+            if (userModeBtn) userModeBtn.classList.toggle('active', mode === 'user');
         }
         // Flèche "photos de visiteurs" (demande du 03/11/2026, "en vue user, masque le
         // bouton flèche chevron... seuls les admins peuvent voir cette flèche") : masquée
@@ -11730,9 +11730,18 @@ window.openDetailsPanel = function(id, fromList) {
         // seule), seul un CHANGEMENT d'état est bloqué (voir onchange plus bas). aria-disabled
         // (jamais disabled) : un <input disabled> ne déclenche aucun évènement, empêchant le
         // message "Coming soon" de s'afficher au clic — même choix que les lignes du menu "+".
-        vCheck.setAttribute('aria-disabled', String(!window.ADD_CONTENT_ENABLED));
+        // Exception admin (demande du 01/12/2026, "en admin view, il faut qu'on puisse
+        // cliquer sur 'I visited this place'. C'est une limitation de la user view.") :
+        // un·e vraie admin EN VUE ADMIN (window.__isAdminUser, voir le handler
+        // 'firebase-ready' plus haut — false pour un visiteur normal ET pour une admin
+        // prévisualisant la vue Utilisateur) passe toujours cette case, indépendamment de
+        // window.ADD_CONTENT_ENABLED, pour pouvoir tester la fonctionnalité avant son
+        // ouverture publique. Un visiteur normal, ou une admin en vue Utilisateur, voient
+        // toujours le comportement "Coming soon" ci-dessous, inchangé.
+        const addContentLocked = !window.ADD_CONTENT_ENABLED && !window.__isAdminUser;
+        vCheck.setAttribute('aria-disabled', String(addContentLocked));
         const vCheckLabel = vCheck.closest('.check-item');
-        if (vCheckLabel) vCheckLabel.classList.toggle('aw-check-disabled', !window.ADD_CONTENT_ENABLED);
+        if (vCheckLabel) vCheckLabel.classList.toggle('aw-check-disabled', addContentLocked);
 
         if(vCheck.checked && memoryData && memoryData.visits.length > 0) {
             tabBtnVisit.classList.remove('hidden');
@@ -11750,7 +11759,7 @@ window.openDetailsPanel = function(id, fromList) {
             // juste au-dessus — annule le changement AVANT toute écriture/ouverture de
             // openMemoryEditor(), le navigateur a déjà basculé this.checked au moment où
             // "change" se déclenche, d'où le retour à l'état inverse plutôt qu'à "false".
-            if (!window.ADD_CONTENT_ENABLED) {
+            if (!window.ADD_CONTENT_ENABLED && !window.__isAdminUser) {
                 this.checked = !this.checked;
                 if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t('awRowTapMsg'));
                 return;
