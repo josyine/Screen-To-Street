@@ -9,3 +9,7 @@ www/
 .DS_Store
 *.xcuserstate
 xcuserdata/
+
+# Maquettes de référence (uploadées en conversation pour guider un redesign) — jamais
+# liées au site ni publiées.
+design-refs/
