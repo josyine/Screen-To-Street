@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-11-30T10:23:42.722Z.
+// Généré le 2026-12-01T04:05:49.504Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -19043,12 +19043,12 @@ window.STATIC_LOCATIONS = [
   {
     "id": "new-cSGDmreP9vza05peFWkh",
     "name": "Musée Picasso Paris",
-    "group": "BTS",
-    "member": "RM",
+    "group": "ILLIT",
+    "member": "All",
     "country": "France",
     "city": "Paris",
-    "category": "Landmarks",
-    "year": "2021",
+    "category": "Museum",
+    "year": "2026",
     "address": "5 Rue de Thorigny, 75003 Paris, France",
     "lat": 48.8597,
     "lng": 2.3622,
@@ -19059,7 +19059,6 @@ window.STATIC_LOCATIONS = [
     "instagramUrls": [],
     "youtubeUrls": [],
     "tiktokUrl": "",
-    "facebookUrl": "",
     "tweetUrl": "",
     "episodeLink": "",
     "facebookUrls": [],
@@ -19068,9 +19067,6 @@ window.STATIC_LOCATIONS = [
     "tweetUrls": [],
     "ytId": "",
     "imgCredit": "GFreihalter / CC BY-SA 4.0",
-    "fullDescription": {
-      "en": "<p>Located in the historic Marais district, the museum is housed within the Hôtel Salé, a magnificent 17th-century hôtel particulier (private mansion) widely considered one of the finest in Paris. It holds one of the world's most extensive public collections of Pablo Picasso's artworks, featuring thousands of paintings, sculptures, drawings, and personal archives. The grand baroque architecture, complete with an ornate central stone staircase and elegant courtyards, provides a striking, classical contrast to Picasso’s modernist and cubist masterpieces.</p><!--stss:footsteps--><p>A well-known art enthusiast, RM frequently spends his downtime during international travels visiting major museums—a practice affectionately dubbed \"Namjooning.\" During a summer trip to Paris, he spent time exploring the expansive galleries of the Hôtel Salé.<br><br>On June 25, 2022, RM shared a series of photos on his official Instagram account (@rkive) documenting his visit. His posts immortalized his walk through the mansion, capturing major pieces from the museum's permanent collection alongside intersecting works from the Calder-Picasso exhibition. By photographing both the avant-garde artworks (including Alexander Calder's delicate mobiles and Picasso's heavy, abstract forms) and the opulent Parisian architecture, RM offered fans a highly curated, aesthetic glimpse into his artistic inspirations.</p>"
-    },
     "practicalInfo": [
       {
         "title": {
@@ -19124,8 +19120,44 @@ window.STATIC_LOCATIONS = [
       }
     ],
     "pinterestUrl": "",
-    "recreatedPhotos": [],
-    "recreatedPhoto": ""
+    "naverLink": "",
+    "fullDescription": {
+      "en": "<p>Located in the historic Marais district, the museum is housed within the Hôtel Salé, a magnificent 17th-century hôtel particulier (private mansion) widely considered one of the finest in Paris. It holds one of the world's most extensive public collections of Pablo Picasso's artworks, featuring thousands of paintings, sculptures, drawings, and personal archives. The grand baroque architecture, complete with an ornate central stone staircase and elegant courtyards, provides a striking, classical contrast to Picasso’s modernist and cubist masterpieces.</p><!--stss:footsteps--><p>On January 25, 2026, ILLIT made Paris Fashion Week history by attending the Jacquemus Fall-Winter 2026 \"Le Palmier\" runway show at the Musée national Picasso-Paris. The appearance marked a major milestone: it was the very first time the French fashion house officially invited an entire K-pop group—Yunah, Minju, Moka, Wonhee, and Iroha—to sit front row together.<br><br>Custom-styled by designer Simon Porte Jacquemus himself, the five members arrived in coordinated looks accented with vibrant pops of red, echoing the signature color of the collection inspired by 1980s and 1990s French cinema and television. Against the crisp white stone and historic grandeur of the Hôtel Salé, ILLIT brought a fresh, youthful energy to one of the most sought-after shows of the Paris calendar.</p>"
+    },
+    "facebookUrl": "https://www.facebook.com/reel/1411129573989867",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-cSGDmreP9vza05peFWkh-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.2435,
+            "y": 0.5249,
+            "member": "Yunah"
+          },
+          {
+            "x": 0.3607,
+            "y": 0.4926,
+            "member": "Wonhee"
+          },
+          {
+            "x": 0.5169,
+            "y": 0.4851,
+            "member": "Moka"
+          },
+          {
+            "x": 0.6289,
+            "y": 0.4478,
+            "member": "Minju"
+          },
+          {
+            "x": 0.7956,
+            "y": 0.505,
+            "member": "Iroha"
+          }
+        ],
+        "format": "landscape"
+      }
+    ]
   },
   {
     "id": "new-D2pf3IFWKTH64FaUCAdd",
@@ -29095,6 +29127,212 @@ window.STATIC_LOCATIONS = [
     "instagramUrl": "https://www.instagram.com/p/DbTEVKRBNgR/"
   },
   {
+    "id": "new-manual-1796074084160-axx42x",
+    "name": "Restaurant Le Manna",
+    "group": "BTS",
+    "member": "V",
+    "country": "France",
+    "city": "Paris",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "105 Rue de Lourmel, 75015 Paris, France.",
+    "lat": 48.8477885,
+    "lng": 2.2897596,
+    "img": "images/admin-upload-new-manual-1796074084160-axx42x-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Order a Traditional Spread"
+        },
+        "text": {
+          "en": "With more than 50 dishes on the menu, come hungry and share a few classics. Standouts include the sizzling dolsot bibimbap, Korean fried chicken, grilled bulgogi or pork belly, spicy stews, and fresh sashimi—all paired with generous banchan."
+        }
+      },
+      {
+        "title": {
+          "en": "Book Ahead for Dinner"
+        },
+        "text": {
+          "en": "Between its loyal local regulars and the steady stream of visiting fans, tables fill up fast. Reserve in advance, especially if you plan to dine on a weekend evening."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair It with a 15th Arrondissement Route"
+        },
+        "text": {
+          "en": "Because Le Manna sits in the same district as Bowling Front de Seine (where RM and Jungkook spent a casual evening), you can easily turn this into a full BTS-themed night out in southwest Paris."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Located in the 15th arrondissement—often considered Paris's unofficial Korean neighborhood—Restaurant Le Manna is a longtime favorite for authentic, unpretentious Korean comfort food. Far removed from the formal haute cuisine of central Paris, the restaurant draws a loyal Korean and Asian local clientele with an extensive menu of over 50 traditional dishes. From sizzling stone-pot dolsot bibimbap and crispy Korean fried chicken to tabletop BBQ, spicy stews, and fresh sashimi, every meal arrives with a generous spread of homemade banchan (including classic kimchi).</p><!--stss:footsteps--><p>On June 29, 2026, while in Paris as a Celine ambassador for the Men's Spring/Summer 2027 Fashion Week show, Taehyung traded luxury hotel dining for a relaxed, comforting meal at Le Manna alongside his personal team (\"Tae Crew\").<br><br>Videos of his departure circulated widely on June 30, capturing a heartwarming moment outside the storefront: Taehyung paused to warmly greet, clap along with, and pose for the fans who had gathered out front. Since that evening, Le Manna has become a beloved Parisian pilgrimage spot for ARMYs, with the restaurant itself affectionately nodding to his visit on its social media.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Paris Métro Line 8 to Lourmel or Boucicaut station; the restaurant is a quick 3-to-5-minute walk from either stop."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open for lunch (approx. 12:00 PM – 2:30 PM) and dinner (approx. 6:30 PM – 10:30 PM). Main dishes generally range from €15 to €25. (Verify weekly closing days locally before heading over)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Situated at street level along Rue de Lourmel, the restaurant has a standard Parisian storefront entrance. Because the dining room can get lively and closely spaced during peak dinner hours, calling ahead to request a table near the entrance is recommended for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "officialLink": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "imgCredit": "Guilhem Vellut / CC BY 2.0",
+    "instagramUrl": "https://www.instagram.com/reel/DaMAjWqKlKS/?avpt=MzJrZzB0NG1hNXI2",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796074084160-axx42x-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5742,
+            "y": 0.4371,
+            "member": "V"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "new-manual-1796076835144-pt9xg5",
+    "name": "Kensington Gardens",
+    "group": "BTS",
+    "member": "Jin, Suga, J-Hope, Jimin, V, Jungkook",
+    "country": "UK",
+    "city": "London",
+    "category": "Landmark",
+    "year": "2026",
+    "address": "Kensington Gardens, London W2 2UH, United Kingdom",
+    "lat": 51.5051986,
+    "lng": -0.1869104,
+    "img": "images/admin-upload-new-manual-1796076835144-pt9xg5-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Follow the Full BTS Route"
+        },
+        "text": {
+          "en": "Turn your visit into a scenic walking loop. Start at the Serpentine Galleries to revisit the CONNECT, BTS exhibition site, stroll west across the parkland to admire the Sunken Garden and exterior of Kensington Palace (where J-Hope, Jimin, and Jin walked), and finish with a photo by the palace gates."
+        }
+      },
+      {
+        "title": {
+          "en": "Book Afternoon Tea at The Orangery"
+        },
+        "text": {
+          "en": "To channel the A Very British Day Out experience, reserve a table for traditional British afternoon tea at The Orangery right beside Kensington Palace—a classic, sunlit pavilion offering scones, finger sandwiches, and tea overlooking the gardens."
+        }
+      },
+      {
+        "title": {
+          "en": "Plan Around Daylight"
+        },
+        "text": {
+          "en": "Because the Royal Parks close strictly at dusk, check sunset times before you go—especially in autumn and winter, when gates begin closing as early as 4:30 PM."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Stretching across 265 acres in the heart of West London, Kensington Gardens is one of the capital’s eight Royal Parks—a serene expanse of tree-lined avenues, formal gardens, and historic landmarks that flows seamlessly into neighboring Hyde Park. Originally the private grounds of Kensington Palace, the park is home to the tranquil Sunken Garden, the Italian Gardens, and the renowned Serpentine Galleries. Blending regal British heritage with contemporary art and peaceful greenery, it offers a timeless escape from the bustle of central London.</p><!--stss:footsteps--><p>Kensington Gardens holds a rich, multi-year connection with BTS, spanning both global art initiatives and relaxed tour memories:</p><p>A Post-Concert Stroll (July 2026), Jin, J-Hope, Jimin, V: Following their massive concerts at Tottenham Hotspur Stadium for the ARIRANG tour, J-Hope shared a series of laid-back Instagram photos documenting a quiet walk with Jimin through the park and around the grounds of Kensington Palace, where Jin also joined them to unwind.</p><p>A Very British Day Out (July 2026), Jin, Suga, J-Hope, Jimin, V, Jungkook: During the same London stop, six members—Jin, SUGA, J-Hope, Jimin, V, and Jungkook—stepped inside Kensington Palace to film a special broadcast with Capital FM host Jordan North, enjoying a traditional British afternoon tea in the historic royal setting.</p><p>CONNECT, BTS (2020): Years earlier, BTS partnered with the Serpentine Gallery—located right in the middle of Kensington Gardens—as part of their global contemporary art project, presenting a free digital exhibition that recreated an ancient, unspoiled forest inside the gallery.</p>"
+    },
+    "tweetUrls": [],
+    "imgCredit": "DiscoA340 / CC BY-SA 4.0",
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "naverLink": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the London Underground to Queensway or Lancaster Gate (Central Line) on the north side of the park, or High Street Kensington (Circle and District Lines) to the south, which puts you just a short walk from Kensington Palace."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Kensington Gardens is open daily from 6:00 AM until dusk (closing around 4:30 PM in winter). Entry to the park, the Sunken Garden, and the Serpentine Galleries is completely free year-round. (Note: Touring the interior State Rooms of Kensington Palace requires a separate paid admission ticket)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The park features wide, flat, paved pathways throughout, making it highly accessible for wheelchair users. Both the Serpentine Galleries and Kensington Palace offer step-free access, elevators, and accessible restrooms."
+        }
+      }
+    ],
+    "episodeLink": "https://www.standard.co.uk/culture/bts-connect-exhibition-art-project-london-serpentine-a4333681.html",
+    "officialLink": "https://www.royalparks.org.uk/visit/parks/kensington-gardens?utm_source=google&utm_medium=organic&utm_campaign=google-my-business&utm_content=kensington-gardens",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796076835144-pt9xg5-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.4961,
+            "y": 0.5412,
+            "member": "Jin"
+          }
+        ]
+      },
+      {
+        "url": "images/admin-upload-new-manual-1796076835144-pt9xg5-recreated-1.jpg",
+        "markers": [
+          {
+            "x": 0.6471,
+            "y": 0.585,
+            "member": "J-Hope"
+          }
+        ]
+      }
+    ],
+    "instagramUrl": "https://www.instagram.com/p/DalD6RxCW8B/?img_index=6",
+    "instagramUrls": [
+      "https://www.instagram.com/p/DanRClqMbzh/"
+    ]
+  },
+  {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
     "name": "Kualoa Ranch",
     "group": "BTS",
@@ -29308,90 +29546,6 @@ window.STATIC_LOCATIONS = [
         }
       }
     ]
-  },
-  {
-    "id": "new-nVdA8aB50A1gdwCz9SMU",
-    "name": "Galleria Borghese",
-    "group": "BTS",
-    "member": "RM",
-    "country": "Italy",
-    "city": "Rome",
-    "category": "Museum",
-    "year": "2019",
-    "address": "Piazzale Scipione Borghese 5, 00197 Roma RM, Italy",
-    "lat": 41.9142,
-    "lng": 12.4921,
-    "img": "",
-    "addedAt": 1793568413542,
-    "pinterestUrls": [],
-    "tiktokUrls": [],
-    "instagramUrls": [],
-    "youtubeUrls": [],
-    "fullDescription": {
-      "en": "<p>Galleria Borghese is an esteemed art gallery housed in the former Villa Borghese Pinciana, a 17th-century palace built by Cardinal Scipione Borghese in Rome, Italy. Surrounded by the vast public Gardens of Villa Borghese, the museum displays a world-class collection of classical antiquities, Renaissance paintings, and Baroque sculptures. It is celebrated worldwide for housing Gian Lorenzo Bernini's breathtaking marble masterpieces, including 'Apollo and Daphne' and 'David', alongside paintings by Caravaggio and Raphael.</p><!--stss:footsteps--><p>RM visited Galleria Borghese during his vacation trip to Italy in 2019, fulfilling his goal to witness Bernini's legendary marble sculptures in person. He shared his awe and artistic reflection on social media, praising the incredible fluidity and emotional detail of Bernini's work. His visit inspired classical art lovers in the BTS fandom to explore Rome's museum treasures.</p>"
-    },
-    "tiktokUrl": "",
-    "facebookUrl": "",
-    "tweetUrl": "",
-    "recreatedPhotos": [],
-    "episodeLink": "",
-    "tipsList": [
-      {
-        "title": {
-          "en": "Strict advance booking"
-        },
-        "text": {
-          "en": "Tickets MUST be reserved weeks in advance online; walk-up tickets are almost never available due to strict hourly capacity limits."
-        }
-      },
-      {
-        "title": {
-          "en": "Timed entry window"
-        },
-        "text": {
-          "en": "Visitors are allotted strict 2-hour entry slots; arrive 30 minutes before your slot to clear security."
-        }
-      },
-      {
-        "title": {
-          "en": "Park walk"
-        },
-        "text": {
-          "en": "Allow extra time to enjoy a relaxing walk or bike rental in Villa Borghese gardens after your gallery session."
-        }
-      }
-    ],
-    "facebookUrls": [],
-    "instagramUrl": "",
-    "officialLink": "https://galleriaborghese.beniculturali.it",
-    "practicalInfo": [
-      {
-        "title": {
-          "en": "How to get there"
-        },
-        "text": {
-          "en": "Take Metro Line A to Spagna or Flaminio station, then walk through Villa Borghese park to the gallery."
-        }
-      },
-      {
-        "title": {
-          "en": "Operating Hours & Admission"
-        },
-        "text": {
-          "en": ""
-        }
-      },
-      {
-        "title": {
-          "en": "Accessibility"
-        },
-        "text": {
-          "en": ""
-        }
-      }
-    ],
-    "tweetUrls": [],
-    "recreatedPhoto": ""
   },
   {
     "year": "2020",
