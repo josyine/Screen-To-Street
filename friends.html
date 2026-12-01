@@ -291,6 +291,45 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
      utile à la ligne sur un écran étroit. ===== */
   .convo-row-delete-btn { opacity: 0; pointer-events: none; transition: opacity .15s; width: 30px; height: 30px; border-radius: 50%; background: #FFF1F3; font-size: 15px; }
   .convo-row.revealed .convo-row-delete-btn { opacity: 1; pointer-events: auto; }
+
+  /* ===== Onglets Messages/Notifications/Groups (demande du 01/12/2026, prototype validé
+     — https://claude.ai/artifact/M2MgFrEx2Ked7279Sux4Ra) : alignés à gauche, pastille de
+     compteur rose clair plutôt que pleine framboise. Desktop inchangé (.friends-tabs garde
+     son style actuel hors de cette media query). ===== */
+  .friends-tabs { border-bottom: none; padding: 6px 16px 10px 16px; gap: 20px; justify-content: flex-start; }
+  .friends-tab-btn { flex: none; font-size: 13px; text-transform: none; letter-spacing: 0; padding: 4px 0 8px 0; }
+  .friends-tab-btn.active { border-bottom-width: 2.5px; }
+  .friends-tab-badge { background: #F9D7E5; color: #D42759; font-size: 10px; min-width: 17px; height: 17px; }
+
+  /* ===== Carte "demande d'ami" (fond dégradé, avatar, boutons ronds ✕/✓) — le texte sur
+     une ligne d'origine (.friend-request-row-desktop-text) reste le SEUL affiché sur
+     ordinateur ; l'avatar + le texte sur 2 lignes (ajoutés en display:none inline dans le
+     HTML, voir refreshFriendRequests()) ne sont révélés qu'ici. ===== */
+  .friend-request-row { margin: 8px 16px; padding: 12px 14px; border-radius: 16px; background: linear-gradient(135deg, #FBEFF5, #F1EBFA); gap: 11px; }
+  .friend-request-row-avatar { display: block !important; width: 42px; height: 42px; flex-shrink: 0; }
+  .friend-request-row-mobile-text { display: block !important; }
+  .friend-request-row-desktop-text { display: none !important; }
+  .friend-request-row-name { font-size: 13.5px; font-weight: 700; color: #212832; }
+  .friend-request-row-sub { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+  .friend-accept-btn, .friend-decline-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 0; position: relative; flex-shrink: 0; }
+  .friend-accept-btn::before, .friend-decline-btn::before { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .friend-accept-btn::before { content: "✓"; }
+  .friend-decline-btn { background: #fff; }
+  .friend-decline-btn::before { content: "✕"; color: #64748b; }
+
+  /* ===== Lignes de conversation (DM/voyage/groupe) : avatar circulaire plus grand, nom
+     en gras plus lisible — même bascule icône-vs-avatar que pour les stories plus haut,
+     desktop garde son icône/sa photo de couverture carrée habituelle (.convo-thumb-
+     desktop-icon), seule .convo-thumb-mobile-avatar (ajoutée en display:none inline) est
+     révélée ici pour les lignes de voyage/groupe — les DM utilisent déjà friendAvatarHtml()
+     directement, sans bascule nécessaire. ===== */
+  .convo-row { padding: 10px 16px; gap: 12px; }
+  .convo-thumb-icon { width: 48px; height: 48px; border-radius: 50%; }
+  .convo-thumb-desktop-icon { display: none; }
+  .convo-thumb-mobile-avatar { display: block !important; }
+  .convo-row-name { font-size: 14px; }
+  .convo-row-meta { font-size: 12px; }
+  .convo-unread-badge { min-width: 19px; height: 19px; font-size: 10.5px; }
 }
 </style>
 <script>
@@ -827,8 +866,18 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         const { incoming, _error } = await window.listMyFriendRequests();
         const section = document.getElementById('friend-requests-section');
         const list = document.getElementById('friend-requests-list');
+        // L'avatar + la mise en page sur 2 lignes (nom en gras / "wants to be your friend"
+        // en dessous) sont NOUVEAUX (demande du 01/12/2026, prototype validé) : masqués par
+        // défaut en ligne (jamais une règle hors media query), révélés uniquement en
+        // mobile — le texte sur une seule ligne d'origine reste visible et INCHANGÉ sur
+        // ordinateur (voir .friend-request-row-desktop-text ci-dessous).
         list.innerHTML = incoming.map(r => `<div class="friend-request-row">
-            <span style="flex:1;">${escapeHtml(t('friendsRequestFrom').replace('{username}', r.fromUsername))}</span>
+            <div class="friend-request-row-avatar" style="display:none;">${nameAvatarHtml(r.fromUsername)}</div>
+            <div class="friend-request-row-mobile-text" style="display:none; flex:1; min-width:0;">
+                <div class="friend-request-row-name">${escapeHtml(r.fromUsername)}</div>
+                <div class="friend-request-row-sub">${currentLang === 'fr' ? 'souhaite devenir votre ami' : 'wants to be your friend'}</div>
+            </div>
+            <span class="friend-request-row-desktop-text" style="flex:1;">${escapeHtml(t('friendsRequestFrom').replace('{username}', r.fromUsername))}</span>
             <button class="friend-accept-btn" data-request-id="${r.id}" data-from-uid="${r.fromUid}" data-from-username="${escapeHtml(r.fromUsername)}">${t('friendsAccept')}</button>
             <button class="friend-decline-btn" data-request-id="${r.id}">${t('friendsDecline')}</button>
         </div>`).join('');
@@ -932,10 +981,14 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         list.innerHTML = groups.map((g, i) => {
             const fallback = g.isOwner ? t('tripGroupOwner') : t('tripGroupMember');
             const meta = renderConvoPreviewMeta(previews[i], fallback, previews[i] && previews[i].count);
-            return `<div class="convo-row" data-kind="trip" data-trip-id="${g.id}" data-trip-name="${escapeHtml(g.name || (currentLang === 'fr' ? 'Voyage partagé' : 'Shared trip'))}">
-            <div class="convo-thumb-icon"${g.coverImage ? ` style="background-image:url('${g.coverImage}'); background-size:cover; background-position:center;"` : ''}>${g.coverImage ? '' : tripThumbFallbackIcon}</div>
+            const tripName = g.name || (currentLang === 'fr' ? 'Voyage partagé' : 'Shared trip');
+            return `<div class="convo-row" data-kind="trip" data-trip-id="${g.id}" data-trip-name="${escapeHtml(tripName)}">
+            <div class="convo-thumb-icon"${g.coverImage ? ` style="background-image:url('${g.coverImage}'); background-size:cover; background-position:center;"` : ''}>
+                <span class="convo-thumb-desktop-icon">${g.coverImage ? '' : tripThumbFallbackIcon}</span>
+                <span class="convo-thumb-mobile-avatar" style="display:none; width:100%; height:100%;">${nameAvatarHtml(tripName)}</span>
+            </div>
             <div class="convo-row-info">
-                <div class="convo-row-name">${escapeHtml(g.name || (currentLang === 'fr' ? 'Voyage partagé' : 'Shared trip'))}</div>
+                <div class="convo-row-name">${escapeHtml(tripName)}</div>
                 <div class="convo-row-meta${meta.unread ? ' unread' : ''}">${meta.html}</div>
             </div>
             ${meta.unread ? `<div class="convo-unread-badge">${meta.count}</div>` : ''}
@@ -969,10 +1022,14 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             const isOwner = g.ownerUid === myUid;
             const fallback = isOwner ? t('tripGroupOwner') : t('tripGroupMember');
             const meta = renderConvoPreviewMeta(previews[i], fallback, previews[i] && previews[i].count);
+            const groupName = g.name || (currentLang === 'fr' ? 'Groupe' : 'Group');
             return `<div class="convo-row" data-kind="group" data-group-id="${g.id}" data-group-name="${escapeHtml(g.name || '')}" data-is-owner="${isOwner ? '1' : ''}">
-            <div class="convo-thumb-icon">${customGroupThumbFallbackIcon}</div>
+            <div class="convo-thumb-icon">
+                <span class="convo-thumb-desktop-icon">${customGroupThumbFallbackIcon}</span>
+                <span class="convo-thumb-mobile-avatar" style="display:none; width:100%; height:100%;">${nameAvatarHtml(groupName)}</span>
+            </div>
             <div class="convo-row-info">
-                <div class="convo-row-name">${escapeHtml(g.name || (currentLang === 'fr' ? 'Groupe' : 'Group'))}</div>
+                <div class="convo-row-name">${escapeHtml(groupName)}</div>
                 <div class="convo-row-meta${meta.unread ? ' unread' : ''}">${meta.html}</div>
             </div>
             ${meta.unread ? `<div class="convo-unread-badge">${meta.count}</div>` : ''}
@@ -1149,6 +1206,16 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // Avatar "photo si elle existe, sinon initiale sur couleur plate dérivée du pseudo"
     // (demande du 01/12/2026, prototype validé) — réutilisé par la rangée "stories" ET
     // les lignes de conversation DM ci-dessous, pour n'avoir qu'un seul endroit à changer.
+    // Avatar générique à partir d'un simple nom (demande d'ami, voyage/groupe) — même
+    // couleur déterministe que friendAvatarHtml() ci-dessous, sans photo (aucune photo de
+    // profil n'a de sens pour un nom de voyage/groupe, et une demande d'ami entrante n'a
+    // pas encore besoin de sa photo ici).
+    function nameAvatarHtml(name) {
+        const initial = escapeHtml((name || '?').charAt(0).toUpperCase());
+        const color = typeof window.avatarColorForUsername === 'function' ? window.avatarColorForUsername(name || '') : '#D42759';
+        return `<div style="width:100%;height:100%;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">${initial}</div>`;
+    }
+
     function friendAvatarHtml(f) {
         const initial = escapeHtml((f.username || '?').charAt(0).toUpperCase());
         const photo = friendPhotoByUid[f.uid];
