@@ -269,6 +269,28 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   /* Titre "Friends & Messages" retiré sur mobile (demande du 12/09/2026, pour gagner de
      la place) — reste affiché sur desktop, où l'espace n'est pas contraint. */
   .friends-sidebar-header h1 { display: none; }
+
+  /* ===== Rangée "stories" (demande du 30/11/2026, prototype validé le 01/12/2026 —
+     https://claude.ai/artifact/M2MgFrEx2Ked7279Sux4Ra) ===== */
+  /* #friends-stories a display:none EN LIGNE dans le HTML (jamais une règle hors de cette
+     media query) : ce !important la fait passer en rangée défilante UNIQUEMENT ici. */
+  #friends-stories { display: flex !important; gap: 13px; overflow-x: auto; padding: 10px 16px 6px 16px; scrollbar-width: none; }
+  #friends-stories::-webkit-scrollbar { display: none; }
+  .fs-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; color: #64748b; flex-shrink: 0; width: 56px; cursor: pointer; }
+  .fs-ring { width: 54px; height: 54px; border-radius: 50%; padding: 2px; background: #EEE9F7; display: flex; align-items: center; justify-content: center; }
+  .fs-avatar { width: 100%; height: 100%; border-radius: 50%; background: #D42759; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; overflow: hidden; }
+  .fs-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .fs-add { width: 54px; height: 54px; border-radius: 50%; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; color: #D42759; }
+  .fs-lbl { max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ===== Suppression par glissement (demande du 01/12/2026) : le "×" persistant desktop
+     (.convo-row-delete-btn, inchangé en dehors de cette media query) reste le MÊME bouton
+     et le MÊME gestionnaire (confirmDeleteConversation(), jamais touché) — seule son
+     apparence change ici : invisible tant que la ligne n'a pas été glissée vers la gauche
+     (classe .revealed, posée par wireSwipeToReveal() plus bas), pour laisser plus de place
+     utile à la ligne sur un écran étroit. ===== */
+  .convo-row-delete-btn { opacity: 0; pointer-events: none; transition: opacity .15s; width: 30px; height: 30px; border-radius: 50%; background: #FFF1F3; font-size: 15px; }
+  .convo-row.revealed .convo-row-delete-btn { opacity: 1; pointer-events: auto; }
 }
 </style>
 <script>
@@ -418,6 +440,15 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                 <div id="friend-add-suggestions" class="hidden" style="position:absolute; top:calc(100% + 4px); left:0; right:0; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,.12); max-height:200px; overflow-y:auto; z-index:20;"></div>
             </div>
         </div>
+        <!-- Rangée "stories" mobile uniquement (demande du 30/11/2026, prototype validé le
+             01/12/2026 — https://claude.ai/artifact/M2MgFrEx2Ked7279Sux4Ra) : masquée par
+             défaut via ce style inline (jamais une règle CSS hors media query, voir la
+             contrainte explicite) ; rendue visible et stylée UNIQUEMENT dans le @media
+             (max-width:760px) existant plus haut (#friends-stories). Peuplée par
+             renderFriendsStories() plus bas — bulle "Add" (ouvre le même champ que
+             friend-username-input) puis une bulle par ami. Desktop : marquage présent dans
+             le DOM mais totalement invisible, rien ne change visuellement. -->
+        <div id="friends-stories" style="display:none;"></div>
         <div id="friend-add-error" class="hidden"></div>
         <!-- Avertissement "règles Firestore pas à jour" (demande du 11/09/2026, bug
              "demande d'ami envoyée mais jamais reçue") : n'apparaît QUE si la lecture des
@@ -473,10 +504,35 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                 <div id="location-shares-list"></div>
             </div>
 
+            <!-- Badges débloqués (demande du 01/12/2026) : personnel, un par nouveau badge
+                 (publicProfiles/{uid}.badges), voir refreshBadgeNotifications() plus bas. -->
+            <div id="badge-notifs-section" class="hidden">
+                <div class="sidebar-section-title" data-i18n="badgeNotifsLabel">Badges unlocked</div>
+                <div id="badge-notifs-list"></div>
+            </div>
+
+            <!-- Annonce "nouveaux lieux ajoutés" (demande du 01/12/2026) : diffusion à tout
+                 le monde, pas par destinataire — voir refreshNewLocationsNotification() plus
+                 bas et siteAnnouncements/newLocations dans Firestore. -->
+            <div id="new-locations-section" class="hidden">
+                <div class="sidebar-section-title" data-i18n="newLocationsLabel">New on the map</div>
+                <div id="new-locations-list"></div>
+            </div>
+
             <div id="notifications-empty" class="sidebar-empty-note hidden" data-i18n="notificationsEmpty">Nothing new right now.</div>
         </div>
 
         <div class="friends-tab-panel hidden" id="friends-panel-groups">
+            <!-- "+ New group" (demande du 01/12/2026) : groupe indépendant d'un voyage —
+                 nom + membres choisis parmi mes amis, modifiables ensuite (renommer/ajouter/
+                 retirer un membre), voir ensureCustomGroupModal()/createCustomGroup() plus
+                 bas. Même liste que les groupes de voyage ci-dessous (refreshCustomGroupsList()),
+                 distincte seulement par window.customGroupConversationId() (type 'custom'
+                 plutôt que 'trip' sur le document conversations/{id}). -->
+            <div style="padding:10px 18px 2px 18px;">
+                <button type="button" id="new-group-btn" style="width:100%; background:#faf9fc; border:1.5px dashed #cbd5e1; color:#D42759; border-radius:12px; padding:10px; font-size:12px; font-weight:700; font-family:'Poppins',sans-serif; cursor:pointer;" data-i18n="newGroupBtn">+ New group</button>
+            </div>
+            <div id="custom-groups-list"></div>
             <div id="trip-groups-list"></div>
             <div id="trip-groups-empty" class="sidebar-empty-note hidden" data-i18n="noTripGroups">No shared trips yet — share one from a conversation.</div>
         </div>
@@ -545,9 +601,9 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   </div>
 </div>
 
-<script type="module" src="firebase-init.js?v=20261102"></script>
+<script type="module" src="firebase-init.js?v=20261202"></script>
 <script src="locations-data.js?v=20261102"></script>
-<script src="script.js?v=20261201"></script>
+<script src="script.js?v=20261202"></script>
 <script>
     // Voir le commentaire --vvh dans <style> plus haut : window.visualViewport.height
     // suit la zone réellement visible (rétrécit quand le clavier virtuel s'ouvre),
@@ -573,12 +629,17 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // ÉTAT DE LA CONVERSATION OUVERTE
     // ==========================================
     let currentConvoId = null;
-    let currentConvoType = null; // 'dm' | 'trip'
+    let currentConvoType = null; // 'dm' | 'trip' | 'custom'
     let currentConvoFriendUid = null;
     let currentConvoFriendUsername = null;
     let currentConvoTripId = null;
     let currentConvoTripName = null;
     let currentConvoIsTripOwner = false;
+    // Groupe indépendant d'un voyage (demande du 01/12/2026) — mêmes 3 variables que
+    // currentConvoTripId/-Name/-IsTripOwner ci-dessus, pour currentConvoType === 'custom'.
+    let currentConvoGroupId = null;
+    let currentConvoGroupName = null;
+    let currentConvoIsGroupOwner = false;
     // Désabonnement du listener temps réel de la conversation actuellement ouverte (voir
     // window.listenForMessages dans firebase-init.js, demande du 07/09/2026) — un seul à la
     // fois, jamais un par conversation : il faut le couper à chaque changement/fermeture de
@@ -610,8 +671,13 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         await refreshFriendRequests();
         await refreshTripInvites();
         await refreshLocationShares();
+        await refreshBadgeNotifications();
+        await refreshNewLocationsNotification();
         await refreshTripGroupsList();
+        await refreshCustomGroupsList();
         await refreshDmListUI();
+        renderFriendsStories();
+        wireSwipeToReveal();
         updateFriendsNotificationsEmptyState();
         updateFriendsTabBadges();
         // BUG rapporté le 13/09/2026 ("j'ai lu tous les messages mais le symbole de
@@ -641,7 +707,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // de voyage, lieux partagés) — chacune se masque déjà individuellement si vide, mais il
     // faut aussi un message "rien de nouveau" quand LES TROIS le sont en même temps.
     function updateFriendsNotificationsEmptyState() {
-        const sectionIds = ['friend-requests-section', 'trip-invites-section', 'location-shares-section'];
+        const sectionIds = ['friend-requests-section', 'trip-invites-section', 'location-shares-section', 'badge-notifs-section', 'new-locations-section'];
         const allEmpty = sectionIds.every(id => {
             const el = document.getElementById(id);
             return !el || el.classList.contains('hidden');
@@ -663,10 +729,12 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         };
         const countUnreadRows = (containerId) => document.querySelectorAll(`#${containerId} .convo-row-meta.unread`).length;
         setBadge('messages', countUnreadRows('dm-list'));
-        setBadge('groups', countUnreadRows('trip-groups-list'));
+        setBadge('groups', countUnreadRows('trip-groups-list') + countUnreadRows('custom-groups-list'));
         const notifCount = document.querySelectorAll('#friend-requests-list .friend-request-row').length
             + document.querySelectorAll('#trip-invites-list .trip-invite-row').length
-            + document.querySelectorAll('#location-shares-list .friend-request-row').length;
+            + document.querySelectorAll('#location-shares-list .friend-request-row').length
+            + document.querySelectorAll('#badge-notifs-list .friend-request-row').length
+            + document.querySelectorAll('#new-locations-list .friend-request-row').length;
         setBadge('notifications', notifCount);
     }
 
@@ -692,6 +760,65 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         // affiché ici.
         if (typeof window.markShareSeen === 'function') {
             await Promise.all(shares.filter(s => !s.seen).map(s => window.markShareSeen(s.id)));
+        }
+    }
+
+    // Badges débloqués (demande du 01/12/2026) — personnel, lit directement
+    // publicProfiles/{monUid}.badges (déjà public, voir avatarColorForUsername() plus bas
+    // pour le même genre de champ public ailleurs) : pas de nouvelle collection ni de
+    // nouvelle règle Firestore nécessaire pour cette partie. "Nouveau" = jamais encore vu
+    // sur CET appareil (seenBadgeNotifs dans localStorage, même logique locale que
+    // window.loadMyUnlockedBadges() dans script.js pour détecter un déblocage) — repli
+    // silencieux si la lecture échoue, jamais de blocage de l'onglet Notifications.
+    async function refreshBadgeNotifications() {
+        const section = document.getElementById('badge-notifs-section');
+        const list = document.getElementById('badge-notifs-list');
+        if (!section || !list) return;
+        const user = window.firebaseCurrentUser;
+        if (!user || typeof window.fetchPublicProfile !== 'function') { section.classList.add('hidden'); return; }
+        let profile;
+        try { profile = await window.fetchPublicProfile(user.uid); } catch (e) { section.classList.add('hidden'); return; }
+        const badges = (profile && profile.badges) || {};
+        const allIds = Object.keys(badges);
+        let seenIds = [];
+        try { seenIds = JSON.parse(localStorage.getItem('seenBadgeNotifs') || '[]'); } catch (e) { seenIds = []; }
+        const seenSet = new Set(seenIds);
+        const newIds = allIds.filter(id => !seenSet.has(id));
+        const isFr = currentLang === 'fr';
+        list.innerHTML = newIds.map(id => {
+            const loc = (typeof celebLocations !== 'undefined' ? celebLocations.find(l => String(l.id) === id) : null);
+            const name = loc ? loc.name : (isFr ? 'un lieu' : 'a place');
+            const text = isFr ? `Nouveau badge débloqué : <b>${escapeHtml(name)}</b>` : `New badge unlocked: <b>${escapeHtml(name)}</b>`;
+            return `<a class="friend-request-row" href="map.html?loc=${encodeURIComponent(id)}" style="text-decoration:none;"><span style="flex:1;">${text}</span></a>`;
+        }).join('');
+        section.classList.toggle('hidden', newIds.length === 0);
+        if (newIds.length) {
+            try { localStorage.setItem('seenBadgeNotifs', JSON.stringify(allIds)); } catch (e) {}
+        }
+    }
+
+    // Annonce "nouveaux lieux ajoutés" (demande du 01/12/2026) — diffusée à TOUT LE MONDE
+    // (siteAnnouncements, voir postSiteAnnouncement() dans firebase-init.js, appelé depuis
+    // approveLocationSubmission()), contrairement aux sections ci-dessus qui ne concernent
+    // qu'une seule personne. "Vu" vit dans siteAnnouncements/{id}/reads/{monUid} (jamais
+    // sur le document lui-même, lu par tout le monde) — voir markAnnouncementSeen().
+    async function refreshNewLocationsNotification() {
+        const section = document.getElementById('new-locations-section');
+        const list = document.getElementById('new-locations-list');
+        if (!section || !list) return;
+        if (typeof window.listRecentSiteAnnouncements !== 'function') { section.classList.add('hidden'); return; }
+        const announcements = (await window.listRecentSiteAnnouncements(10)).filter(a => a.type === 'newLocation');
+        const seenFlags = await Promise.all(announcements.map(a => typeof window.isAnnouncementSeenByMe === 'function' ? window.isAnnouncementSeenByMe(a.id) : true));
+        const unseen = announcements.filter((a, i) => !seenFlags[i]);
+        const isFr = currentLang === 'fr';
+        list.innerHTML = unseen.map(a => {
+            const name = a.locationName || (isFr ? 'un nouveau lieu' : 'a new place');
+            const text = isFr ? `Nouveau lieu sur la carte : <b>${escapeHtml(name)}</b>` : `New on the map: <b>${escapeHtml(name)}</b>`;
+            return `<a class="friend-request-row" data-announcement-id="${a.id}" href="map.html?loc=${encodeURIComponent(a.locationId || '')}" style="text-decoration:none;"><span style="flex:1;">${text}</span></a>`;
+        }).join('');
+        section.classList.toggle('hidden', unseen.length === 0);
+        if (unseen.length && typeof window.markAnnouncementSeen === 'function') {
+            await Promise.all(unseen.map(a => window.markAnnouncementSeen(a.id)));
         }
     }
 
@@ -826,6 +953,42 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         });
     }
 
+    const customGroupThumbFallbackIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>`;
+
+    // Groupe indépendant d'un voyage (demande du 01/12/2026) — même structure que
+    // refreshTripGroupsList() juste au-dessus, une seule source (listMyCustomGroups(),
+    // pas de distinction possédé/partagé à combiner ici, voir le commentaire sur
+    // createCustomGroup() dans firebase-init.js).
+    async function refreshCustomGroupsList() {
+        const groups = typeof window.listMyCustomGroups === 'function' ? await window.listMyCustomGroups() : [];
+        const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
+        const previews = await Promise.all(groups.map(g => typeof window.getConversationPreview === 'function' ? window.getConversationPreview(window.customGroupConversationId(g.id)) : null));
+        const list = document.getElementById('custom-groups-list');
+        if (!list) return;
+        list.innerHTML = groups.map((g, i) => {
+            const isOwner = g.ownerUid === myUid;
+            const fallback = isOwner ? t('tripGroupOwner') : t('tripGroupMember');
+            const meta = renderConvoPreviewMeta(previews[i], fallback, previews[i] && previews[i].count);
+            return `<div class="convo-row" data-kind="group" data-group-id="${g.id}" data-group-name="${escapeHtml(g.name || '')}" data-is-owner="${isOwner ? '1' : ''}">
+            <div class="convo-thumb-icon">${customGroupThumbFallbackIcon}</div>
+            <div class="convo-row-info">
+                <div class="convo-row-name">${escapeHtml(g.name || (currentLang === 'fr' ? 'Groupe' : 'Group'))}</div>
+                <div class="convo-row-meta${meta.unread ? ' unread' : ''}">${meta.html}</div>
+            </div>
+            ${meta.unread ? `<div class="convo-unread-badge">${meta.count}</div>` : ''}
+            <button type="button" class="convo-row-delete-btn" data-kind="group" data-group-id="${g.id}" data-is-owner="${isOwner ? '1' : ''}" title="${t('deleteConvoBtn')}" aria-label="${t('deleteConvoBtn')}">&times;</button>
+        </div>`;
+        }).join('');
+        list.querySelectorAll('.convo-row').forEach(row => {
+            row.addEventListener('click', () => openCustomGroupConversation(row.dataset.groupId, row.dataset.groupName, row.dataset.isOwner === '1'));
+            const delBtn = row.querySelector('.convo-row-delete-btn');
+            delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                confirmDeleteConversation(window.customGroupConversationId(row.dataset.groupId), { kind: 'group', groupId: row.dataset.groupId, isOwner: delBtn.dataset.isOwner === '1' });
+            });
+        });
+    }
+
     async function refreshDmListUI() {
         const user = window.firebaseCurrentUser;
         // UNE requête pour TOUS mes aperçus de DM (optimisation perf du 13/09/2026, voir
@@ -840,7 +1003,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         list.innerHTML = myFriendsList.map((f, i) => {
             const meta = renderConvoPreviewMeta(previews[i], t('noFriendsForDm'), previews[i] && previews[i].count);
             return `<div class="convo-row" data-kind="dm" data-friend-uid="${f.uid}" data-friend-username="${escapeHtml(f.username)}">
-            <div class="convo-thumb-icon convo-thumb-icon-clickable" data-profile-uid="${f.uid}" title="${escapeHtml(f.username)}">${escapeHtml((f.username || '?').charAt(0).toUpperCase())}</div>
+            <div class="convo-thumb-icon convo-thumb-icon-clickable" data-profile-uid="${f.uid}" title="${escapeHtml(f.username)}" style="border-radius:50%; background:none; padding:0;">${friendAvatarHtml(f)}</div>
             <div class="convo-row-info">
                 <div class="convo-row-name">${escapeHtml(f.username)}</div>
                 <div class="convo-row-meta${meta.unread ? ' unread' : ''}">${meta.html}</div>
@@ -908,11 +1071,25 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         currentConvoId = null; currentConvoTripId = null; currentConvoType = null;
         stopListeningToMessages();
     }
+    // Photos de profil des amis (demande du 01/12/2026, "pour l'avatar, utilise la photo
+    // de profil de l'utilisateur") — publicProfiles/{uid}.photo, lisible par n'importe qui
+    // (voir window.fetchPublicProfile(), déjà utilisé ainsi par profile.html pour le profil
+    // public d'un·e autre utilisateur·rice). Une lecture par ami, en parallèle ; une
+    // lecture en échec retombe silencieusement sur l'initiale (friendAvatarHtml() plus
+    // bas), jamais de blocage de la liste pour un profil public illisible.
+    let friendPhotoByUid = {};
     async function refreshMyFriendsList() {
         if (typeof window.listMyFriends !== 'function') return;
         const friends = await window.listMyFriends();
         const visits = typeof window.loadFriendVisits === 'function' ? await window.loadFriendVisits(friends.map(f => f.uid)) : {};
         window.setFriendsData(friends, visits);
+        if (typeof window.fetchPublicProfile === 'function') {
+            const entries = await Promise.all(friends.map(async f => {
+                try { const p = await window.fetchPublicProfile(f.uid); return [f.uid, (p && p.photo) || '']; }
+                catch (e) { return [f.uid, '']; }
+            }));
+            friendPhotoByUid = Object.fromEntries(entries);
+        }
     }
     // Voyage partagé : la croix supprimait seulement l'HISTORIQUE (conversations/{id}),
     // jamais l'appartenance au voyage — la ligne "Trip groups" reste alors affichée telle
@@ -928,18 +1105,22 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     function confirmDeleteConversation(convoId, opts) {
         const kind = (opts && opts.kind) || 'trip';
         const isFr = currentLang === 'fr';
-        const isOwnerTrip = kind === 'trip' && !!(opts && opts.isOwner);
+        const isOwnerTrip = (kind === 'trip' || kind === 'group') && !!(opts && opts.isOwner);
         const modal = ensureDeleteConvoModal();
         modal.querySelector('#delete-convo-title').textContent = kind === 'dm'
             ? (isFr ? 'Retirer cet ami ?' : 'Remove this friend?')
             : isOwnerTrip
                 ? (isFr ? 'Supprimer cette conversation ?' : 'Delete this conversation?')
-                : (isFr ? 'Quitter ce voyage partagé ?' : 'Leave this shared trip?');
+                : kind === 'group'
+                    ? (isFr ? 'Quitter ce groupe ?' : 'Leave this group?')
+                    : (isFr ? 'Quitter ce voyage partagé ?' : 'Leave this shared trip?');
         modal.querySelector('#delete-convo-desc').textContent = kind === 'dm'
             ? (isFr ? "Vous ne serez plus amis et votre historique de messages sera définitivement supprimé." : "You will no longer be friends and your message history will be permanently deleted.")
             : isOwnerTrip
                 ? (isFr ? "L'historique des messages sera définitivement supprimé." : 'The message history will be permanently deleted.')
-                : (isFr ? "Vous ne ferez plus partie de ce voyage et votre historique de messages sera définitivement supprimé." : "You'll be removed from this trip and your message history will be permanently deleted.");
+                : kind === 'group'
+                    ? (isFr ? "Vous ne ferez plus partie de ce groupe et votre historique de messages sera définitivement supprimé." : "You'll be removed from this group and your message history will be permanently deleted.")
+                    : (isFr ? "Vous ne ferez plus partie de ce voyage et votre historique de messages sera définitivement supprimé." : "You'll be removed from this trip and your message history will be permanently deleted.");
         modal.querySelector('#delete-convo-cancel').textContent = isFr ? 'Annuler' : 'Cancel';
         modal.querySelector('#delete-convo-confirm').textContent = kind === 'dm' || !isOwnerTrip ? (isFr ? 'Retirer' : 'Remove') : (isFr ? 'Supprimer' : 'Delete');
         modal.classList.remove('hidden');
@@ -953,16 +1134,79 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                 const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
                 if (myUid) await window.removeTripCollaborator(opts.tripId, myUid);
             }
+            if (kind === 'group' && !isOwnerTrip && opts.groupId && typeof window.removeCustomGroupMember === 'function') {
+                const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
+                if (myUid) await window.removeCustomGroupMember(opts.groupId, myUid);
+            }
             if (typeof window.deleteConversation === 'function') await window.deleteConversation(convoId);
             closeConvoPanelIfOpen(convoId);
             refreshTripGroupsList();
+            refreshCustomGroupsList();
             refreshDmListUI();
         };
     }
 
+    // Avatar "photo si elle existe, sinon initiale sur couleur plate dérivée du pseudo"
+    // (demande du 01/12/2026, prototype validé) — réutilisé par la rangée "stories" ET
+    // les lignes de conversation DM ci-dessous, pour n'avoir qu'un seul endroit à changer.
+    function friendAvatarHtml(f) {
+        const initial = escapeHtml((f.username || '?').charAt(0).toUpperCase());
+        const photo = friendPhotoByUid[f.uid];
+        if (photo) return `<img src="${escapeHtml(photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="">`;
+        const color = typeof window.avatarColorForUsername === 'function' ? window.avatarColorForUsername(f.username) : '#D42759';
+        return `<div style="width:100%;height:100%;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">${initial}</div>`;
+    }
+
+    // Rangée "stories" mobile (demande du 30/11/2026, voir #friends-stories dans le HTML et
+    // sa media query plus haut) : bulle "Add" (focus le champ pseudo existant, ne duplique
+    // aucune logique d'ajout) puis une bulle par ami — clic = ouvre directement la
+    // conversation, comme un clic sur sa ligne dans l'onglet Messages.
+    function renderFriendsStories() {
+        const wrap = document.getElementById('friends-stories');
+        if (!wrap) return;
+        const addLabel = (currentLang === 'fr') ? 'Ajouter' : 'Add';
+        wrap.innerHTML = `<div class="fs-item" id="fs-add-btn"><div class="fs-add">+</div><span class="fs-lbl">${addLabel}</span></div>`
+            + myFriendsList.map(f => `<div class="fs-item" data-fs-friend-uid="${f.uid}" data-fs-friend-username="${escapeHtml(f.username)}"><div class="fs-ring"><div class="fs-avatar">${friendAvatarHtml(f)}</div></div><span class="fs-lbl">${escapeHtml(f.username)}</span></div>`).join('');
+        const addBtn = document.getElementById('fs-add-btn');
+        if (addBtn) addBtn.addEventListener('click', () => { const inp = document.getElementById('friend-username-input'); if (inp) inp.focus(); });
+        wrap.querySelectorAll('[data-fs-friend-uid]').forEach(el => {
+            el.addEventListener('click', () => openDmConversation(el.dataset.fsFriendUid, el.dataset.fsFriendUsername));
+        });
+    }
+
+    // Suppression par glissement mobile (demande du 01/12/2026) : révèle .convo-row-delete-
+    // btn (classe .revealed, voir la media query plus haut) sans rien changer au bouton ni
+    // à son gestionnaire existants (confirmDeleteConversation(), jamais touché ici) — rien
+    // de visible sur desktop, cette classe y est simplement inerte (le bouton y est déjà
+    // toujours visible via la règle normale, non modifiée).
+    let swipeDocListenerWired = false;
+    function wireSwipeToReveal() {
+        document.querySelectorAll('.convo-row').forEach(row => {
+            let startX = null, dragging = false;
+            row.addEventListener('pointerdown', (e) => { startX = e.clientX; dragging = true; });
+            row.addEventListener('pointermove', (e) => {
+                if (!dragging || startX === null) return;
+                if (startX - e.clientX > 40) row.classList.add('revealed');
+            });
+            const end = () => { dragging = false; startX = null; };
+            row.addEventListener('pointerup', end);
+            row.addEventListener('pointerleave', end);
+        });
+        if (!swipeDocListenerWired) {
+            swipeDocListenerWired = true;
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.convo-row.revealed')) {
+                    document.querySelectorAll('.convo-row.revealed').forEach(r => r.classList.remove('revealed'));
+                }
+            });
+        }
+    }
+
     function setActiveRow(kind, key) {
         document.querySelectorAll('.convo-row').forEach(r => r.classList.remove('active'));
-        const sel = kind === 'dm' ? `.convo-row[data-kind="dm"][data-friend-uid="${key}"]` : `.convo-row[data-kind="trip"][data-trip-id="${key}"]`;
+        const sel = kind === 'dm' ? `.convo-row[data-kind="dm"][data-friend-uid="${key}"]`
+            : kind === 'group' ? `.convo-row[data-kind="group"][data-group-id="${key}"]`
+            : `.convo-row[data-kind="trip"][data-trip-id="${key}"]`;
         const el = document.querySelector(sel);
         if (el) el.classList.add('active');
     }
@@ -1014,6 +1258,44 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         document.getElementById('convo-leave-option').classList.toggle('hidden', isOwner);
         currentConvoId = await window.ensureTripConversation(tripId, tripName);
         if (myToken !== convoOpenToken) return; // une ouverture plus récente a pris le relais entre-temps
+        if (!currentConvoId) {
+            const isFr = currentLang === 'fr';
+            if (typeof window.showSimpleToast === 'function') {
+                window.showSimpleToast(isFr ? "Impossible d'ouvrir cette conversation." : 'Could not open this conversation.', { isError: true });
+            }
+            return;
+        }
+        await openConvoPanel(myToken);
+    }
+
+    // Groupe indépendant d'un voyage (demande du 01/12/2026) — mêmes étapes
+    // qu'openTripConversation() ci-dessus, sans "View itinerary" (pas de voyage) : seul
+    // "Share a trip" reste pertinent dans le composeur (inchangé, géré par
+    // currentConvoType ailleurs dans ce fichier).
+    async function openCustomGroupConversation(groupId, groupName, isOwner) {
+        const myToken = ++convoOpenToken;
+        currentConvoType = 'custom';
+        currentConvoGroupId = groupId;
+        currentConvoGroupName = groupName;
+        currentConvoTripId = null;
+        currentConvoFriendUid = null;
+        currentConvoIsGroupOwner = isOwner;
+        setActiveRow('group', groupId);
+        document.getElementById('convo-title').textContent = groupName;
+        document.getElementById('convo-subtitle').textContent = '';
+        document.getElementById('convo-share-trip-btn').classList.remove('hidden');
+        document.getElementById('convo-view-trip-link').classList.add('hidden');
+        document.getElementById('convo-options-btn').classList.remove('hidden');
+        document.getElementById('convo-options-menu').classList.add('hidden');
+        // Pas de rôle propriétaire/membre différencié ici (demande explicite : "n'importe
+        // quel membre peut renommer/gérer les membres") — ces 3 options restent visibles
+        // pour tout le monde, sauf "Leave group" pour la propriétaire (ne peut pas se
+        // retirer elle-même, voir removeCustomGroupMember() dans firebase-init.js).
+        document.getElementById('convo-add-member-option').classList.remove('hidden');
+        document.getElementById('convo-rename-option').classList.remove('hidden');
+        document.getElementById('convo-leave-option').classList.toggle('hidden', isOwner);
+        currentConvoId = await window.ensureCustomGroupConversation(groupId, groupName);
+        if (myToken !== convoOpenToken) return;
         if (!currentConvoId) {
             const isFr = currentLang === 'fr';
             if (typeof window.showSimpleToast === 'function') {
@@ -1334,13 +1616,14 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                 const matches = (await window.searchUsernamesByPrefix(q, 6)).filter(m => m.uid !== myUid);
                 if (input.value.trim() !== q) return;
                 if (matches.length === 0) { suggestionsBox.classList.add('hidden'); suggestionsBox.innerHTML = ''; return; }
-                suggestionsBox.innerHTML = matches.map(m => `<div class="share-suggestion-row" data-username="${escapeHtml(m.username)}" style="padding:9px 14px; font-size:12px; font-weight:600; color:#212832; cursor:pointer;">${escapeHtml(m.username)}</div>`).join('');
+                suggestionsBox.innerHTML = matches.map(m => `<div class="share-suggestion-row" data-username="${escapeHtml(m.username)}" data-uid="${escapeHtml(m.uid)}" style="padding:9px 14px; font-size:12px; font-weight:600; color:#212832; cursor:pointer;">${escapeHtml(m.username)}</div>`).join('');
                 suggestionsBox.querySelectorAll('.share-suggestion-row').forEach(row => {
                     row.addEventListener('mouseenter', () => row.style.background = '#FFF7F8');
                     row.addEventListener('mouseleave', () => row.style.background = '');
                     row.addEventListener('mousedown', (e) => e.preventDefault());
                     row.addEventListener('click', () => {
                         input.value = row.dataset.username;
+                        input.dataset.pickedUid = row.dataset.uid;
                         suggestionsBox.classList.add('hidden');
                         suggestionsBox.innerHTML = '';
                         input.focus();
@@ -1357,7 +1640,34 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             const errorEl = modal.querySelector('#add-member-error');
             const username = input.value.trim();
             errorEl.classList.add('hidden');
-            if (!username || !currentConvoTripId) return;
+            if (!username) return;
+            // Groupe indépendant (demande du 01/12/2026) : ajout DIRECT (pas d'invitation à
+            // accepter, contrairement à un voyage) — il faut donc l'uid exact, pris sur la
+            // suggestion cliquée (voir input.dataset.pickedUid ci-dessus), jamais deviné.
+            if (currentConvoType === 'custom') {
+                if (!currentConvoGroupId) return;
+                const uid = input.dataset.pickedUid;
+                if (!uid) {
+                    errorEl.textContent = isFr ? 'Choisissez un pseudo dans la liste proposée.' : 'Pick a username from the suggestions.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                btn.disabled = true;
+                const result = typeof window.addCustomGroupMember === 'function' ? await window.addCustomGroupMember(currentConvoGroupId, uid, username) : { success: false };
+                btn.disabled = false;
+                if (!result || !result.success) {
+                    errorEl.textContent = isFr ? "Échec de l'ajout. Réessayez." : 'Failed to add. Please try again.';
+                    errorEl.classList.remove('hidden');
+                    return;
+                }
+                input.value = ''; delete input.dataset.pickedUid;
+                suggestionsBox.classList.add('hidden'); suggestionsBox.innerHTML = '';
+                modal.classList.add('hidden');
+                if (typeof window.showSimpleToast === 'function') window.showSimpleToast(isFr ? `${username} ajouté·e au groupe.` : `${username} added to the group.`);
+                refreshCustomGroupsList();
+                return;
+            }
+            if (!currentConvoTripId) return;
             if (typeof window.sendTripInvite !== 'function') {
                 errorEl.textContent = isFr ? "Non connecté, réessayez dans un instant." : 'Not connected, please try again in a moment.';
                 errorEl.classList.remove('hidden');
@@ -1394,16 +1704,87 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         return modal;
     }
 
+    // "+ New group" (demande du 01/12/2026) — nom + cases à cocher parmi myFriendsList,
+    // réutilisé tel quel (pas de recherche séparée : un groupe se crée à partir d'amis déjà
+    // ajoutés, contrairement à l'invitation par pseudo de la modale ci-dessus).
+    function ensureNewGroupModal() {
+        let modal = document.getElementById('new-group-modal');
+        if (modal) return modal;
+        const isFr = currentLang === 'fr';
+        modal = document.createElement('div');
+        modal.id = 'new-group-modal';
+        modal.className = 'modal hidden';
+        modal.style.zIndex = '10500';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width:380px;">
+                <span class="close-btn" onclick="document.getElementById('new-group-modal').classList.add('hidden')">&times;</span>
+                <div style="text-align:center; margin-bottom:16px;">
+                    <div style="font-size:15px; font-weight:700; color:#212832;">${isFr ? 'Nouveau groupe' : 'New group'}</div>
+                    <div style="font-size:11px; color:#94a3b8; margin-top:2px;">${isFr ? 'Nommez-le et choisissez des amis — modifiable ensuite.' : 'Name it and pick friends — editable afterwards.'}</div>
+                </div>
+                <input id="new-group-name-input" autocomplete="off" placeholder="${isFr ? 'Nom du groupe' : 'Group name'}" style="width:100%; border:1.5px solid #cbd5e1; border-radius:100px; padding:10px 14px; font-size:12px; font-family:'Poppins',sans-serif; margin-bottom:12px;">
+                <div id="new-group-friends-list" style="max-height:220px; overflow-y:auto; margin-bottom:10px;"></div>
+                <div id="new-group-error" class="hidden" style="font-size:11px; color:#D42759; margin-bottom:8px;"></div>
+                <button id="new-group-confirm-btn" style="width:100%; background:#D42759; color:#fff; border:none; border-radius:100px; padding:11px; font-size:12.5px; font-weight:700; font-family:'Poppins',sans-serif; cursor:pointer;">${isFr ? 'Créer le groupe' : 'Create group'}</button>
+            </div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#new-group-confirm-btn').addEventListener('click', async () => {
+            const btn = modal.querySelector('#new-group-confirm-btn');
+            const errorEl = modal.querySelector('#new-group-error');
+            const name = modal.querySelector('#new-group-name-input').value.trim();
+            const picked = Array.from(modal.querySelectorAll('.new-group-friend-check:checked')).map(cb => ({ uid: cb.dataset.uid, username: cb.dataset.username }));
+            errorEl.classList.add('hidden');
+            if (!name) {
+                errorEl.textContent = isFr ? 'Donnez un nom au groupe.' : 'Name the group.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (picked.length === 0) {
+                errorEl.textContent = isFr ? 'Choisissez au moins un·e ami·e.' : 'Pick at least one friend.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            if (typeof window.createCustomGroup !== 'function') return;
+            btn.disabled = true;
+            const result = await window.createCustomGroup(name, picked);
+            btn.disabled = false;
+            if (!result || !result.success) {
+                errorEl.textContent = isFr ? 'Échec de la création. Réessayez.' : 'Failed to create. Please try again.';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            modal.classList.add('hidden');
+            if (typeof window.showSimpleToast === 'function') window.showSimpleToast(isFr ? `Groupe « ${name} » créé.` : `Group "${name}" created.`);
+            await refreshCustomGroupsList();
+            openCustomGroupConversation(result.groupId, name, true);
+        });
+        return modal;
+    }
+    document.getElementById('new-group-btn').addEventListener('click', () => {
+        const isFr = currentLang === 'fr';
+        const modal = ensureNewGroupModal();
+        modal.querySelector('#new-group-name-input').value = '';
+        modal.querySelector('#new-group-error').classList.add('hidden');
+        const listEl = modal.querySelector('#new-group-friends-list');
+        listEl.innerHTML = myFriendsList.length
+            ? myFriendsList.map(f => `<label style="display:flex; align-items:center; gap:10px; padding:7px 2px; cursor:pointer;"><input type="checkbox" class="new-group-friend-check" data-uid="${f.uid}" data-username="${escapeHtml(f.username)}" style="width:17px; height:17px; accent-color:#D42759;"><span style="width:28px; height:28px; border-radius:50%; overflow:hidden; flex-shrink:0;">${friendAvatarHtml(f)}</span><span style="font-size:12.5px; font-weight:600; color:#212832;">${escapeHtml(f.username)}</span></label>`).join('')
+            : `<div style="font-size:11.5px; color:#94a3b8; text-align:center; padding:10px 0;">${isFr ? "Ajoutez d'abord des amis." : 'Add friends first.'}</div>`;
+        modal.classList.remove('hidden');
+        modal.querySelector('#new-group-name-input').focus();
+    });
+
     document.getElementById('convo-add-member-option').addEventListener('click', (e) => {
         e.preventDefault();
         document.getElementById('convo-options-menu').classList.add('hidden');
         const isFr = currentLang === 'fr';
         const modal = ensureAddMemberModal();
-        modal.querySelector('#add-member-sub').textContent = currentConvoTripName
-            ? (isFr ? `Invite quelqu'un à rejoindre « ${currentConvoTripName} »` : `Invite someone to join "${currentConvoTripName}"`)
+        const name = currentConvoType === 'custom' ? currentConvoGroupName : currentConvoTripName;
+        modal.querySelector('#add-member-sub').textContent = name
+            ? (isFr ? `Invite quelqu'un à rejoindre « ${name} »` : `Invite someone to join "${name}"`)
             : (isFr ? "Invite quelqu'un à rejoindre ce voyage" : 'Invite someone to join this trip');
         modal.querySelector('#add-member-error').classList.add('hidden');
         modal.querySelector('#add-member-input').value = '';
+        delete modal.querySelector('#add-member-input').dataset.pickedUid;
         modal.classList.remove('hidden');
         modal.querySelector('#add-member-input').focus();
     });
@@ -1411,6 +1792,19 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         e.preventDefault();
         document.getElementById('convo-options-menu').classList.add('hidden');
         const isFr = currentLang === 'fr';
+        // Groupe indépendant (demande du 01/12/2026) : renommage direct, pas de notion de
+        // "voyage" à garder synchronisé (pas de saveSharedTrip() ici, rien d'autre que
+        // customGroups/{id}.name + conversations/{id}.groupName).
+        if (currentConvoType === 'custom') {
+            const newName = (window.prompt(isFr ? 'Nouveau nom du groupe :' : 'New group name:', currentConvoGroupName) || '').trim();
+            if (!newName || newName === currentConvoGroupName || !currentConvoGroupId) return;
+            if (typeof window.renameCustomGroup === 'function') await window.renameCustomGroup(currentConvoGroupId, newName);
+            currentConvoGroupName = newName;
+            document.getElementById('convo-title').textContent = newName;
+            if (typeof window.showSimpleToast === 'function') window.showSimpleToast(isFr ? 'Groupe renommé.' : 'Group renamed.');
+            refreshCustomGroupsList();
+            return;
+        }
         const newName = (window.prompt(isFr ? 'Nouveau nom du voyage :' : 'New trip name:', currentConvoTripName) || '').trim();
         if (!newName || newName === currentConvoTripName || !currentConvoTripId) return;
         if (typeof window.saveSharedTrip === 'function') await window.saveSharedTrip(currentConvoTripId, { name: newName });
@@ -1425,6 +1819,22 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         e.preventDefault();
         document.getElementById('convo-options-menu').classList.add('hidden');
         const isFr = currentLang === 'fr';
+        if (currentConvoType === 'custom') {
+            if (!window.confirm(isFr ? 'Quitter ce groupe ?' : 'Leave this group?')) return;
+            const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
+            if (myUid && currentConvoGroupId && typeof window.removeCustomGroupMember === 'function') {
+                await window.removeCustomGroupMember(currentConvoGroupId, myUid);
+            }
+            document.getElementById('friends-shell').classList.remove('chat-open');
+            document.getElementById('convo-panel').classList.add('hidden');
+            document.getElementById('convo-panel').style.display = 'none';
+            document.getElementById('convo-empty-state').classList.remove('hidden');
+            currentConvoId = null; currentConvoGroupId = null; currentConvoType = null;
+            stopListeningToMessages();
+            if (typeof window.showSimpleToast === 'function') window.showSimpleToast(isFr ? 'Vous avez quitté le groupe.' : 'You left the group.');
+            refreshCustomGroupsList();
+            return;
+        }
         if (!window.confirm(isFr ? 'Quitter ce groupe de voyage ?' : 'Leave this trip group?')) return;
         const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
         if (myUid && currentConvoTripId && typeof window.removeTripCollaborator === 'function') {
@@ -1621,11 +2031,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     window.addEventListener('firebase-ready', async (e) => {
         const user = e.detail && e.detail.user;
         if (!user) { window.location.href = 'map.html'; return; }
-        if (typeof window.listMyFriends === 'function') {
-            const friends = await window.listMyFriends();
-            const visits = typeof window.loadFriendVisits === 'function' ? await window.loadFriendVisits(friends.map(f => f.uid)) : {};
-            window.setFriendsData(friends, visits);
-        }
+        await refreshMyFriendsList();
         await refreshSidebar();
     });
 
