@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-01T04:05:49.504Z.
+// Généré le 2026-12-02T04:52:41.545Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -18956,7 +18956,7 @@ window.STATIC_LOCATIONS = [
     "member": "Jungkook",
     "country": "France",
     "city": "Paris",
-    "category": "Restaurants",
+    "category": "Restaurant",
     "year": "2026",
     "address": "30 Rue Debelleyme, 75003 Paris, France",
     "lat": 48.8614,
@@ -19030,15 +19030,22 @@ window.STATIC_LOCATIONS = [
         }
       }
     ],
+    "fullDescription": {
+      "en": "<p>Located at 30 Rue Debelleyme in the trendy Marais district of the 3rd arrondissement, Big Love is a wildly popular, vibrant Italian vegetarian trattoria operated by the acclaimed Big Mamma restaurant group. Known for its warm, buzzing atmosphere, authentic Italian comfort food, and exceptional gluten-free or vegetarian handmade pastas and pizzas, it stands as one of the most sought-after culinary hotspots in Paris.</p><!--stss:footsteps--><p>This charming Marais trattoria became a buzzing focal point for the fandom when Jungkook was spotted dining here on July 16, 2026. Enjoying the restaurant's signature relaxed vibe and Italian dishes during his time in the French capital, his visit added Big Love to the map of personal dining spots frequented by BTS members in Paris.</p>"
+    },
     "recreatedPhotos": [
       {
         "url": "images/admin-upload-new-Bc0PADu3K3KA7okYPcwo-recreated-0.jpg",
-        "official": true
+        "markers": [
+          {
+            "x": 0.5013,
+            "y": 0.6017,
+            "member": "Jungkook"
+          }
+        ]
       }
     ],
-    "fullDescription": {
-      "en": "<p>Located at 30 Rue Debelleyme in the trendy Marais district of the 3rd arrondissement, Big Love is a wildly popular, vibrant Italian vegetarian trattoria operated by the acclaimed Big Mamma restaurant group. Known for its warm, buzzing atmosphere, authentic Italian comfort food, and exceptional gluten-free or vegetarian handmade pastas and pizzas, it stands as one of the most sought-after culinary hotspots in Paris.</p><!--stss:footsteps--><p>This charming Marais trattoria became a buzzing focal point for the fandom when Jungkook was spotted dining here on July 16, 2026. Enjoying the restaurant's signature relaxed vibe and Italian dishes during his time in the French capital, his visit added Big Love to the map of personal dining spots frequented by BTS members in Paris.</p>"
-    }
+    "naverLink": ""
   },
   {
     "id": "new-cSGDmreP9vza05peFWkh",
@@ -29331,6 +29338,103 @@ window.STATIC_LOCATIONS = [
     "instagramUrls": [
       "https://www.instagram.com/p/DanRClqMbzh/"
     ]
+  },
+  {
+    "id": "new-manual-1796161014192-odvvbz",
+    "name": "Flat Iron",
+    "group": "BTS",
+    "member": "V",
+    "country": "UK",
+    "city": "London",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "17 Beak St, Soho, London W1F 9RW, United Kingdom.",
+    "lat": 51.5120818,
+    "lng": -0.1383507,
+    "img": "images/admin-upload-new-manual-1796161014192-odvvbz-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Arrive Early or Prepare to Wait"
+        },
+        "text": {
+          "en": "Because the interior is extremely small with just four communal tables, seats fill up fast. Get there right around opening time or during off-peak afternoon hours to avoid a lengthy queue."
+        }
+      },
+      {
+        "title": {
+          "en": "Locate Taehyung’s Spot"
+        },
+        "text": {
+          "en": "Look for the second picnic table closest to the entrance (he sat with his back facing the door). Keep in mind that due to the tiny floor plan and communal seating system, it is generally not possible to request a specific seat."
+        }
+      },
+      {
+        "title": {
+          "en": "Know the Menu Limitations"
+        },
+        "text": {
+          "en": "Flat Iron serves only one cut of steak alongside simple sides (small salad or chips). While it is affordable and satisfying for meat lovers, there are literally no vegetarian or vegan main options, so plan ahead if anyone in your group doesn't eat beef."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Tucked away at the end of Beak Street in the vibrant heart of Soho, this is the original flagship branch of Flat Iron, a cult-favorite London steakhouse built around a refreshingly simple concept. The dining room is famously tiny and unpretentious, featuring only about four communal picnic-style tables where guests sit elbow-to-elbow with fellow diners. Stripping away the formality of traditional steakhouses, the menu focuses strictly on one signature cut of flat iron steak—paired with straightforward sides like a small house salad or chips (french fries)—delivering quality food at a notably reasonable price for central London.</p><!--stss:footsteps--><p>During his time in London, V (Taehyung) traded upscale dining rooms for a laid-back meal at this beloved Soho staple. Blending right into the cozy, bustling atmosphere of the compact restaurant, he sat at the second communal picnic table closest to the door, positioned with his back to the entrance. Sharing a glimpse of his meal—complete with the restaurant's signature steak and small side salad—his visit turned this already popular neighborhood spot into a must-visit foodie stop for ARMYs exploring central London.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the London Underground to Oxford Circus (Bakerloo, Central, and Victoria Lines) or Piccadilly Circus (Bakerloo and Piccadilly Lines). Walk down Regent Street and make a right turn onto Beak Street; the restaurant is located right at the end of the street."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open daily from 12:00 PM to 11:00 PM (closing around 10:30 PM on Sundays). No admission fee; the signature steak is reasonably priced for Soho, with sides ordered separately."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Due to the extremely compact layout of this original Soho branch and its tight communal picnic-table seating, maneuvering inside with a wheelchair is very challenging."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "imgCredit": "Andy Li / CC0 1.0",
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796161014192-odvvbz-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5117,
+            "y": 0.4746,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "officialLink": "https://flatironsteak.co.uk/",
+    "tweetUrl": "https://x.com/bts_twt/status/1050777085516636161?a=3eu_cEb-dJFxArnJShE&s=46"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
