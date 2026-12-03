@@ -913,9 +913,9 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module" src="firebase-init.js?v=20261202"></script>
+<script type="module" src="firebase-init.js?v=20261203"></script>
 <script src="locations-data.js?v=20261102"></script>
-<script src="script.js?v=20261202"></script>
+<script src="script.js?v=20261203"></script>
 <script>
     const profileParams = new URLSearchParams(location.search);
     let profileUid = profileParams.get('uid');
@@ -940,6 +940,15 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
         let sum = 0;
         for (let i = 0; i < (username || '').length; i++) sum += username.charCodeAt(i);
         return palette[sum % palette.length];
+    }
+    // Dégradé d'avatar (demande du 03/12/2026) : préfère le dégradé choisi par le compte
+    // (publicProfiles/{uid}.avatarGradient, voir window.setMyAvatarGradient() dans
+    // firebase-init.js) à la couleur unie ci-dessus — simple délégation à
+    // window.avatarBackgroundFor() (script.js, chargé par cette page).
+    function profileAvatarBackground(username, avatarGradientKey) {
+        return typeof window.avatarBackgroundFor === 'function'
+            ? window.avatarBackgroundFor(username, avatarGradientKey)
+            : profileAvatarColor(username);
     }
 
     // Liste des abonnés façon Instagram (demande du 12/09/2026) : follows/{profileUid}/items
@@ -966,7 +975,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
             const avatar = pub && pub.photo
                 ? `<img src="${pub.photo}" alt="" style="width:100%;height:100%;object-fit:cover;">`
                 : uname.charAt(0).toUpperCase();
-            const bg = pub && pub.photo ? 'transparent' : profileAvatarColor(uname);
+            const bg = pub && pub.photo ? 'transparent' : profileAvatarBackground(uname, pub && pub.avatarGradient);
             return `<a href="profile.html?u=${encodeURIComponent(uname)}" class="followers-list-row">
                 <div class="followers-list-avatar" style="background:${bg};">${avatar}</div>
                 <div class="followers-list-username">${uname}</div>
@@ -1162,7 +1171,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
                 tile.onclick = () => window.openLocModal(r.locationId, {
                     username: viewedUsername,
                     uid: profileUid,
-                    avatarColor: profileAvatarColor(viewedUsername),
+                    avatarColor: profileAvatarBackground(viewedUsername, publicProfile.avatarGradient),
                     photo: r.photo,
                     caption: r._caption,
                     photoKey: profileUid + '_' + r._photoId,
@@ -1196,7 +1205,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
             if (r.locationId != null) card.onclick = () => window.openLocModal(r.locationId, {
                 username: viewedUsername,
                 uid: profileUid,
-                avatarColor: profileAvatarColor(viewedUsername),
+                avatarColor: profileAvatarBackground(viewedUsername, publicProfile.avatarGradient),
                 photo: r.photo,
                 caption: r.notes,
                 date: r.date
@@ -1643,7 +1652,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
                 avatarEl.style.background = 'transparent';
             } else {
                 avatarEl.textContent = username.charAt(0).toUpperCase();
-                avatarEl.style.background = profileAvatarColor(username);
+                avatarEl.style.background = profileAvatarBackground(username, publicProfile.avatarGradient);
             }
             document.getElementById('profile-username').textContent = username;
             document.title = 'Screen To Street — ' + username;

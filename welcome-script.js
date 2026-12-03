@@ -739,7 +739,16 @@ if(btnToStep3) {
                 // première photo...) mais isPrivate doit exister dès l'inscription : c'est
                 // ce document, public en lecture, que fetchGlobalPhotoFeed() et profile.html
                 // consultent pour décider si le compte est privé.
-                batch.set(doc(db, 'publicProfiles', user.uid), { isPrivate: isPrivateVal }, { merge: true });
+                // avatarGradient (demande du 03/12/2026) : un des 7 dégradés assigné au
+                // hasard dès la création du compte, modifiable ensuite dans les réglages
+                // (voir window.setMyAvatarGradient(), firebase-init.js) — remplace la
+                // couleur unie déterministe par pseudo (avatarColorForUsername()) partout où
+                // l'avatar de ce compte est affiché sans photo. Copie locale de la palette
+                // (même convention que profileAvatarColor()/avatarColorForUsername() ailleurs
+                // sur le site) : index.html ne charge pas script.js.
+                const AVATAR_GRADIENT_KEYS = ['framboise', 'corail', 'bleu-violet', 'menthe', 'soleil', 'ardoise', 'rose-lavande'];
+                const avatarGradientKey = AVATAR_GRADIENT_KEYS[Math.floor(Math.random() * AVATAR_GRADIENT_KEYS.length)];
+                batch.set(doc(db, 'publicProfiles', user.uid), { isPrivate: isPrivateVal, avatarGradient: avatarGradientKey }, { merge: true });
                 if (!taken) {
                     batch.set(doc(db, 'usernames', usernameKey), { uid: user.uid, username: usernameVal }, { merge: true });
                     // Permet de se connecter par pseudo plus tard (voir resolveLoginEmail

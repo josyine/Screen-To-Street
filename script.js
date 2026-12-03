@@ -717,6 +717,37 @@ window.avatarColorForUsername = function (username) {
     return palette[sum % palette.length];
 };
 
+// Dégradés d'avatar (demande du 03/12/2026) : un assigné aléatoirement à la création du
+// compte (voir welcome-script.js, copie locale de ce même objet — index.html ne charge pas
+// script.js), remplaçable ensuite depuis les réglages (voir window.setMyAvatarGradient()
+// dans firebase-init.js et le sélecteur dans settings.html). Stocké par CLÉ (pas par valeur
+// CSS) dans publicProfiles/{uid}.avatarGradient, pour pouvoir changer les couleurs de la
+// palette plus tard sans affecter les choix déjà faits. Remplace juste le FOND de l'avatar
+// — l'initiale par-dessus reste inchangée partout où elle est déjà affichée.
+window.AVATAR_GRADIENTS = {
+    framboise: ['#B44FE0', '#D42759'],
+    corail: ['#FF9A8B', '#D42759'],
+    'bleu-violet': ['#6C8CFF', '#B44FE0'],
+    menthe: ['#2BC48A', '#3A8DDE'],
+    soleil: ['#F5B13D', '#E5576F'],
+    ardoise: ['#2E3644', '#6B7180'],
+    'rose-lavande': ['#FF7EB3', '#7A5CFA']
+};
+window.avatarGradientCss = function (key) {
+    const stops = key && window.AVATAR_GRADIENTS[key];
+    return stops ? `linear-gradient(135deg, ${stops[0]}, ${stops[1]})` : null;
+};
+window.randomAvatarGradientKey = function () {
+    const keys = Object.keys(window.AVATAR_GRADIENTS);
+    return keys[Math.floor(Math.random() * keys.length)];
+};
+// Fond effectif pour un avatar : le dégradé choisi s'il existe (nouveaux comptes et
+// quiconque l'a changé dans les réglages), sinon repli sur l'ancienne couleur unie
+// déterministe à partir du pseudo (comptes créés avant cette fonctionnalité).
+window.avatarBackgroundFor = function (username, avatarGradientKey) {
+    return window.avatarGradientCss(avatarGradientKey) || window.avatarColorForUsername(username);
+};
+
 // Service Worker (demande du 11/09/2026, "via l'application, changement de page trop
 // lent") : cache les fichiers statiques (script.js, style.css...) pour éviter de les
 // re-télécharger/re-valider en réseau à chaque navigation — voir sw.js. Enregistré après
@@ -5778,7 +5809,7 @@ const translations = {
         accDeleteConfirmBody: "This action is permanent. You will not be refunded for any unlocked passes, and all your data — trips, wishlist, and visited places — will be permanently lost.",
         accDeletePasswordLabel: "Confirm your password", accDeleteCancel: "Cancel", accDeleteConfirmBtn: "Yes, delete my account",
         accDeleteGoogleReauthNote: "For your security, Google needs to confirm it's really you before we permanently delete your account. Click \"Confirm with Google\" below.",
-        setTitle: "Settings", setSecurity: "Account & Security", setPassword: "Password", setPasswordSub: "Last changed 3 months ago", setChange: "Change",
+        setTitle: "Settings", setProfileSection: "Profile", setAvatarBg: "Avatar background", setAvatarBgSub: "Shown behind your initial when you have no profile photo.", setSecurity: "Account & Security", setPassword: "Password", setPasswordSub: "Last changed 3 months ago", setChange: "Change",
         setChangePwTitle: "Change your password", setChangePwGoogleNote: "Your account uses Google Sign-In, so it has no Screen To Street password to change — manage it from your Google Account instead.", setCurrentPwLabel: "Current password", setNewPwLabel: "New password", setConfirmPwLabel: "Confirm new password", setChangePwBtn: "Change password",
         setSignedWith: "Signed in with", setPreferences: "Preferences", setLanguage: "Language", setCurrency: "Currency", setUnits: "Distance units",
         setEmailNotif: "Email notifications", setPushNotif: "Push notifications", setPrivacy: "Privacy", setCookiePrefs: "Cookie Preferences",
@@ -5848,7 +5879,7 @@ const translations = {
         accDeleteConfirmBody: "Cette action est définitive. Vous ne serez pas remboursé(e) pour les pass débloqués, et toutes vos données — voyages, wishlist et lieux visités — seront définitivement perdues.",
         accDeletePasswordLabel: "Confirmez votre mot de passe", accDeleteCancel: "Annuler", accDeleteConfirmBtn: "Oui, supprimer mon compte",
         accDeleteGoogleReauthNote: "Pour votre sécurité, Google doit confirmer qu'il s'agit bien de vous avant la suppression définitive de votre compte. Cliquez sur « Confirmer avec Google » ci-dessous.",
-        setTitle: "Paramètres", setSecurity: "Compte et sécurité", setPassword: "Mot de passe", setPasswordSub: "Dernière modification il y a 3 mois", setChange: "Modifier",
+        setTitle: "Paramètres", setProfileSection: "Profil", setAvatarBg: "Fond de l'avatar", setAvatarBgSub: "Affiché derrière votre initiale quand vous n'avez pas de photo de profil.", setSecurity: "Compte et sécurité", setPassword: "Mot de passe", setPasswordSub: "Dernière modification il y a 3 mois", setChange: "Modifier",
         setChangePwTitle: "Changer votre mot de passe", setChangePwGoogleNote: "Votre compte utilise la connexion Google, il n'a donc pas de mot de passe Screen To Street à changer — gérez-le depuis votre compte Google.", setCurrentPwLabel: "Mot de passe actuel", setNewPwLabel: "Nouveau mot de passe", setConfirmPwLabel: "Confirmer le nouveau mot de passe", setChangePwBtn: "Changer le mot de passe",
         setSignedWith: "Connecté avec", setPreferences: "Préférences", setLanguage: "Langue", setCurrency: "Devise", setUnits: "Unités de distance",
         setEmailNotif: "Notifications par e-mail", setPushNotif: "Notifications push", setPrivacy: "Confidentialité", setCookiePrefs: "Préférences de cookies",
@@ -5916,7 +5947,7 @@ const translations = {
         accDeleteConfirmBody: "Esta acción es permanente. No se te reembolsará ningún pase desbloqueado, y todos tus datos — viajes, lista de deseos y lugares visitados — se perderán definitivamente.",
         accDeletePasswordLabel: "Confirma tu contraseña", accDeleteCancel: "Cancelar", accDeleteConfirmBtn: "Sí, eliminar mi cuenta",
         accDeleteGoogleReauthNote: "Por tu seguridad, Google debe confirmar que eres tú antes de eliminar tu cuenta de forma permanente. Haz clic en «Confirmar con Google» a continuación.",
-        setTitle: "Ajustes", setSecurity: "Cuenta y seguridad", setPassword: "Contraseña", setPasswordSub: "Última modificación hace 3 meses", setChange: "Cambiar",
+        setTitle: "Ajustes", setProfileSection: "Perfil", setAvatarBg: "Fondo del avatar", setAvatarBgSub: "Se muestra detrás de tu inicial cuando no tienes foto de perfil.", setSecurity: "Cuenta y seguridad", setPassword: "Contraseña", setPasswordSub: "Última modificación hace 3 meses", setChange: "Cambiar",
         setChangePwTitle: "Cambia tu contraseña", setChangePwGoogleNote: "Tu cuenta usa el inicio de sesión con Google, por lo que no tiene una contraseña de Screen To Street que cambiar — gestiónala desde tu cuenta de Google.", setCurrentPwLabel: "Contraseña actual", setNewPwLabel: "Nueva contraseña", setConfirmPwLabel: "Confirmar nueva contraseña", setChangePwBtn: "Cambiar contraseña",
         setSignedWith: "Sesión iniciada con", setPreferences: "Preferencias", setLanguage: "Idioma", setCurrency: "Moneda", setUnits: "Unidades de distancia",
         setEmailNotif: "Notificaciones por correo", setPushNotif: "Notificaciones push", setPrivacy: "Privacidad", setCookiePrefs: "Preferencias de cookies",
@@ -5980,7 +6011,7 @@ const translations = {
         accDeleteConfirmBody: "Questa azione è permanente. Non riceverai rimborsi per i pass sbloccati e tutti i tuoi dati — viaggi, wishlist e luoghi visitati — andranno persi definitivamente.",
         accDeletePasswordLabel: "Conferma la tua password", accDeleteCancel: "Annulla", accDeleteConfirmBtn: "Sì, elimina il mio account",
         accDeleteGoogleReauthNote: "Per la tua sicurezza, Google deve confermare che sei davvero tu prima di eliminare definitivamente il tuo account. Fai clic su \"Conferma con Google\" qui sotto.",
-        setTitle: "Impostazioni", setSecurity: "Account e sicurezza", setPassword: "Password", setPasswordSub: "Ultima modifica 3 mesi fa", setChange: "Modifica",
+        setTitle: "Impostazioni", setProfileSection: "Profilo", setAvatarBg: "Sfondo dell'avatar", setAvatarBgSub: "Mostrato dietro la tua iniziale quando non hai una foto profilo.", setSecurity: "Account e sicurezza", setPassword: "Password", setPasswordSub: "Ultima modifica 3 mesi fa", setChange: "Modifica",
         setChangePwTitle: "Cambia la tua password", setChangePwGoogleNote: "Il tuo account usa l'accesso con Google, quindi non ha una password di Screen To Street da cambiare — gestiscila dal tuo Account Google.", setCurrentPwLabel: "Password attuale", setNewPwLabel: "Nuova password", setConfirmPwLabel: "Conferma nuova password", setChangePwBtn: "Cambia password",
         setSignedWith: "Accesso effettuato con", setPreferences: "Preferenze", setLanguage: "Lingua", setCurrency: "Valuta", setUnits: "Unità di distanza",
         setEmailNotif: "Notifiche email", setPushNotif: "Notifiche push", setPrivacy: "Privacy", setCookiePrefs: "Preferenze cookie",
@@ -6044,7 +6075,7 @@ const translations = {
         accDeleteConfirmBody: "Esta ação é permanente. Você não será reembolsado por nenhum passe desbloqueado, e todos os seus dados — viagens, wishlist e locais visitados — serão perdidos definitivamente.",
         accDeletePasswordLabel: "Confirme sua senha", accDeleteCancel: "Cancelar", accDeleteConfirmBtn: "Sim, excluir minha conta",
         accDeleteGoogleReauthNote: "Para sua segurança, o Google precisa confirmar que é realmente você antes de excluirmos sua conta permanentemente. Clique em \"Confirmar com o Google\" abaixo.",
-        setTitle: "Configurações", setSecurity: "Conta e segurança", setPassword: "Senha", setPasswordSub: "Última alteração há 3 meses", setChange: "Alterar",
+        setTitle: "Configurações", setProfileSection: "Perfil", setAvatarBg: "Fundo do avatar", setAvatarBgSub: "Exibido atrás da sua inicial quando você não tem foto de perfil.", setSecurity: "Conta e segurança", setPassword: "Senha", setPasswordSub: "Última alteração há 3 meses", setChange: "Alterar",
         setChangePwTitle: "Altere sua senha", setChangePwGoogleNote: "Sua conta usa login com Google, portanto não tem uma senha do Screen To Street para alterar — gerencie-a na sua Conta Google.", setCurrentPwLabel: "Senha atual", setNewPwLabel: "Nova senha", setConfirmPwLabel: "Confirmar nova senha", setChangePwBtn: "Alterar senha",
         setSignedWith: "Conectado com", setPreferences: "Preferências", setLanguage: "Idioma", setCurrency: "Moeda", setUnits: "Unidades de distância",
         setEmailNotif: "Notificações por e-mail", setPushNotif: "Notificações push", setPrivacy: "Privacidade", setCookiePrefs: "Preferências de cookies",
@@ -6108,7 +6139,7 @@ const translations = {
         accDeleteConfirmBody: "이 작업은 되돌릴 수 없습니다. 잠금 해제한 이용권에 대한 환불은 제공되지 않으며, 여행·위시리스트·방문한 장소를 포함한 모든 데이터가 영구적으로 사라집니다.",
         accDeletePasswordLabel: "비밀번호를 확인해주세요", accDeleteCancel: "취소", accDeleteConfirmBtn: "네, 계정을 삭제합니다",
         accDeleteGoogleReauthNote: "보안을 위해 계정을 영구 삭제하기 전에 Google에서 본인 확인이 필요합니다. 아래의 'Google로 확인'을 클릭하세요.",
-        setTitle: "설정", setSecurity: "계정 및 보안", setPassword: "비밀번호", setPasswordSub: "3개월 전에 마지막으로 변경됨", setChange: "변경",
+        setTitle: "설정", setProfileSection: "프로필", setAvatarBg: "아바타 배경", setAvatarBgSub: "프로필 사진이 없을 때 이니셜 뒤에 표시됩니다.", setSecurity: "계정 및 보안", setPassword: "비밀번호", setPasswordSub: "3개월 전에 마지막으로 변경됨", setChange: "변경",
         setChangePwTitle: "비밀번호 변경", setChangePwGoogleNote: "이 계정은 Google 로그인을 사용하므로 변경할 Screen To Street 비밀번호가 없습니다 — Google 계정에서 관리해 주세요.", setCurrentPwLabel: "현재 비밀번호", setNewPwLabel: "새 비밀번호", setConfirmPwLabel: "새 비밀번호 확인", setChangePwBtn: "비밀번호 변경",
         setSignedWith: "로그인 방식", setPreferences: "환경설정", setLanguage: "언어", setCurrency: "통화", setUnits: "거리 단위",
         setEmailNotif: "이메일 알림", setPushNotif: "푸시 알림", setPrivacy: "개인정보", setCookiePrefs: "쿠키 설정",
@@ -6172,7 +6203,7 @@ const translations = {
         accDeleteConfirmBody: "この操作は取り消せません。解除済みのパスは返金されず、旅行・ウィッシュリスト・訪れた場所を含むすべてのデータが完全に失われます。",
         accDeletePasswordLabel: "パスワードを確認してください", accDeleteCancel: "キャンセル", accDeleteConfirmBtn: "はい、アカウントを削除します",
         accDeleteGoogleReauthNote: "セキュリティのため、アカウントを完全に削除する前にGoogleでご本人確認が必要です。下の「Googleで確認」をクリックしてください。",
-        setTitle: "設定", setSecurity: "アカウントとセキュリティ", setPassword: "パスワード", setPasswordSub: "3か月前に変更済み", setChange: "変更",
+        setTitle: "設定", setProfileSection: "プロフィール", setAvatarBg: "アバターの背景", setAvatarBgSub: "プロフィール写真がない場合にイニシャルの背景に表示されます。", setSecurity: "アカウントとセキュリティ", setPassword: "パスワード", setPasswordSub: "3か月前に変更済み", setChange: "変更",
         setChangePwTitle: "パスワードを変更", setChangePwGoogleNote: "このアカウントはGoogleログインを使用しているため、変更できるScreen To Streetのパスワードはありません — Googleアカウントから管理してください。", setCurrentPwLabel: "現在のパスワード", setNewPwLabel: "新しいパスワード", setConfirmPwLabel: "新しいパスワード（確認）", setChangePwBtn: "パスワードを変更",
         setSignedWith: "ログイン方法", setPreferences: "環境設定", setLanguage: "言語", setCurrency: "通貨", setUnits: "距離の単位",
         setEmailNotif: "メール通知", setPushNotif: "プッシュ通知", setPrivacy: "プライバシー", setCookiePrefs: "クッキー設定",
@@ -6236,7 +6267,7 @@ const translations = {
         accDeleteConfirmBody: "此操作不可撤销。已解锁的通行证不会退款，且您的所有数据——行程、收藏清单和已访问地点——都将被永久删除。",
         accDeletePasswordLabel: "请确认您的密码", accDeleteCancel: "取消", accDeleteConfirmBtn: "是的，删除我的账户",
         accDeleteGoogleReauthNote: "出于安全考虑，在永久删除您的账户之前，需要通过 Google 确认您的身份。请点击下方的「通过 Google 确认」。",
-        setTitle: "设置", setSecurity: "账户与安全", setPassword: "密码", setPasswordSub: "上次修改于 3 个月前", setChange: "修改",
+        setTitle: "设置", setProfileSection: "个人资料", setAvatarBg: "头像背景", setAvatarBgSub: "没有个人资料照片时显示在首字母后面。", setSecurity: "账户与安全", setPassword: "密码", setPasswordSub: "上次修改于 3 个月前", setChange: "修改",
         setChangePwTitle: "修改密码", setChangePwGoogleNote: "您的账户使用 Google 登录，因此没有需要修改的 Screen To Street 密码——请通过您的 Google 账户进行管理。", setCurrentPwLabel: "当前密码", setNewPwLabel: "新密码", setConfirmPwLabel: "确认新密码", setChangePwBtn: "修改密码",
         setSignedWith: "登录方式", setPreferences: "偏好设置", setLanguage: "语言", setCurrency: "货币", setUnits: "距离单位",
         setEmailNotif: "邮件通知", setPushNotif: "推送通知", setPrivacy: "隐私", setCookiePrefs: "Cookie 偏好设置",

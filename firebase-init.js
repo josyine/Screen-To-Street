@@ -1445,6 +1445,23 @@ window.updateMyProfilePhoto = async function (photoDataUrl) {
     }
 };
 
+// Dégradé d'avatar (demande du 03/12/2026) : même champ public, même règle d'écriture déjà
+// libre pour le propriétaire que ci-dessus — un compte en reçoit un au hasard à la création
+// (voir welcome-script.js) et peut le changer ici depuis les réglages (settings.html). La
+// clé doit faire partie de window.AVATAR_GRADIENTS (script.js) ; aucune validation stricte
+// nécessaire côté Firestore puisque seul le propriétaire peut écrire ce champ.
+window.setMyAvatarGradient = async function (gradientKey) {
+    const user = auth.currentUser;
+    if (!user) return false;
+    try {
+        await setDoc(doc(db, 'publicProfiles', user.uid), { avatarGradient: gradientKey || '' }, { merge: true });
+        return true;
+    } catch (e) {
+        console.warn('Mise à jour du dégradé d\'avatar échouée :', e);
+        return false;
+    }
+};
+
 // Fil d'actualité public façon Instagram (feed.html, demande du 08/09/2026) : agrège les
 // photos publiées par TOUS les comptes. Optimisé le 13/09/2026 (voir la grande note
 // au-dessus de setLocationReview()) : UNE SEULE requête sur l'index dénormalisé
