@@ -296,8 +296,11 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
      — https://claude.ai/artifact/M2MgFrEx2Ked7279Sux4Ra) : alignés à gauche, pastille de
      compteur rose clair plutôt que pleine framboise. Desktop inchangé (.friends-tabs garde
      son style actuel hors de cette media query). ===== */
-  .friends-tabs { border-bottom: none; padding: 6px 16px 10px 16px; gap: 20px; justify-content: flex-start; }
-  .friends-tab-btn { flex: none; font-size: 13px; text-transform: none; letter-spacing: 0; padding: 4px 0 8px 0; }
+  /* Pleine largeur (demande du 03/12/2026, "actuellement c'est sur la gauche, corrige") :
+     .friends-tab-btn garde son flex:1 d'origine (desktop, non redéfini ici) pour se
+     répartir sur toute la largeur — seul .gap ci-dessous espace les 3 onglets. */
+  .friends-tabs { border-bottom: none; padding: 6px 16px 10px 16px; gap: 20px; }
+  .friends-tab-btn { font-size: 13px; text-transform: none; letter-spacing: 0; padding: 4px 0 8px 0; }
   .friends-tab-btn.active { border-bottom-width: 2.5px; }
   .friends-tab-badge { background: #F9D7E5; color: #D42759; font-size: 10px; min-width: 17px; height: 17px; }
 
@@ -321,12 +324,6 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   .friend-request-row .friend-accept-btn::before { content: "✓"; }
   .friend-request-row .friend-decline-btn { background: #fff; }
   .friend-request-row .friend-decline-btn::before { content: "✕"; color: #64748b; }
-
-  /* Révèle la section "Friend requests" dupliquée dans l'onglet Messages (voir le bloc
-     ajouté juste avant #dm-list) — reste masquée si aucune demande (classe .hidden posée
-     par refreshFriendRequests()). */
-  #friend-requests-section-messages:not(.hidden) { display: block !important; }
-  #friend-requests-section-messages .sidebar-section-title { padding: 10px 16px 4px 16px; }
 
   /* ===== Lignes de conversation (DM/voyage/groupe) : avatar circulaire plus grand, nom
      en gras plus lisible — même bascule icône-vs-avatar que pour les stories plus haut,
@@ -528,16 +525,6 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         </div>
 
         <div class="friends-tab-panel" id="friends-panel-messages">
-            <!-- Demandes d'ami dupliquées ici (demande du 03/12/2026, capture d'écran du
-                 prototype validé) : MOBILE SEULEMENT, masqué par défaut en ligne (jamais une
-                 règle hors media query) et révélé uniquement dans le @media (max-width:760px)
-                 existant. Sur ordinateur, #friend-requests-section dans l'onglet
-                 Notifications reste la SEULE version affichée, inchangée. Même contenu,
-                 peuplé en même temps par refreshFriendRequests() plus bas. -->
-            <div id="friend-requests-section-messages" class="hidden" style="display:none;">
-                <div class="sidebar-section-title" data-i18n="friendsRequestsLabel">Friend requests</div>
-                <div id="friend-requests-list-messages"></div>
-            </div>
             <div id="dm-list"></div>
             <div id="dm-empty" class="sidebar-empty-note hidden" data-i18n="noFriendsForDm">Add a friend to start messaging.</div>
         </div>
@@ -661,9 +648,9 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   </div>
 </div>
 
-<script type="module" src="firebase-init.js?v=20261202"></script>
+<script type="module" src="firebase-init.js?v=20261203"></script>
 <script src="locations-data.js?v=20261102"></script>
-<script src="script.js?v=20261202"></script>
+<script src="script.js?v=20261203"></script>
 <script>
     // Voir le commentaire --vvh dans <style> plus haut : window.visualViewport.height
     // suit la zone réellement visible (rétrécit quand le clavier virtuel s'ouvre),
@@ -892,7 +879,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         // défaut en ligne (jamais une règle hors media query), révélés uniquement en
         // mobile — le texte sur une seule ligne d'origine reste visible et INCHANGÉ sur
         // ordinateur (voir .friend-request-row-desktop-text ci-dessous).
-        const rowsHtml = incoming.map(r => `<div class="friend-request-row">
+        list.innerHTML = incoming.map(r => `<div class="friend-request-row">
             <div class="friend-request-row-avatar" style="display:none;">${nameAvatarHtml(r.fromUsername)}</div>
             <div class="friend-request-row-mobile-text" style="display:none; flex:1; min-width:0;">
                 <div class="friend-request-row-name">${escapeHtml(r.fromUsername)}</div>
@@ -902,16 +889,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             <button class="friend-accept-btn" data-request-id="${r.id}" data-from-uid="${r.fromUid}" data-from-username="${escapeHtml(r.fromUsername)}">${t('friendsAccept')}</button>
             <button class="friend-decline-btn" data-request-id="${r.id}">${t('friendsDecline')}</button>
         </div>`).join('');
-        list.innerHTML = rowsHtml;
         section.classList.toggle('hidden', incoming.length === 0);
-        // Même contenu dupliqué dans l'onglet Messages, mobile seulement (demande du
-        // 03/12/2026 — voir #friend-requests-section-messages plus haut dans le HTML).
-        const sectionMessages = document.getElementById('friend-requests-section-messages');
-        const listMessages = document.getElementById('friend-requests-list-messages');
-        if (sectionMessages && listMessages) {
-            listMessages.innerHTML = rowsHtml;
-            sectionMessages.classList.toggle('hidden', incoming.length === 0);
-        }
         const warningEl = document.getElementById('friend-requests-sync-warning');
         if (warningEl) {
             const showWarning = _error === 'permission-denied';
@@ -1165,6 +1143,10 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // lecture en échec retombe silencieusement sur l'initiale (friendAvatarHtml() plus
     // bas), jamais de blocage de la liste pour un profil public illisible.
     let friendPhotoByUid = {};
+    // Dégradé d'avatar de chaque ami (demande du 03/12/2026) : même lecture publicProfiles
+    // que la photo ci-dessus, donc sans coût Firestore supplémentaire — voir
+    // window.avatarBackgroundFor() (script.js) et friendAvatarHtml() plus bas.
+    let friendGradientByUid = {};
     async function refreshMyFriendsList() {
         if (typeof window.listMyFriends !== 'function') return;
         const friends = await window.listMyFriends();
@@ -1172,10 +1154,11 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         window.setFriendsData(friends, visits);
         if (typeof window.fetchPublicProfile === 'function') {
             const entries = await Promise.all(friends.map(async f => {
-                try { const p = await window.fetchPublicProfile(f.uid); return [f.uid, (p && p.photo) || '']; }
-                catch (e) { return [f.uid, '']; }
+                try { const p = await window.fetchPublicProfile(f.uid); return [f.uid, p || {}]; }
+                catch (e) { return [f.uid, {}]; }
             }));
-            friendPhotoByUid = Object.fromEntries(entries);
+            friendPhotoByUid = Object.fromEntries(entries.map(([uid, p]) => [uid, p.photo || '']));
+            friendGradientByUid = Object.fromEntries(entries.map(([uid, p]) => [uid, p.avatarGradient || '']));
         }
     }
     // Voyage partagé : la croix supprimait seulement l'HISTORIQUE (conversations/{id}),
@@ -1250,7 +1233,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         const initial = escapeHtml((f.username || '?').charAt(0).toUpperCase());
         const photo = friendPhotoByUid[f.uid];
         if (photo) return `<img src="${escapeHtml(photo)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" alt="">`;
-        const color = typeof window.avatarColorForUsername === 'function' ? window.avatarColorForUsername(f.username) : '#D42759';
+        const color = typeof window.avatarBackgroundFor === 'function' ? window.avatarBackgroundFor(f.username, friendGradientByUid[f.uid]) : '#D42759';
         return `<div style="width:100%;height:100%;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">${initial}</div>`;
     }
 
@@ -2079,11 +2062,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             if (e.target !== input && !suggestionsBox.contains(e.target)) hideSuggestions();
         });
     })();
-    // Partagé entre #friend-requests-list (onglet Notifications, desktop + mobile) et
-    // #friend-requests-list-messages (même contenu dupliqué dans l'onglet Messages,
-    // mobile seulement — demande du 03/12/2026) : les deux listes affichent toujours les
-    // mêmes demandes, donc un seul gestionnaire suffit pour les deux.
-    async function handleFriendRequestClick(e) {
+    document.getElementById('friend-requests-list').addEventListener('click', async (e) => {
         const acceptBtn = e.target.closest('.friend-accept-btn');
         const declineBtn = e.target.closest('.friend-decline-btn');
         if (acceptBtn) {
@@ -2096,10 +2075,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             await window.declineFriendRequest(declineBtn.dataset.requestId);
             refreshSidebar();
         }
-    }
-    document.getElementById('friend-requests-list').addEventListener('click', handleFriendRequestClick);
-    const friendRequestsListMessages = document.getElementById('friend-requests-list-messages');
-    if (friendRequestsListMessages) friendRequestsListMessages.addEventListener('click', handleFriendRequestClick);
+    });
 
     document.getElementById('trip-invites-list').addEventListener('click', async (e) => {
         const acceptBtn = e.target.closest('.trip-invite-accept-btn');
