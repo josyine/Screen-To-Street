@@ -311,11 +311,22 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   .friend-request-row-desktop-text { display: none !important; }
   .friend-request-row-name { font-size: 13.5px; font-weight: 700; color: #212832; }
   .friend-request-row-sub { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
-  .friend-accept-btn, .friend-decline-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 0; position: relative; flex-shrink: 0; }
-  .friend-accept-btn::before, .friend-decline-btn::before { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
-  .friend-accept-btn::before { content: "✓"; }
-  .friend-decline-btn { background: #fff; }
-  .friend-decline-btn::before { content: "✕"; color: #64748b; }
+  /* Spécificité : .friend-request-row button (desktop, hors media query) a 1 classe +
+     1 élément, donc PLUS de poids qu'un simple .friend-accept-btn — sans le préfixe
+     .friend-request-row ici, son font-size:10px/padding:5px 10px continuait de
+     s'appliquer malgré ces règles (bug rapporté le 03/12/2026 : texte "Accept"/
+     "Decline" superposé à l'icône ✓/✕). */
+  .friend-request-row .friend-accept-btn, .friend-request-row .friend-decline-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 0; position: relative; flex-shrink: 0; }
+  .friend-request-row .friend-accept-btn::before, .friend-request-row .friend-decline-btn::before { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .friend-request-row .friend-accept-btn::before { content: "✓"; }
+  .friend-request-row .friend-decline-btn { background: #fff; }
+  .friend-request-row .friend-decline-btn::before { content: "✕"; color: #64748b; }
+
+  /* Révèle la section "Friend requests" dupliquée dans l'onglet Messages (voir le bloc
+     ajouté juste avant #dm-list) — reste masquée si aucune demande (classe .hidden posée
+     par refreshFriendRequests()). */
+  #friend-requests-section-messages:not(.hidden) { display: block !important; }
+  #friend-requests-section-messages .sidebar-section-title { padding: 10px 16px 4px 16px; }
 
   /* ===== Lignes de conversation (DM/voyage/groupe) : avatar circulaire plus grand, nom
      en gras plus lisible — même bascule icône-vs-avatar que pour les stories plus haut,
@@ -517,6 +528,16 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         </div>
 
         <div class="friends-tab-panel" id="friends-panel-messages">
+            <!-- Demandes d'ami dupliquées ici (demande du 03/12/2026, capture d'écran du
+                 prototype validé) : MOBILE SEULEMENT, masqué par défaut en ligne (jamais une
+                 règle hors media query) et révélé uniquement dans le @media (max-width:760px)
+                 existant. Sur ordinateur, #friend-requests-section dans l'onglet
+                 Notifications reste la SEULE version affichée, inchangée. Même contenu,
+                 peuplé en même temps par refreshFriendRequests() plus bas. -->
+            <div id="friend-requests-section-messages" class="hidden" style="display:none;">
+                <div class="sidebar-section-title" data-i18n="friendsRequestsLabel">Friend requests</div>
+                <div id="friend-requests-list-messages"></div>
+            </div>
             <div id="dm-list"></div>
             <div id="dm-empty" class="sidebar-empty-note hidden" data-i18n="noFriendsForDm">Add a friend to start messaging.</div>
         </div>
@@ -871,7 +892,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         // défaut en ligne (jamais une règle hors media query), révélés uniquement en
         // mobile — le texte sur une seule ligne d'origine reste visible et INCHANGÉ sur
         // ordinateur (voir .friend-request-row-desktop-text ci-dessous).
-        list.innerHTML = incoming.map(r => `<div class="friend-request-row">
+        const rowsHtml = incoming.map(r => `<div class="friend-request-row">
             <div class="friend-request-row-avatar" style="display:none;">${nameAvatarHtml(r.fromUsername)}</div>
             <div class="friend-request-row-mobile-text" style="display:none; flex:1; min-width:0;">
                 <div class="friend-request-row-name">${escapeHtml(r.fromUsername)}</div>
@@ -881,7 +902,16 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             <button class="friend-accept-btn" data-request-id="${r.id}" data-from-uid="${r.fromUid}" data-from-username="${escapeHtml(r.fromUsername)}">${t('friendsAccept')}</button>
             <button class="friend-decline-btn" data-request-id="${r.id}">${t('friendsDecline')}</button>
         </div>`).join('');
+        list.innerHTML = rowsHtml;
         section.classList.toggle('hidden', incoming.length === 0);
+        // Même contenu dupliqué dans l'onglet Messages, mobile seulement (demande du
+        // 03/12/2026 — voir #friend-requests-section-messages plus haut dans le HTML).
+        const sectionMessages = document.getElementById('friend-requests-section-messages');
+        const listMessages = document.getElementById('friend-requests-list-messages');
+        if (sectionMessages && listMessages) {
+            listMessages.innerHTML = rowsHtml;
+            sectionMessages.classList.toggle('hidden', incoming.length === 0);
+        }
         const warningEl = document.getElementById('friend-requests-sync-warning');
         if (warningEl) {
             const showWarning = _error === 'permission-denied';
@@ -2049,7 +2079,11 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             if (e.target !== input && !suggestionsBox.contains(e.target)) hideSuggestions();
         });
     })();
-    document.getElementById('friend-requests-list').addEventListener('click', async (e) => {
+    // Partagé entre #friend-requests-list (onglet Notifications, desktop + mobile) et
+    // #friend-requests-list-messages (même contenu dupliqué dans l'onglet Messages,
+    // mobile seulement — demande du 03/12/2026) : les deux listes affichent toujours les
+    // mêmes demandes, donc un seul gestionnaire suffit pour les deux.
+    async function handleFriendRequestClick(e) {
         const acceptBtn = e.target.closest('.friend-accept-btn');
         const declineBtn = e.target.closest('.friend-decline-btn');
         if (acceptBtn) {
@@ -2062,7 +2096,10 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             await window.declineFriendRequest(declineBtn.dataset.requestId);
             refreshSidebar();
         }
-    });
+    }
+    document.getElementById('friend-requests-list').addEventListener('click', handleFriendRequestClick);
+    const friendRequestsListMessages = document.getElementById('friend-requests-list-messages');
+    if (friendRequestsListMessages) friendRequestsListMessages.addEventListener('click', handleFriendRequestClick);
 
     document.getElementById('trip-invites-list').addEventListener('click', async (e) => {
         const acceptBtn = e.target.closest('.trip-invite-accept-btn');
