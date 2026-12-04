@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-03T09:19:56.088Z.
+// Généré le 2026-12-04T08:21:19.401Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -29435,6 +29435,119 @@ window.STATIC_LOCATIONS = [
     "ytId": "",
     "officialLink": "https://flatironsteak.co.uk/",
     "tweetUrl": "https://x.com/bts_twt/status/1050777085516636161?a=3eu_cEb-dJFxArnJShE&s=46"
+  },
+  {
+    "id": "new-manual-1796335991567-hasd6f",
+    "name": "Krua Apsorn @ Samsen (ครัวอัปษร สาขาสามเสน)",
+    "group": "BTS",
+    "member": "Jin, J-Hope, V, Jungkook",
+    "country": "Thailand",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "503–505 Samsen Rd, Wachira Phayaban, Dusit District, Bangkok 10300, Thailand.",
+    "lat": 13.7740697,
+    "lng": 100.506321,
+    "city": "Bangkok",
+    "img": "images/admin-upload-new-manual-1796335991567-hasd6f-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Order the House Icons"
+        },
+        "text": {
+          "en": "To taste the very best of Krua Apsorn—and likely what landed on BTS's table—don't miss their three signature specialties: the fluffy crab omelette (Kai Foo Pu), stir-fried crab with yellow curry powder or chilies, and the southern-style yellow curry with shrimp and lotus stems (Kaeng Lueang)."
+        }
+      },
+      {
+        "title": {
+          "en": "Beat the Rush"
+        },
+        "text": {
+          "en": "Even before BTS's visit, Krua Apsorn was a magnet for Bangkok foodies. Arrive right around opening (10:30 AM) or for an early dinner around 5:00 PM to avoid long wait times and ensure the crab dishes haven't sold out."
+        }
+      },
+      {
+        "title": {
+          "en": "Bring Cash"
+        },
+        "text": {
+          "en": "While larger Bangkok venues accept cards, traditional local shophouses often prefer cash (Thai Baht / THB) or Thai QR payments. Having cash on hand makes settling the bill effortless."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Situated along Samsen Road in Bangkok’s historic Dusit District, Krua Apsorn is a legendary Thai eatery celebrated for decades of refined, home-style cooking. Founded by a chef who once cooked for Thai royalty, the restaurant has earned repeated Michelin Bib Gourmand recognition for its bold, balanced flavors and uncompromising ingredients. Despite its prestigious reputation, the Samsen flagship remains refreshingly unpretentious—housed in a bustling, brightly lit traditional shophouse packed with local regulars, families, and food lovers.</p><!--stss:footsteps--><p>Upon arriving in Bangkok in early December 2026 for their ARIRANG world tour concerts at Rajamangala National Stadium, several members—including V (Taehyung), Jungkook, Jin, and J-Hope—kicked off their stay with an authentic Thai feast at this historic Samsen address.<br><br>Following their dinner, the restaurant enthusiastically shared the anecdote on its official Krua Apsorn Facebook page, playfully inviting ARMY to guess which dishes the members had ordered. Choosing a beloved, no-frills local institution over a luxury hotel dining room perfectly reflects the group's well-known love for diving straight into local culinary culture while on tour.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "The Samsen area is not directly connected to the BTS Skytrain or MRT subway. The easiest way to arrive is by taxi or rideshare (Grab/Bolt). For a scenic alternative, take the Chao Phraya Express Boat to Thewet Pier (N15) and walk about 10 minutes north along Samsen Road."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Monday to Saturday from 10:30 AM to 7:30 PM (closed on Sundays). Free to enter; dishes are moderately priced (generally 120–450 THB, with fresh crab dishes priced higher)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Located at street level in a classic Bangkok shophouse, the entrance has a slight threshold and the ground-floor dining room has closely packed tables. Visiting during off-peak afternoon hours makes maneuvering much easier for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "https://www.facebook.com/photo.php?fbid=1195387422827719&set=gm.1819893909290247&type=3",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796335991567-hasd6f-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.3177,
+            "y": 0.4652,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.099,
+            "y": 0.5672,
+            "member": "Jin"
+          },
+          {
+            "x": 0.6823,
+            "y": 0.5,
+            "member": "J-Hope"
+          },
+          {
+            "x": 0.9063,
+            "y": 0.7761,
+            "member": "V"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "imgCredit": "Screentostreet",
+    "officialLink": "https://krua-apsorn.com/"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
