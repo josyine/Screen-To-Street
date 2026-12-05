@@ -339,6 +339,105 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   .convo-row-meta { font-size: 12px; }
   .convo-unread-badge { min-width: 19px; height: 19px; font-size: 10.5px; }
 }
+
+/* =====================================================================================
+   ORDINATEUR — redesign Messages (demande du 03/12/2026, maquette validée
+   design-refs/messages_desktop_v1.html, version "Deux colonnes"). Complémentaire exact du
+   @media (max-width:760px) ci-dessus : AUCUNE règle en dehors de ce bloc n'est touchée, le
+   header du site (.universal-logo/.universal-icons, non modifié) et la version mobile
+   restent identiques. Tout l'habillage ci-dessous ne fait que réafficher en plus grand /
+   révéler des éléments déjà posés en display:none inline dans le HTML — zéro nouvelle
+   donnée inventée (voir les commentaires au fil du HTML et du JS plus bas pour le détail
+   de ce qui est réel vs masqué, point par point validé avec l'utilisateur). */
+@media (min-width: 761px) {
+  .friends-sidebar { width: 370px; }
+
+  .friends-sidebar-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; position: relative; }
+  .friends-sidebar-header h1 { font-size: 22px; font-weight: 800; }
+  /* Le champ inline + bouton "Add" restent dans le DOM (réutilisés tels quels par la
+     modale, voir openAddFriendModal() plus bas) mais ne sont plus affichés à cet endroit
+     sur ordinateur — seule la modale les affiche désormais. */
+  #friend-add-fields-wrap { display: none; }
+  /* ...sauf une fois déplacé DANS la modale (voir reparentIntoModal() plus bas) : la règle
+     ci-dessus ne doit s'appliquer qu'à son emplacement d'origine dans la barre latérale. */
+  #add-friend-modal #friend-add-fields-wrap { display: block; }
+  #add-friend-icon-btn { display: flex !important; width: 40px; height: 40px; border-radius: 50%; align-items: center; justify-content: center; border: none; background: #fff; color: #212832; cursor: pointer; box-shadow: 0 2px 8px rgba(46,54,68,.14); flex-shrink: 0; }
+  #add-friend-icon-btn:hover { color: #D42759; }
+
+  #friends-search-row { display: flex !important; align-items: center; gap: 8px; height: 40px; border-radius: 20px; background: #F6F3FB; padding: 0 14px; margin: 8px 18px 2px 18px; color: #8A8FA0; }
+  #friends-search-row input { border: none; background: none; outline: none; font-family: 'Poppins', sans-serif; font-size: 13px; flex: 1; color: #212832; min-width: 0; }
+
+  /* Rangée "stories" : même élément/fonction que la version mobile (renderFriendsStories()),
+     simplement révélé et dimensionné différemment ici. */
+  #friends-stories { display: flex !important; gap: 14px; overflow-x: auto; padding: 14px 18px 12px 18px; scrollbar-width: none; }
+  #friends-stories::-webkit-scrollbar { display: none; }
+  .fs-item { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; color: #64748b; flex-shrink: 0; width: 64px; cursor: pointer; }
+  .fs-ring { width: 60px; height: 60px; border-radius: 50%; padding: 2.5px; background: #EEE9F7; display: flex; align-items: center; justify-content: center; }
+  .fs-avatar { width: 100%; height: 100%; border-radius: 50%; background: #D42759; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; overflow: hidden; }
+  .fs-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .fs-add { width: 60px; height: 60px; border-radius: 50%; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; color: #D42759; }
+  .fs-lbl { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fs-item.sel .fs-lbl { color: #D42759; font-weight: 600; }
+
+  /* Pastille de compteur des onglets : rose clair plutôt que pleine framboise (desktop
+     seulement — la base hors media query, utilisée nulle part ailleurs, reste inchangée). */
+  .friends-tab-badge { background: #F9D7E5; color: #D42759; }
+
+  /* Carte "demande d'ami" : même traitement que la version mobile (avatar + texte sur 2
+     lignes, boutons ✓/✕ circulaires), révélé ici séparément car cette media query n'a
+     accès à aucune règle posée dans l'autre. */
+  .friend-request-row { margin: 4px 18px 6px 18px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(135deg, #FBEFF5, #F1EBFA); gap: 10px; }
+  .friend-request-row-avatar { display: block !important; width: 40px; height: 40px; flex-shrink: 0; }
+  .friend-request-row-mobile-text { display: block !important; }
+  .friend-request-row-desktop-text { display: none !important; }
+  .friend-request-row-name { font-size: 13.5px; font-weight: 700; color: #212832; }
+  .friend-request-row-sub { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+  .friend-request-row .friend-accept-btn, .friend-request-row .friend-decline-btn { width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 0; position: relative; flex-shrink: 0; }
+  .friend-request-row .friend-accept-btn::before, .friend-request-row .friend-decline-btn::before { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .friend-request-row .friend-accept-btn::before { content: "✓"; }
+  .friend-request-row .friend-decline-btn { background: #fff; }
+  .friend-request-row .friend-decline-btn::before { content: "✕"; color: #64748b; }
+
+  /* Lignes de conversation : avatar circulaire plus grand (46px, la maquette), nom/aperçu
+     un peu plus lisibles. */
+  .convo-row { padding: 10px 18px; gap: 12px; }
+  .convo-thumb-icon { width: 46px; height: 46px; border-radius: 50%; }
+  .convo-thumb-desktop-icon { display: none; }
+  .convo-thumb-mobile-avatar { display: block !important; }
+  .convo-row-name { font-size: 14px; }
+  .convo-row-meta { font-size: 12.5px; }
+
+  /* Demande envoyée, pas encore acceptée (voir #outgoing-requests-list dans le HTML et
+     refreshOutgoingRequestsList() plus bas) : même ligne .convo-row, mais non cliquable
+     pour ouvrir une vraie conversation (aucune n'existe tant que la demande n'est pas
+     acceptée) — ouvre à la place un simple écran d'attente (openPendingRequestView()). */
+  .convo-pending-chip { font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 20px; background: #EEE9F7; color: #6E5A9B; flex-shrink: 0; }
+
+  /* En-tête de conversation : avatar (nouveau, voir #convo-header-avatar dans le HTML),
+     titre/sous-titre un peu agrandis pour remplir la place laissée. */
+  .convo-header-avatar { display: flex !important; width: 42px; height: 42px; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+  .convo-header-avatar > * { width: 100%; height: 100%; }
+  .convo-header-title { font-size: 15px; font-weight: 600; }
+  .convo-header-sub { font-size: 12px; }
+  .convo-header-sub.online { color: #2BC48A; }
+
+  /* Bulles de message : légèrement agrandies, largeur max alignée sur la maquette (desktop
+     seulement — la base hors media query, qui sert aussi au mobile, n'est pas touchée). */
+  .msg-bubble-wrap { max-width: 60%; }
+  .msg-bubble { font-size: 13.5px; }
+
+  /* Séparateur de date (demande du 03/12/2026) : regroupement calculé depuis de vrais
+     horodatages de message (m.createdAt), voir insertDaySeparators() plus bas — jamais de
+     date inventée. */
+  .chat-day-sep { align-self: center; font-size: 11px; color: #94a3b8; background: #fff; padding: 3px 12px; border-radius: 10px; margin: 4px 0; }
+
+  /* Bouton d'envoi : icône ronde plutôt que texte (desktop seulement — la base .convo-
+     input-row > button, utilisée aussi par le mobile, n'est pas touchée ici, seul ce
+     bouton précis est resurchargé). */
+  #convo-send-btn { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; }
+  #convo-send-btn-icon { display: inline-block !important; }
+  #convo-send-btn-label { display: none !important; }
+}
 </style>
 <script>
     if (!sessionStorage.getItem('bgSyncTime')) { sessionStorage.setItem('bgSyncTime', Date.now()); }
@@ -476,7 +575,18 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             <!-- L'icône "message" a été retirée d'ici (demande du 08/09/2026) : elle vit
                  maintenant dans le header (#message-icon-btn), pas sur cette page elle-même. -->
             <h1 data-i18n="friendsPageTitle">Friends & Messages</h1>
-            <div style="position:relative;">
+            <!-- Bouton rond "ajouter un ami" (demande du 03/12/2026, maquette ordinateur
+                 messages_desktop_v1.html) : OUVRE la modale #add-friend-modal (voir plus bas,
+                 ensureAddFriendModal()/openAddFriendModal()), qui ne fait que DÉPLACER dans son
+                 propre DOM le champ+bouton+suggestions ci-dessous (#friend-add-fields-wrap) et
+                 #friend-add-error — même logique, même fonction window.sendFriendRequest(),
+                 aucune duplication. Masqué par défaut en ligne, révélé UNIQUEMENT dans le
+                 @media (min-width:761px) plus bas ; le champ inline ci-dessous reste le SEUL
+                 affiché sur mobile, inchangé. -->
+            <button type="button" id="add-friend-icon-btn" style="display:none;" title="Add a friend" data-i18n-title="addFriendModalTitle">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+            </button>
+            <div style="position:relative;" id="friend-add-fields-wrap">
                 <div class="friend-add-row">
                     <input type="text" id="friend-username-input" name="stns-friend-search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="friendsAddPlaceholder" placeholder="Add a friend by username">
                     <button id="friend-add-btn" data-i18n="friendsAddBtn">Add</button>
@@ -487,6 +597,14 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                 <div id="friend-add-suggestions" class="hidden" style="position:absolute; top:calc(100% + 4px); left:0; right:0; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,.12); max-height:200px; overflow-y:auto; z-index:20;"></div>
             </div>
         </div>
+        <!-- Barre de recherche (demande du 03/12/2026, maquette ordinateur) : filtre la liste
+             de conversations/groupes déjà affichée, aucune nouvelle lecture Firestore — voir
+             applyFriendsSearchFilter() plus bas. Masquée par défaut, révélée UNIQUEMENT dans
+             le @media (min-width:761px) ; absente sur mobile, comme avant. -->
+        <div id="friends-search-row" style="display:none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <input type="text" id="friends-search-input" autocomplete="off" data-i18n-placeholder="friendsSearchPlaceholder" placeholder="Search friends or messages">
+        </div>
         <!-- Rangée "stories" mobile uniquement (demande du 30/11/2026, prototype validé le
              01/12/2026 — https://claude.ai/artifact/M2MgFrEx2Ked7279Sux4Ra) : masquée par
              défaut via ce style inline (jamais une règle CSS hors media query, voir la
@@ -494,7 +612,10 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
              (max-width:760px) existant plus haut (#friends-stories). Peuplée par
              renderFriendsStories() plus bas — bulle "Add" (ouvre le même champ que
              friend-username-input) puis une bulle par ami. Desktop : marquage présent dans
-             le DOM mais totalement invisible, rien ne change visuellement. -->
+             le DOM mais totalement invisible, rien ne change visuellement. Révélée une
+             SECONDE fois (demande du 03/12/2026, maquette ordinateur) dans le @media
+             (min-width:761px) plus bas, avec sa propre taille — même élément, même fonction
+             de rendu, pas de duplication. -->
         <div id="friends-stories" style="display:none;"></div>
         <div id="friend-add-error" class="hidden"></div>
         <!-- Avertissement "règles Firestore pas à jour" (demande du 11/09/2026, bug
@@ -525,6 +646,13 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         </div>
 
         <div class="friends-tab-panel" id="friends-panel-messages">
+            <!-- Demandes d'ami ENVOYÉES, pas encore acceptées (demande du 03/12/2026,
+                 maquette ordinateur) : donnée déjà lue par listMyFriendRequests() (champ
+                 "outgoing", jamais affiché nulle part jusqu'ici) — voir
+                 refreshOutgoingRequestsList() plus bas, appelée depuis refreshFriendRequests().
+                 Masqué par défaut, révélé UNIQUEMENT dans le @media (min-width:761px) ; le
+                 mobile n'affiche toujours que les voyages/amis déjà acceptés, inchangé. -->
+            <div id="outgoing-requests-list" style="display:none;"></div>
             <div id="dm-list"></div>
             <div id="dm-empty" class="sidebar-empty-note hidden" data-i18n="noFriendsForDm">Add a friend to start messaging.</div>
         </div>
@@ -591,6 +719,12 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             <div class="convo-header">
                 <div style="display:flex; align-items:center; min-width:0;">
                     <button class="convo-back-btn" id="convo-back-btn">←</button>
+                    <!-- Avatar d'en-tête (demande du 03/12/2026, maquette ordinateur) : n'existait
+                         pas du tout avant (seuls titre+sous-titre). Masqué par défaut, révélé et
+                         peuplé (friendAvatarHtml()/nameAvatarHtml(), mêmes fonctions que partout
+                         ailleurs sur cette page) UNIQUEMENT dans le @media (min-width:761px) plus
+                         bas — absent du rendu mobile, inchangé. -->
+                    <div id="convo-header-avatar" style="display:none;"></div>
                     <div style="min-width:0;">
                         <div class="convo-header-title" id="convo-title"></div>
                         <div class="convo-header-sub" id="convo-subtitle"></div>
@@ -602,6 +736,19 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                     <div class="dropdown-container">
                         <button id="convo-options-btn" class="hidden" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer; padding:4px 8px; line-height:1;">⋮</button>
                         <div id="convo-options-menu" class="dropdown-menu hidden" style="right:0; top:32px;">
+                            <!-- "View profile"/"Delete conversation" (demande du 03/12/2026,
+                                 maquette ordinateur) : n'existaient QUE pour un voyage/groupe
+                                 (menu entier masqué pour une conversation 1-à-1, voir
+                                 openDmConversation() plus bas). "View profile" est un simple lien
+                                 vers profile.html?u=<pseudo> (donnée déjà connue, aucune nouvelle
+                                 lecture) ; "Delete conversation" réutilise TEL QUEL
+                                 confirmDeleteConversation(), la même fonction que le "×" déjà
+                                 existant dans la liste. Masqués par défaut, révélés UNIQUEMENT à
+                                 partir de 761px ET pour currentConvoType==='dm' (voir
+                                 openDmConversation()) — le mobile garde son geste de glissement
+                                 actuel, rien ne change pour lui. -->
+                            <a href="#" id="convo-view-profile-option" class="dropdown-option hidden" data-i18n="viewProfileOption">View profile</a>
+                            <a href="#" id="convo-delete-dm-option" class="dropdown-option hidden" style="color:#D42759;" data-i18n="deleteConversationOption">Delete conversation</a>
                             <a href="#" id="convo-add-member-option" class="dropdown-option hidden" data-i18n="addTripMemberOption">Add member</a>
                             <a href="#" id="convo-rename-option" class="dropdown-option hidden" data-i18n="renameTripGroupOption">Rename group</a>
                             <a href="#" id="convo-leave-option" class="dropdown-option hidden" style="color:#D42759;" data-i18n="leaveTripGroupOption">Leave group</a>
@@ -641,7 +788,15 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
                     </div>
                 </div>
                 <input type="text" id="convo-message-input" data-i18n-placeholder="messagePlaceholder" placeholder="Message...">
-                <button id="convo-send-btn" data-i18n="sendBtn">Send</button>
+                <!-- Icône d'envoi (demande du 03/12/2026, maquette ordinateur) : masquée par
+                     défaut, révélée UNIQUEMENT à partir de 761px (voir le @media plus bas), qui
+                     cache alors le texte "Send" par la même technique de spécificité CSS que
+                     .friend-accept-btn plus haut — le bouton texte reste le SEUL affiché sur
+                     mobile, inchangé. -->
+                <button id="convo-send-btn">
+                    <svg id="convo-send-btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>
+                    <span id="convo-send-btn-label" data-i18n="sendBtn">Send</span>
+                </button>
             </div>
         </div>
     </div>
@@ -714,6 +869,38 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         if (currentMessagesUnsubscribe) { currentMessagesUnsubscribe(); currentMessagesUnsubscribe = null; }
     }
 
+    // Ouverture automatique de la conversation la plus récente (demande du 03/12/2026,
+    // maquette ordinateur) : UNE SEULE FOIS, tant qu'aucune conversation (ni même l'écran
+    // d'attente d'une demande envoyée) n'a encore été ouverte cette session — sinon ça
+    // arracherait la personne de la conversation qu'elle est en train de regarder à chaque
+    // rafraîchissement de la liste. Mobile inchangé : reste sur la liste au chargement,
+    // comme avant (voir .friends-shell.chat-open, jamais posé ici).
+    // Barre de recherche (demande du 03/12/2026, maquette ordinateur) : filtre côté client
+    // les lignes déjà rendues (aucune nouvelle lecture Firestore), par nom affiché — couvre
+    // les conversations DM et les groupes (voyage + indépendants), quel que soit l'onglet
+    // actuellement visible.
+    function applyFriendsSearchFilter() {
+        const input = document.getElementById('friends-search-input');
+        const q = ((input && input.value) || '').trim().toLowerCase();
+        ['dm-list', 'trip-groups-list', 'custom-groups-list'].forEach(id => {
+            const list = document.getElementById(id);
+            if (!list) return;
+            list.querySelectorAll('.convo-row').forEach(row => {
+                const nameEl = row.querySelector('.convo-row-name');
+                const name = (nameEl ? nameEl.textContent : '').toLowerCase();
+                row.style.display = (!q || name.includes(q)) ? '' : 'none';
+            });
+        });
+    }
+    function maybeAutoOpenRecentConversation() {
+        if (!isDesktopWidth() || currentConvoType !== null) return;
+        let best = null, bestAt = 0;
+        document.querySelectorAll('#dm-list .convo-row[data-kind="dm"]').forEach(row => {
+            const at = Number(row.dataset.lastMessageAt) || 0;
+            if (at > bestAt) { bestAt = at; best = row; }
+        });
+        if (best) openDmConversation(best.dataset.friendUid, best.dataset.friendUsername);
+    }
     async function refreshSidebar() {
         await refreshFriendRequests();
         await refreshTripInvites();
@@ -727,6 +914,8 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         wireSwipeToReveal();
         updateFriendsNotificationsEmptyState();
         updateFriendsTabBadges();
+        applyFriendsSearchFilter();
+        maybeAutoOpenRecentConversation();
         // BUG rapporté le 13/09/2026 ("j'ai lu tous les messages mais le symbole de
         // notification reste affiché") : refreshLocationShares() ci-dessus marque bien les
         // lieux partagés comme vus (window.markShareSeen) dès qu'ils sont chargés ici, mais
@@ -869,9 +1058,32 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         }
     }
 
+    // Demandes ENVOYÉES, pas encore acceptées (demande du 03/12/2026, maquette ordinateur) :
+    // affichées comme une ligne de conversation non cliquable (aucune conversation réelle
+    // n'existe tant que la demande n'est pas acceptée), avec une pastille "Pending" — clic =
+    // openPendingRequestView() plus bas, un simple écran d'attente, sans lecture Firestore
+    // supplémentaire. Masqué par défaut (voir #outgoing-requests-list dans le HTML),
+    // révélé uniquement à partir de 761px.
+    function refreshOutgoingRequestsList(outgoing) {
+        const list = document.getElementById('outgoing-requests-list');
+        if (!list) return;
+        list.innerHTML = (outgoing || []).map(r => `<div class="convo-row" data-kind="pending" data-to-uid="${escapeHtml(r.toUid)}" data-to-username="${escapeHtml(r.toUsername)}">
+            <div class="convo-thumb-icon" style="border-radius:50%; background:none; padding:0;">${nameAvatarHtml(r.toUsername)}</div>
+            <div class="convo-row-info">
+                <div class="convo-row-name">${escapeHtml(r.toUsername)}</div>
+                <div class="convo-row-meta">${escapeHtml(t('friendsSentLabel'))}</div>
+            </div>
+            <span class="convo-pending-chip">${escapeHtml(t('pendingChipLabel'))}</span>
+        </div>`).join('');
+        list.querySelectorAll('.convo-row[data-kind="pending"]').forEach(row => {
+            row.addEventListener('click', () => openPendingRequestView(row.dataset.toUid, row.dataset.toUsername));
+        });
+    }
+
     async function refreshFriendRequests() {
         if (typeof window.listMyFriendRequests !== 'function') return;
-        const { incoming, _error } = await window.listMyFriendRequests();
+        const { incoming, outgoing, _error } = await window.listMyFriendRequests();
+        refreshOutgoingRequestsList(outgoing);
         const section = document.getElementById('friend-requests-section');
         const list = document.getElementById('friend-requests-list');
         // L'avatar + la mise en page sur 2 lignes (nom en gras / "wants to be your friend"
@@ -1067,7 +1279,11 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         const empty = document.getElementById('dm-empty');
         list.innerHTML = myFriendsList.map((f, i) => {
             const meta = renderConvoPreviewMeta(previews[i], t('noFriendsForDm'), previews[i] && previews[i].count);
-            return `<div class="convo-row" data-kind="dm" data-friend-uid="${f.uid}" data-friend-username="${escapeHtml(f.username)}">
+            // data-last-message-at (demande du 03/12/2026) : sert UNIQUEMENT à
+            // maybeAutoOpenRecentConversation() plus bas (ouverture automatique de la
+            // conversation la plus récente, ordinateur seulement) — donnée déjà lue
+            // ci-dessus, pas de requête supplémentaire.
+            return `<div class="convo-row" data-kind="dm" data-friend-uid="${f.uid}" data-friend-username="${escapeHtml(f.username)}" data-last-message-at="${(previews[i] && previews[i].lastMessageAt) || 0}">
             <div class="convo-thumb-icon convo-thumb-icon-clickable" data-profile-uid="${f.uid}" title="${escapeHtml(f.username)}" style="border-radius:50%; background:none; padding:0;">${friendAvatarHtml(f)}</div>
             <div class="convo-row-info">
                 <div class="convo-row-name">${escapeHtml(f.username)}</div>
@@ -1223,10 +1439,10 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // couleur déterministe que friendAvatarHtml() ci-dessous, sans photo (aucune photo de
     // profil n'a de sens pour un nom de voyage/groupe, et une demande d'ami entrante n'a
     // pas encore besoin de sa photo ici).
-    function nameAvatarHtml(name) {
+    function nameAvatarHtml(name, fontSize) {
         const initial = escapeHtml((name || '?').charAt(0).toUpperCase());
         const color = typeof window.avatarColorForUsername === 'function' ? window.avatarColorForUsername(name || '') : '#D42759';
-        return `<div style="width:100%;height:100%;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;">${initial}</div>`;
+        return `<div style="width:100%;height:100%;border-radius:50%;background:${color};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;${fontSize ? `font-size:${fontSize};` : ''}">${initial}</div>`;
     }
 
     function friendAvatarHtml(f) {
@@ -1291,6 +1507,21 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         if (el) el.classList.add('active');
     }
 
+    // Avatar d'en-tête de conversation (demande du 03/12/2026, maquette ordinateur) :
+    // masqué par défaut (voir #convo-header-avatar dans le HTML), absent du rendu mobile —
+    // réutilise les mêmes fonctions/données que partout ailleurs sur cette page (photo ou
+    // dégradé réels pour un ami, initiale générique sinon).
+    function setConvoHeaderAvatar(html) {
+        const el = document.getElementById('convo-header-avatar');
+        if (el) el.innerHTML = html;
+    }
+    // Menu "⋯" d'une conversation 1-à-1 (demande du 03/12/2026, maquette ordinateur) :
+    // n'existait pas pour les DM (menu entier masqué). "View profile"/"Delete conversation"
+    // ne sont révélés qu'à partir de 761px — en dessous, le mobile garde son geste de
+    // glissement existant pour supprimer, rien ne change pour lui.
+    function isDesktopWidth() {
+        return window.matchMedia('(min-width: 761px)').matches;
+    }
     async function openDmConversation(friendUid, friendUsername) {
         const myToken = ++convoOpenToken;
         currentConvoType = 'dm';
@@ -1300,11 +1531,18 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         setActiveRow('dm', friendUid);
         document.getElementById('convo-title').textContent = friendUsername;
         document.getElementById('convo-subtitle').textContent = '';
+        setConvoHeaderAvatar(friendAvatarHtml({ uid: friendUid, username: friendUsername }));
         document.getElementById('convo-share-trip-btn').classList.remove('hidden');
         document.getElementById('share-trip-picker').classList.add('hidden');
         document.getElementById('convo-view-trip-link').classList.add('hidden');
-        document.getElementById('convo-options-btn').classList.add('hidden');
+        const dmMenuAvailable = isDesktopWidth();
+        document.getElementById('convo-options-btn').classList.toggle('hidden', !dmMenuAvailable);
         document.getElementById('convo-options-menu').classList.add('hidden');
+        document.getElementById('convo-view-profile-option').classList.toggle('hidden', !dmMenuAvailable);
+        document.getElementById('convo-delete-dm-option').classList.toggle('hidden', !dmMenuAvailable);
+        document.getElementById('convo-add-member-option').classList.add('hidden');
+        document.getElementById('convo-rename-option').classList.add('hidden');
+        document.getElementById('convo-leave-option').classList.add('hidden');
         currentConvoId = await window.ensureDmConversation(friendUid, friendUsername);
         if (myToken !== convoOpenToken) return; // une ouverture plus récente a pris le relais entre-temps
         if (!currentConvoId) {
@@ -1327,12 +1565,15 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         setActiveRow('trip', tripId);
         document.getElementById('convo-title').textContent = tripName;
         document.getElementById('convo-subtitle').textContent = t('chatForTripLabel');
+        setConvoHeaderAvatar(nameAvatarHtml(tripName));
         document.getElementById('convo-share-trip-btn').classList.add('hidden');
         document.getElementById('share-trip-picker').classList.add('hidden');
         document.getElementById('convo-view-trip-link').href = `trips.html?openTrip=${encodeURIComponent(tripId)}`;
         document.getElementById('convo-view-trip-link').classList.remove('hidden');
         document.getElementById('convo-options-btn').classList.remove('hidden');
         document.getElementById('convo-options-menu').classList.add('hidden');
+        document.getElementById('convo-view-profile-option').classList.add('hidden');
+        document.getElementById('convo-delete-dm-option').classList.add('hidden');
         document.getElementById('convo-add-member-option').classList.toggle('hidden', !isOwner);
         document.getElementById('convo-rename-option').classList.toggle('hidden', !isOwner);
         document.getElementById('convo-leave-option').classList.toggle('hidden', isOwner);
@@ -1363,10 +1604,13 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         setActiveRow('group', groupId);
         document.getElementById('convo-title').textContent = groupName;
         document.getElementById('convo-subtitle').textContent = '';
+        setConvoHeaderAvatar(nameAvatarHtml(groupName));
         document.getElementById('convo-share-trip-btn').classList.remove('hidden');
         document.getElementById('convo-view-trip-link').classList.add('hidden');
         document.getElementById('convo-options-btn').classList.remove('hidden');
         document.getElementById('convo-options-menu').classList.add('hidden');
+        document.getElementById('convo-view-profile-option').classList.add('hidden');
+        document.getElementById('convo-delete-dm-option').classList.add('hidden');
         // Pas de rôle propriétaire/membre différencié ici (demande explicite : "n'importe
         // quel membre peut renommer/gérer les membres") — ces 3 options restent visibles
         // pour tout le monde, sauf "Leave group" pour la propriétaire (ne peut pas se
@@ -1386,12 +1630,59 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         await openConvoPanel(myToken);
     }
 
+    // Écran d'attente d'une demande d'ami ENVOYÉE (demande du 03/12/2026, maquette
+    // ordinateur) : aucune conversation réelle n'existe tant que la demande n'est pas
+    // acceptée (le modèle de données exige l'amitié pour créer un document conversations/
+    // {id} de type 'dm'), donc pas de lecture Firestore ici — juste un message statique à
+    // partir du pseudo déjà connu (donnée réelle, voir refreshOutgoingRequestsList() plus
+    // haut), champ de saisie désactivé.
+    async function openPendingRequestView(toUid, toUsername) {
+        ++convoOpenToken;
+        stopListeningToMessages();
+        currentConvoType = 'pending';
+        currentConvoId = null;
+        currentConvoFriendUid = null;
+        currentConvoTripId = null;
+        currentConvoGroupId = null;
+        document.querySelectorAll('.convo-row').forEach(r => r.classList.remove('active'));
+        const row = document.querySelector(`.convo-row[data-kind="pending"][data-to-uid="${toUid}"]`);
+        if (row) row.classList.add('active');
+        document.getElementById('convo-title').textContent = toUsername;
+        document.getElementById('convo-subtitle').textContent = t('friendsSentLabel');
+        setConvoHeaderAvatar(nameAvatarHtml(toUsername));
+        document.getElementById('convo-share-trip-btn').classList.add('hidden');
+        document.getElementById('share-trip-picker').classList.add('hidden');
+        document.getElementById('convo-view-trip-link').classList.add('hidden');
+        document.getElementById('convo-options-btn').classList.add('hidden');
+        document.getElementById('convo-options-menu').classList.add('hidden');
+        document.getElementById('convo-empty-state').classList.add('hidden');
+        const panel = document.getElementById('convo-panel');
+        panel.classList.remove('hidden');
+        panel.style.display = 'flex';
+        document.getElementById('friends-shell').classList.add('chat-open');
+        document.getElementById('convo-messages').innerHTML = `<div style="margin:auto; text-align:center; max-width:300px; color:#94a3b8; font-size:13px; line-height:1.55;">
+            <div style="width:72px; height:72px; font-size:26px; margin:0 auto 14px;">${nameAvatarHtml(toUsername, '26px')}</div>
+            ${escapeHtml(t('pendingRequestNote').replace('{username}', toUsername))}
+        </div>`;
+        const input = document.getElementById('convo-message-input');
+        input.value = '';
+        input.disabled = true;
+        document.getElementById('convo-send-btn').disabled = true;
+        document.getElementById('convo-attach-btn').disabled = true;
+    }
+
     async function openConvoPanel(myToken) {
         document.getElementById('convo-empty-state').classList.add('hidden');
         const panel = document.getElementById('convo-panel');
         panel.classList.remove('hidden');
         panel.style.display = 'flex';
         document.getElementById('friends-shell').classList.add('chat-open');
+        // Réactive la saisie (demande du 03/12/2026) : openPendingRequestView() ci-dessus la
+        // désactive pour l'écran d'attente d'une demande envoyée — toute VRAIE conversation
+        // (DM, voyage, groupe) passe par ici et doit la retrouver utilisable.
+        document.getElementById('convo-message-input').disabled = false;
+        document.getElementById('convo-send-btn').disabled = false;
+        document.getElementById('convo-attach-btn').disabled = false;
         stopListeningToMessages();
         // Capturé ICI, avant le prochain await : à ce stade, currentConvoId vient tout
         // juste d'être posé par l'appelant (openDmConversation/openTripConversation) sans
@@ -1480,6 +1771,21 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     // Séparé de loadAndRenderMessages() (demande du 07/09/2026, messages en temps réel) :
     // renderMessagesList() est le rendu pur, réutilisé aussi bien par le chargement initial
     // one-shot que par chaque évènement du listener temps réel (window.listenForMessages).
+    // Séparateurs de date (demande du 03/12/2026, maquette ordinateur) : regroupement
+    // calculé depuis de vrais horodatages de message (m.createdAt.seconds), jamais une date
+    // inventée. Ordinateur seulement (isDesktopWidth()) — .chat-day-sep n'a aucun style de
+    // base en dehors du @media (min-width:761px), l'insérer sur mobile aurait changé son
+    // affichage (texte brut non stylé), ce que la consigne interdit explicitement.
+    function formatDaySeparatorLabel(seconds) {
+        const d = new Date(seconds * 1000);
+        const now = new Date();
+        const isFr = currentLang === 'fr';
+        const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+        if (sameDay(d, now)) return isFr ? "Aujourd'hui" : 'Today';
+        const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+        if (sameDay(d, yesterday)) return isFr ? 'Hier' : 'Yesterday';
+        return d.toLocaleDateString(isFr ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'short', year: d.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+    }
     function renderMessagesList(msgs) {
         const container = document.getElementById('convo-messages');
         const myUid = window.firebaseCurrentUser && window.firebaseCurrentUser.uid;
@@ -1488,11 +1794,22 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         // ne recolle en bas que si elle était déjà tout en bas juste avant ce re-rendu (ex:
         // un nouveau message vient d'arriver via le listener temps réel).
         const wasAtBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+        const showDaySeps = isDesktopWidth();
+        let lastDayKey = null;
         container.innerHTML = msgs.map(m => {
             const mine = m.fromUid === myUid;
             const sentMs = (m.createdAt && m.createdAt.seconds) ? m.createdAt.seconds * 1000 : null;
             const canDelete = mine && m.type !== 'poll' && sentMs && (now - sentMs) < MESSAGE_DELETE_WINDOW_MS;
-            return `<div class="msg-bubble-wrap ${mine ? 'mine' : 'theirs'}">
+            let daySepHtml = '';
+            if (showDaySeps && m.createdAt && m.createdAt.seconds) {
+                const d = new Date(m.createdAt.seconds * 1000);
+                const dayKey = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+                if (dayKey !== lastDayKey) {
+                    lastDayKey = dayKey;
+                    daySepHtml = `<div class="chat-day-sep">${escapeHtml(formatDaySeparatorLabel(m.createdAt.seconds))}</div>`;
+                }
+            }
+            return daySepHtml + `<div class="msg-bubble-wrap ${mine ? 'mine' : 'theirs'}">
                 ${!mine ? `<div class="msg-sender">${escapeHtml(m.fromUsername || '')}</div>` : ''}
                 <div class="msg-bubble-row">
                     ${canDelete ? `<button class="msg-delete-btn" data-msg-id="${m.id}" title="${t('deleteMessageOption')}">${msgDeleteIcon}</button>` : ''}
@@ -1929,6 +2246,22 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         if (typeof window.showSimpleToast === 'function') window.showSimpleToast(isFr ? 'Vous avez quitté le groupe.' : 'You left the group.');
         refreshTripGroupsList();
     });
+    // "View profile"/"Delete conversation" (demande du 03/12/2026, maquette ordinateur) :
+    // uniquement pour currentConvoType==='dm', révélés plus haut (openDmConversation()) à
+    // partir de 761px seulement. "Delete conversation" réutilise TEL QUEL
+    // confirmDeleteConversation(), la même fonction que le "×" déjà existant dans la liste.
+    document.getElementById('convo-view-profile-option').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('convo-options-menu').classList.add('hidden');
+        if (currentConvoFriendUsername) window.location.href = `profile.html?u=${encodeURIComponent(currentConvoFriendUsername)}`;
+    });
+    document.getElementById('convo-delete-dm-option').addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('convo-options-menu').classList.add('hidden');
+        if (currentConvoId && currentConvoFriendUid) {
+            confirmDeleteConversation(currentConvoId, { kind: 'dm', friendUid: currentConvoFriendUid });
+        }
+    });
 
     // --- Partager un voyage depuis une conversation DM ---
     document.getElementById('convo-share-trip-btn').addEventListener('click', async () => {
@@ -2007,6 +2340,9 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             input.value = '';
             if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t('friendRequestSentToast'));
             refreshSidebar();
+            // Referme la modale ordinateur si c'est depuis elle qu'on vient d'envoyer la
+            // demande (demande du 03/12/2026) — no-op sur mobile, où elle n'existe jamais.
+            if (typeof window.closeAddFriendModalIfOpen === 'function') window.closeAddFriendModalIfOpen();
             return;
         }
         // Avant ce correctif, seuls 'not-found' et 'self' affichaient un message — tout
@@ -2106,6 +2442,77 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
             await window.declineTripInvite(declineBtn.dataset.inviteId);
             refreshSidebar();
         }
+    });
+
+    const friendsSearchInputEl = document.getElementById('friends-search-input');
+    if (friendsSearchInputEl) friendsSearchInputEl.addEventListener('input', applyFriendsSearchFilter);
+
+    // Modale "Add a friend" (demande du 03/12/2026, maquette ordinateur) : ne contient
+    // AUCUNE nouvelle logique — elle déplace simplement dans son propre DOM (puis restaure à
+    // la fermeture) le champ+bouton+suggestions+message d'erreur déjà existants
+    // (#friend-add-fields-wrap, #friend-add-error), qui gardent tous leurs gestionnaires
+    // d'origine intacts (sendFriendRequest(), searchUsernamesContaining()...). Sur mobile,
+    // ce bouton reste masqué (#add-friend-icon-btn) et le champ continue d'être affiché en
+    // ligne comme avant — rien n'est jamais déplacé pour cette largeur.
+    let addFriendReparented = [];
+    function reparentIntoModal(ids, target) {
+        addFriendReparented = ids.map(id => {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const info = { el, parent: el.parentNode, next: el.nextSibling };
+            target.appendChild(el);
+            return info;
+        }).filter(Boolean);
+    }
+    function restoreReparented() {
+        addFriendReparented.forEach(({ el, parent, next }) => {
+            if (next && next.parentNode === parent) parent.insertBefore(el, next);
+            else parent.appendChild(el);
+        });
+        addFriendReparented = [];
+    }
+    function ensureAddFriendModal() {
+        let modal = document.getElementById('add-friend-modal');
+        if (modal) return modal;
+        modal = document.createElement('div');
+        modal.id = 'add-friend-modal';
+        modal.className = 'modal hidden';
+        modal.innerHTML = `
+            <div class="modal-content" style="max-width:420px;">
+                <span class="close-btn" id="add-friend-modal-close" style="position:absolute; top:14px; right:18px; cursor:pointer; color:#94a3b8; font-size:22px; line-height:1;">&times;</span>
+                <h3 style="margin-bottom:16px; color:#212832;" id="add-friend-modal-title"></h3>
+                <div id="add-friend-modal-slot"></div>
+            </div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#add-friend-modal-close').addEventListener('click', closeAddFriendModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeAddFriendModal(); });
+        return modal;
+    }
+    function openAddFriendModal() {
+        const modal = ensureAddFriendModal();
+        modal.querySelector('#add-friend-modal-title').textContent = t('addFriendModalTitle');
+        reparentIntoModal(['friend-add-fields-wrap', 'friend-add-error'], modal.querySelector('#add-friend-modal-slot'));
+        modal.classList.remove('hidden');
+        const input = document.getElementById('friend-username-input');
+        if (input) input.focus();
+    }
+    function closeAddFriendModal() {
+        const modal = document.getElementById('add-friend-modal');
+        if (modal) modal.classList.add('hidden');
+        restoreReparented();
+    }
+    // Appelé depuis le gestionnaire de #friend-add-btn (plus bas dans ce fichier) après un
+    // envoi réussi, pour refermer la modale si c'est depuis elle qu'on vient d'envoyer la
+    // demande — no-op si elle n'est pas ouverte (mobile, ou champ encore affiché en ligne).
+    window.closeAddFriendModalIfOpen = function () {
+        const modal = document.getElementById('add-friend-modal');
+        if (modal && !modal.classList.contains('hidden')) closeAddFriendModal();
+    };
+    const addFriendIconBtn = document.getElementById('add-friend-icon-btn');
+    if (addFriendIconBtn) addFriendIconBtn.addEventListener('click', openAddFriendModal);
+    document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('add-friend-modal');
+        if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeAddFriendModal();
     });
 
     window.addEventListener('firebase-ready', async (e) => {
