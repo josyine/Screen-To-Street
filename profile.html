@@ -74,7 +74,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -595,7 +595,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
     if (isFirstLoad) {
         document.getElementById('stsl').classList.remove('hidden');
         var s = document.createElement('script');
-        s.src = 'page-loader.js?v=20261102';
+        s.src = 'page-loader.min.js?v=20261205';
         document.currentScript.insertAdjacentElement('afterend', s);
     } else {
         var simple = document.getElementById('pageLoaderSimple');
@@ -912,11 +912,12 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
     </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script type="module" src="firebase-init.js?v=20261205"></script>
-<script src="locations-data.js?v=20261102"></script>
-<script src="script.js?v=20261203"></script>
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module" src="firebase-init.min.js?v=20261205"></script>
+<script defer src="locations-data.min.js?v=20261205"></script>
+<script defer src="script.min.js?v=20261205"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
     const profileParams = new URLSearchParams(location.search);
     let profileUid = profileParams.get('uid');
     const profileUsernameParam = profileParams.get('u');
@@ -1870,6 +1871,8 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
     window.addEventListener('firebase-ready', (e) => {
         profileCurrentUid = (e.detail && e.detail.user && e.detail.user.uid) || null;
         loadProfilePage();
+    });
+
     });
 </script>
 </body>

@@ -1,0 +1,69 @@
+name: Régénère les fichiers minifiés (.min.js / .min.css)
+
+# Demande du 05/12/2026 ("temps de chargement très long, surtout sur mobile") : les pages
+# du site référencent désormais script.min.js/style.min.css/etc. (voir scripts/minify.js)
+# plutôt que les fichiers sources — ces .min.* sont commités dans le dépôt (pas de build à
+# la demande côté GitHub Pages, site 100% statique) pour que le site fonctionne sans
+# attendre ce workflow. Ce workflow ne sert qu'à les garder synchronisés automatiquement :
+# dès qu'un des fichiers sources listés dans scripts/minify.js change sur main, il
+# régénère tous les .min.* et les recommit directement sur main.
+#
+# [skip ci] dans le message du commit-bot est indispensable : sans lui, ce commit (qui
+# modifie des .min.js/.min.css) redéclencherait ce même workflow en boucle infinie.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'artists-content.js'
+      - 'countries.js'
+      - 'country-borders.js'
+      - 'destinations-content.js'
+      - 'firebase-init.js'
+      - 'itinerary.js'
+      - 'locations-data.js'
+      - 'map-tour.js'
+      - 'mei-onboarding.js'
+      - 'page-loader.js'
+      - 'place-sheet.js'
+      - 'script.js'
+      - 'tour-mode.js'
+      - 'visited-map-data.js'
+      - 'welcome-script.js'
+      - 'style.css'
+      - 'welcome-style.css'
+      - 'mei-onboarding.css'
+      - 'scripts/minify.js'
+  workflow_dispatch:
+
+jobs:
+  minify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Évite de tourner sur le commit-bot lui-même si jamais [skip ci] ne suffisait pas
+    # pour une raison quelconque (filtre par sécurité, en plus de [skip ci]).
+    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+
+      - name: Installe les dépendances
+        run: npm install
+
+      - name: Régénère les .min.js / .min.css
+        run: npm run build:minify
+
+      - name: Commit les fichiers régénérés (s'il y a un changement)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- '*.min.js' '*.min.css'
+          if git diff --cached --quiet; then
+            echo "Aucun changement dans les fichiers minifiés."
+          else
+            git commit -m "chore: régénère les fichiers minifiés [skip ci]"
+            git push
+          fi
