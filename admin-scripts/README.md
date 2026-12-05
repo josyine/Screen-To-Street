@@ -281,6 +281,34 @@ etc.), never hardcode that key in a file you intend to commit. Put it in a local
 it via `GEMINI_API_KEY=... node your-script.js`) — the same way `serviceAccountKey.json`
 is kept out of git.
 
+### Optional: grounding `tour-night-agent.js` with real setlist.fm data
+
+Added 05/12/2026 ("mets en place setlist.fm"). Before asking Gemini, the script now tries
+`fetchVerifiedSetlist()` first — a free, no-cost lookup against
+[setlist.fm](https://www.setlist.fm/), the same community-maintained source already used to
+hand-correct `ARIRANG_TOUR` entries in `script.js` (see the "confirmées par recherche web :
+NME/Setlist.fm" comments there). Giving Gemini the real setlist for that exact night, instead
+of asking it to recall everything from training data alone, is what actually fixes the
+near-constant "rien de fiable trouvé" seen throughout late November/early December 2026 — not
+just the rate-limit fix from the previous entry in this file.
+
+This is entirely optional: without the key below, `tour-night-agent.js` keeps working exactly
+as before (Gemini only, no real setlist as input).
+
+1. Create a free account at [setlist.fm](https://www.setlist.fm/), then request an API key at
+   <https://api.setlist.fm/docs/1.0/index.html> ("Get an API key") — non-commercial use,
+   usually approved within a few hours.
+2. Add it as a GitHub secret the same way as the others: repo → **Settings** → **Secrets and
+   variables** → **Actions** → **New repository secret** → name it `SETLISTFM_API_KEY`.
+3. Nothing else to do — the next run (scheduled or manually triggered from the **Actions**
+   tab) picks it up automatically. Its logs log a `📋 Setlist vérifié trouvé...` line whenever
+   a match was used, so you can tell at a glance whether it's kicking in for a given night.
+
+If setlist.fm has no setlist yet for a given date (common for a very recent show — the
+community hasn't entered it yet) or the city name in its response doesn't match
+`tour-schedule.json`'s, the script silently falls back to the Gemini-only prompt for that
+night — never an error, never a wrong night's setlist used.
+
 ## Community "Notify me" email (`send-community-open-email.js`)
 
 Added 03/11/2026 ("active les notifications email quand quelqu'un notify me"). Community

@@ -27,6 +27,14 @@
 // moment marquant avec certitude, elle doit renvoyer des tableaux vides plutôt qu'une
 // réponse plausible mais non vérifiée — c'est à l'admin de voir "rien de fiable trouvé"
 // et de laisser la fiche de côté, jamais de publier une invention.
+//
+// setlist.fm (demande du 05/12/2026) : avant d'interroger Gemini, fetchVerifiedSetlist()
+// (plus bas) récupère si possible le VRAI setlist de ce concert précis — Gemini raisonne
+// alors sur des faits vérifiés plutôt que sur sa seule mémoire, au lieu de renvoyer "rien
+// de fiable trouvé" quasi systématiquement comme observé début décembre 2026. Variable
+// d'environnement optionnelle SETLISTFM_API_KEY (clé gratuite, voir README.md) — absente
+// ou sans résultat pour cette date, l'agent continue de fonctionner exactement comme avant
+// (Gemini seul, sans setlist réel en entrée).
 
 require('dotenv').config();
 const fs = require('fs');
@@ -120,6 +128,58 @@ async function removeInvalidTokens(tokens, responses) {
     if (toDelete.length) console.log(`   🧹 ${toDelete.length} jeton(s) expiré(s) retiré(s) de pushTokens.`);
 }
 
+// setlist.fm — données réelles de concert (demande du 05/12/2026, "mets en place
+// setlist.fm") : avant d'interroger Gemini, on récupère si possible le VRAI setlist joué ce
+// soir-là — déjà la source que l'admin utilise pour corriger les fiches à la main (voir les
+// commentaires "confirmées par recherche web : NME/Setlist.fm" dans ARIRANG_TOUR, script.js).
+// Ça donne à Gemini de quoi raisonner sur des faits vérifiés plutôt que sur sa seule mémoire
+// d'entraînement (la cause principale du "rien de fiable trouvé" quasi systématique jusqu'ici),
+// et un lien source toujours exact quand un setlist est trouvé. Gratuit, clé à demander sur
+// https://api.setlist.fm/docs/1.0/index.html (voir README.md pour la marche à suivre) —
+// dégrade silencieusement vers EXACTEMENT le comportement d'avant (Gemini seul, sans setlist
+// réel) si la clé manque ou si aucun setlist n'est encore référencé pour cette date (fréquent
+// pour un concert très récent, pas encore saisi par la communauté) : jamais d'erreur bloquante.
+function stripDiacritics(s) {
+    return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+async function fetchVerifiedSetlist(night) {
+    const apiKey = process.env.SETLISTFM_API_KEY;
+    if (!apiKey) return null;
+    const [y, m, d] = night.date.split('-');
+    const setlistFmDate = `${d}-${m}-${y}`; // setlist.fm attend dd-MM-yyyy, pas yyyy-MM-dd
+    try {
+        const url = `https://api.setlist.fm/rest/1.0/search/setlists?artistName=${encodeURIComponent('BTS')}&date=${setlistFmDate}&p=1`;
+        const res = await fetch(url, { headers: { 'x-api-key': apiKey, Accept: 'application/json' } });
+        if (res.status === 404) return null; // aucun setlist pour cette date — pas une erreur
+        if (!res.ok) {
+            console.log(`   ⚠️  setlist.fm : réponse ${res.status} pour ${night.city} (${night.date}) — repli sur Gemini seul.`);
+            return null;
+        }
+        const data = await res.json();
+        const candidates = Array.isArray(data.setlist) ? data.setlist : [];
+        // Une recherche par date seule (sans ville) peut renvoyer plusieurs concerts du même
+        // jour dans des villes différentes (rare mais pas impossible en tournée mondiale) —
+        // on ne garde que celui dont la ville correspond, comparaison insensible aux accents
+        // ("São Paulo" vs "Sao Paulo"). Si aucune ne correspond exactement, on ne devine pas :
+        // mieux vaut repartir sans setlist vérifié que d'utiliser celui d'une autre ville.
+        const wantedCity = stripDiacritics(night.city);
+        const match = candidates.find(sl => stripDiacritics(sl.venue && sl.venue.city && sl.venue.city.name) === wantedCity)
+            || (candidates.length === 1 ? candidates[0] : null);
+        if (!match) return null;
+        const songs = [];
+        ((match.sets && match.sets.set) || []).forEach(set => {
+            (set.song || []).forEach(song => {
+                if (song && song.name) songs.push(song.info ? `${song.name} (${song.info})` : song.name);
+            });
+        });
+        if (!songs.length) return null;
+        return { songs, showInfo: match.info || '', url: match.url || '' };
+    } catch (e) {
+        console.log(`   ⚠️  setlist.fm injoignable pour ${night.city} (${night.date}) : ${e.message} — repli sur Gemini seul.`);
+        return null;
+    }
+}
+
 async function runAgent() {
     try {
         console.log('🔍 Chargement du calendrier de la tournée et des nuits déjà couvertes...');
@@ -171,22 +231,45 @@ async function runAgent() {
         let addedCount = 0;
         let firstCity = null;
 
-        // BUG corrigé (demande du 09/10/2026, "l'agent IA ne fonctionne toujours pas") : les
-        // logs du passage du 08/10/2026 (run #3, après le 1er correctif ci-dessus) montrent
-        // que ce n'était PLUS le quota (429, corrigé) mais un [503 Service Unavailable]
-        // "high demand" sur TOUTES les 8 nuits traitées, y compris après le seul essai
-        // supplémentaire déjà en place — Lima inclus. Un unique retry après 15s ne suffisait
-        // donc pas à passer une fenêtre de surcharge un peu plus longue. Jusqu'à 3 essais au
-        // total maintenant (au lieu de 2), avec un délai croissant (15s, puis 30s) — toujours
-        // rien pour un 429 de quota (inutile de s'acharner, reset quotidien côté Gemini, pas
-        // quelque chose qu'un délai résout).
+        // BUG corrigé (demande du 05/12/2026, "l'agent IA ne fonctionne pas") : les logs de
+        // TOUS les passages quotidiens depuis au moins le 30/11/2026 se terminent par "0
+        // nouvelle(s) nuit(s)" — deux causes distinctes, toutes deux visibles dans les
+        // messages d'erreur Gemini eux-mêmes :
+        //  1. La clé API utilisée est en Free Tier ("limit: 5... Free Tier" dans le corps du
+        //     429 ci-dessous) : 5 requêtes/minute maximum. L'ancienne pause de 3s entre deux
+        //     nuits (voir plus bas) autorise jusqu'à 20/min — un run "sans 503" (ex: le
+        //     05/12/2026) épuise donc le quota dès la 6e-7e requête. Cette pause est montée
+        //     à 13s (< 5/min en comptant une petite marge) pour ne plus jamais la déclencher.
+        //  2. Même en-dehors de 1., ce Free Tier reçoit aussi beaucoup plus souvent des [503
+        //     Service Unavailable] "high demand" (priorité moindre que les clés payantes en
+        //     cas de forte charge côté Google) — observé sur QUASIMENT CHAQUE nuit traitée
+        //     les 30/11, 01/12 et 03/12. Les 3 essais déjà en place (15s/30s) aident mais ne
+        //     suffisent pas toujours (toutes les nuits du run du 03/12 ont fini par échouer).
+        // Un 429 est maintenant aussi retenté UNE fois, en respectant le "retryDelay" indiqué
+        // par Gemini lui-même dans le corps de l'erreur plutôt qu'un délai fixe arbitraire —
+        // mais la vraie limite de fond (quota ET fréquence des 503) ne peut être levée que
+        // còté compte Google (passer la clé Gemini d'un plan Free Tier à un plan payant/
+        // pay-as-you-go dans Google AI Studio), pas par ce script.
+        function parseRetryDelaySeconds(msg) {
+            const m = /"retryDelay"\s*:\s*"(\d+)s"/.exec(msg || '');
+            return m ? parseInt(m[1], 10) : null;
+        }
         async function generateWithRetry(prompt) {
             const delays = [15000, 30000];
+            let retried429 = false;
             for (let attempt = 0; ; attempt++) {
                 try {
                     return await model.generateContent(prompt);
                 } catch (err) {
                     const msg = (err && err.message) || '';
+                    if (/\[429/.test(msg) && !retried429) {
+                        retried429 = true;
+                        const serverDelaySec = parseRetryDelaySeconds(msg);
+                        const delay = (serverDelaySec ? serverDelaySec * 1000 : 20000) + 2000;
+                        console.log(`   ⏳ 429 (quota Free Tier) — nouvel essai dans ${Math.round(delay / 1000)}s...`);
+                        await new Promise(r => setTimeout(r, delay));
+                        continue;
+                    }
                     if (!/\[503/.test(msg) || attempt >= delays.length) throw err;
                     const delay = delays[attempt];
                     console.log(`   ⏳ 503 (surcharge temporaire du modèle) — nouvel essai dans ${delay / 1000}s...`);
@@ -197,7 +280,39 @@ async function runAgent() {
 
         for (const night of nightsToProcess) {
             console.log(`🤖 Recherche pour ${night.city} (${night.date})...`);
-            const prompt = `Tu es un expert BTS suivant de très près la tournée mondiale "Arirang" (2026-2027).
+            const verified = await fetchVerifiedSetlist(night);
+            if (verified) console.log(`   📋 Setlist vérifié trouvé sur setlist.fm (${verified.songs.length} titres) — utilisé comme base pour Gemini.`);
+            const prompt = verified ? `Tu es un expert BTS suivant de très près la tournée mondiale "Arirang" (2026-2027).
+
+Concert : BTS, "Arirang" World Tour, ${night.city}, ${night.country}, le ${night.date}.
+
+Voici le VRAI setlist de ce concert précis, tel que renseigné par la communauté sur
+setlist.fm (source fiable, déjà utilisée pour vérifier les fiches de ce site) :
+${verified.songs.map(s => `- ${s}`).join('\n')}
+${verified.showInfo ? `\nNotes de la communauté sur ce concert : ${verified.showInfo}` : ''}
+
+À partir de CE setlist réel (pas une supposition de ta part) :
+1. Identifie les "chansons surprises" (surprise songs) : les titres de CE setlist qui
+   sortent de la setlist habituelle/standard de la tournée (rarement joués en live, qui
+   changent chaque soir) — pas les titres qui reviennent dans la setlist standard de
+   chaque concert de cette tournée.
+2. Les "iconic moments" (moments marquants) de ce concert précis — une anecdote, une
+   réaction de fans, un incident technique, une déclaration d'un membre, un record
+   d'affluence... tout fait réel et notable spécifique à cette date (le setlist seul ne
+   donne pas ça ; utilise tes connaissances générales uniquement si tu peux les vérifier).
+
+Règle absolue, identique partout ailleurs sur ce site : ne JAMAIS inventer une information.
+Si tu n'es pas certain à 100% qu'un titre est une chanson surprise (plutôt qu'un titre de
+la setlist standard) ou qu'un moment est réel et vérifiable pour CETTE DATE PRÉCISE, laisse
+le champ correspondant vide (tableau vide) plutôt que de deviner. Mieux vaut renvoyer une
+fiche vide que remplie avec des suppositions.
+
+Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
+{
+  "surpriseSongs": ["Titre 1", "Titre 2"],
+  "highlights": ["Phrase décrivant un premier moment marquant.", "Phrase décrivant un deuxième moment marquant, si vérifiable."],
+  "sources": ["https://url-source-reelle-1.com"]
+}` : `Tu es un expert BTS suivant de très près la tournée mondiale "Arirang" (2026-2027).
 
 Concert : BTS, "Arirang" World Tour, ${night.city}, ${night.country}, le ${night.date}.
 
@@ -229,6 +344,10 @@ Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
                 const surpriseSongs = Array.isArray(parsed.surpriseSongs) ? parsed.surpriseSongs.filter(Boolean) : [];
                 const highlights = Array.isArray(parsed.highlights) ? parsed.highlights.filter(Boolean) : [];
                 const sources = Array.isArray(parsed.sources) ? parsed.sources.filter(Boolean) : [];
+                // Le lien setlist.fm est toujours un vrai lien exact vers CE concert quand on
+                // en a un — on le garantit en tête des sources plutôt que de dépendre de
+                // Gemini pour le retrouver/le deviner lui-même.
+                if (verified && verified.url && !sources.includes(verified.url)) sources.unshift(verified.url);
 
                 if (!surpriseSongs.length && !highlights.length) {
                     console.log(`   ⚠️  Rien de fiable trouvé pour ${night.city} (${night.date}) — pas de fiche créée (pas de place pour une invention).`);
@@ -254,11 +373,12 @@ Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
             } catch (err) {
                 console.error(`❌ Échec pour ${night.city} (${night.date}) :`, err.message || err);
             }
-            // Petite pause entre deux nuits (demande du 08/10/2026, voir la note plus haut
-            // sur le 429 "exceeded your current quota") — n'empêche pas un quota déjà
-            // épuisé de l'être, mais réduit le risque de le déclencher en premier lieu en
-            // espaçant les appels plutôt que de les envoyer en rafale.
-            await new Promise(r => setTimeout(r, 3000));
+            // Pause entre deux nuits (demande du 05/12/2026, voir la note plus haut sur le
+            // Free Tier à 5 requêtes/minute) : 3s laissait passer jusqu'à 20 requêtes/minute,
+            // largement au-dessus de cette limite — un run sans le moindre 503 épuisait donc
+            // le quota dès la 6e-7e nuit (observé le 05/12/2026). 13s plafonne à un peu moins
+            // de 5/minute, avec une petite marge.
+            await new Promise(r => setTimeout(r, 13000));
         }
 
         console.log(`🎉 Terminé ! ${addedCount} nouvelle(s) nuit(s) à relire dans l'onglet "Tour nights" de admin.html.`);

@@ -12,6 +12,12 @@ name: Agent IA — chansons surprises & iconic moments (Tour Arirang)
 # Mise en place : mêmes secrets que .github/workflows/ai-agent.yml (déjà configurés si
 # cet autre agent tourne déjà) — GEMINI_API_KEY + FIREBASE_SERVICE_ACCOUNT. Voir
 # admin-scripts/README.md pour le détail si ce n'est pas encore fait.
+#
+# SETLISTFM_API_KEY (demande du 05/12/2026) : optionnelle — gratuite, voir README.md pour
+# l'obtenir. Sans elle, l'agent continue de fonctionner exactement comme avant (Gemini seul,
+# sans setlist réel en entrée) ; avec elle, il interroge d'abord setlist.fm pour le VRAI
+# setlist de chaque concert avant d'appeler Gemini (voir fetchVerifiedSetlist() dans le
+# script), ce qui réduit nettement le taux de "rien de fiable trouvé".
 on:
   schedule:
     - cron: '0 5 * * *'   # une fois par jour, 05:00 UTC
@@ -37,3 +43,4 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SETLISTFM_API_KEY: ${{ secrets.SETLISTFM_API_KEY }}
