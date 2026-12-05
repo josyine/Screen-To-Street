@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-05T09:39:11.217Z.
+// Généré le 2026-12-05T21:25:59.308Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -29548,6 +29548,297 @@ window.STATIC_LOCATIONS = [
     ],
     "imgCredit": "Screentostreet",
     "officialLink": "https://krua-apsorn.com/"
+  },
+  {
+    "id": "new-manual-1796479021430-jqm36g",
+    "name": "After You Dessert Cafe",
+    "group": "BTS",
+    "member": "J-Hope",
+    "country": "Thailand",
+    "city": "Bangkok",
+    "category": "Cafe",
+    "year": "2026",
+    "address": "Multiple locations across Bangkok; the most central flagship branch is located at Siam Paragon (Ground Floor), 991 Rama I Rd, Pathum Wan, Bangkok 10330, Thailand (other major branches include CentralWorld, ICONSIAM, and the original J Avenue Thonglor).",
+    "lat": 13.7462,
+    "lng": 100.5347,
+    "img": "images/admin-upload-new-manual-1796479021430-jqm36g-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Order J-Hope’s Exact Pick"
+        },
+        "text": {
+          "en": "Ask for the Mango Sticky Rice Kakigori. It arrives as a towering dome of snow-like mango shaved ice topped with rich, slightly salty coconut cream, hiding warm sweet sticky rice and fresh ripe mango chunks at the center, served alongside extra mango puree and coconut sauce to pour over the top."
+        }
+      },
+      {
+        "title": {
+          "en": "Pick the Right Size"
+        },
+        "text": {
+          "en": "The regular Kakigori is generous and easily shared between two or three people. If you are visiting solo, ask for the \"Baby\" size so you can enjoy the full experience without getting overwhelmed."
+        }
+      },
+      {
+        "title": {
+          "en": "Use the Queue System"
+        },
+        "text": {
+          "en": "After You is famous for its lines, especially in the evening and on weekends. Grab a queue ticket from the kiosk or staff at the entrance as soon as you arrive—if you are at a major mall branch, you can browse nearby shops while waiting for your number."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Founded in Bangkok in 2007, After You Dessert Cafe is Thailand’s most iconic homegrown dessert chain. Instantly recognizable by its warm, minimalist wood interiors and signature sheep logo, the cafe sparked a nationwide craze with its Shibuya Honey Toast before cementing its cult status with its ultra-fine Japanese-style shaved ice (Kakigori). By blending delicate Japanese dessert techniques with bold, beloved local Thai ingredients, After You has become an essential culinary stop for both Bangkok locals and international visitors.</p><!--stss:footsteps--><p>On December 4, 2026, during BTS's stay in Bangkok, J-Hope took time out of his schedule to visit After You Dessert Cafe and indulge in one of Thailand's most famous sweet treats. Embracing the cafe's signature offering, he tried their wildly popular Kakigori in his favorite dessert flavor: Mango Sticky Rice. The outing offered fans a fun, relatable glimpse of J-Hope enjoying a local favorite, effortlessly uniting traditional Thai flavors with Bangkok's modern cafe culture.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the BTS Skytrain (Sukhumvit or Silom Line) directly to Siam Station (CEN). Exit directly into Siam Paragon and head down to the Ground Floor food zone."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Mall branches typically operate daily from 10:00 AM to 10:00 PM. Free to enter; Kakigori desserts generally range from 195 to 325 THB depending on the size. Both cash and credit cards are accepted."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Mall-based branches like Siam Paragon and CentralWorld are fully wheelchair accessible, featuring step-free entrances from the BTS Skytrain, spacious elevators, and flat, wide walkways."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "tweetUrl": "https://x.com/Viehkim/status/2128797794727342550?s=46",
+    "officialLink": "https://www.afteryoudessertcafe.com/",
+    "imgCredit": "AI-generated illustrative image",
+    "recreatedPhotos": [
+      "images/admin-upload-new-manual-1796479021430-jqm36g-recreated-0.jpg"
+    ]
+  },
+  {
+    "id": "new-manual-1796502923850-7l7mqj",
+    "name": "Baan Khanitha Thai Cuisine (Sukhumvit 23)",
+    "group": "BTS",
+    "member": "All",
+    "country": "Thailand",
+    "city": "Bangkok",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "36/1 Soi Sukhumvit 23, Khlong Toei Nuea, Watthana, Bangkok 10110, Thailand.",
+    "lat": 13.7378446,
+    "lng": 100.5631775,
+    "img": "images/admin-upload-new-manual-1796502923850-7l7mqj-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Reserve in Advance"
+        },
+        "text": {
+          "en": "As a well-established fine-dining venue that is already popular for special occasions, tables fill up quickly for dinner. Book ahead online or by phone, especially if you are visiting with a group."
+        }
+      },
+      {
+        "title": {
+          "en": "Order the Signature Classics"
+        },
+        "text": {
+          "en": "To experience the best of the kitchen, start with the complimentary Miang Kham (betel leaf bites) and order standout dishes like the Pomelo Salad (Yum Som-O), Tom Yum Goong, Massaman Curry, or their elevated Pad Thai, finishing with fresh Mango Sticky Rice."
+        }
+      },
+      {
+        "title": {
+          "en": "Dress Smart-Casual"
+        },
+        "text": {
+          "en": "Unlike Bangkok's street-food eateries, Baan Khanitha has an upscale, polished dining room. Smart-casual attire fits the setting best (avoid beachwear or athletic gear)."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Tucked away in a leafy, peaceful pocket of Soi Sukhumvit 23, Baan Khanitha is one of Bangkok’s most celebrated fine-dining institutions for authentic royal-inspired Thai cuisine. Housed in a charming, traditional Thai-style villa surrounded by tropical greenery, the restaurant blends warm teakwood architecture, vibrant silk accents, and classic Thai artwork to create an intimate, refined atmosphere. Renowned for its farm-to-table philosophy—sourcing fresh organic produce from its own farm in Khao Yai—Baan Khanitha has long been a premier destination for celebratory dinners and travelers seeking elevated traditional flavors.</p><!--stss:footsteps--><p>During their Bangkok stop for the ARIRANG world tour in December 2026, BTS chose Baan Khanitha Sukhumvit 23 as the setting for a special group dinner to celebrate Jin's birthday (December 4). Trading the casual, bustling shophouses of their earlier meals in the city for an elegant, private-feeling Thai villa, the members gathered here to mark the occasion together over a classic Bangkok feast—instantly putting this Sukhumvit favorite at the top of ARMY's Bangkok dining list.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the BTS Skytrain (Sukhumvit Line) to Asok Station or the MRT Blue Line to Sukhumvit Station (Exit 2). From the intersection, walk about 6 to 8 minutes into Soi Sukhumvit 23, or take a short taxi/Grab directly to the entrance."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 11:00 AM to 11:00 PM. No admission fee; as an upscale restaurant, main dishes generally range from 350 to 900+ THB. Major credit cards and cash are accepted."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The restaurant features a paved courtyard driveway for easy drop-off and spacious ground-floor dining areas. Because it is set in a traditional Thai-style house with some steps at the entrance and upper floors, notifying the staff when booking is recommended to arrange step-free ground-floor seating."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "officialLink": "http://www.baan-khanitha.com/",
+    "tiktokUrl": "",
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796502923850-7l7mqj-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.651,
+            "y": 0.6475,
+            "member": "Suga"
+          },
+          {
+            "x": 0.4089,
+            "y": 0.4371,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.1849,
+            "y": 0.3017,
+            "member": "Jimin"
+          }
+        ]
+      }
+    ],
+    "facebookUrl": "https://www.facebook.com/jen.tamangen/videos/bts-went-out-for-dinner-in/1027402593066208/",
+    "imgCredit": "AI-generated illustrative image"
+  },
+  {
+    "id": "new-manual-1796505212564-3xfh3f",
+    "name": "Jim Thompson House Museum",
+    "group": "BTS",
+    "member": "RM",
+    "country": "Thailand",
+    "city": "Bangkok",
+    "category": "Museum",
+    "year": "2026",
+    "address": "6 Kasem San 2 Alley, Wang Mai, Pathum Wan, Bangkok 10330, Thailand.",
+    "lat": 13.7492,
+    "lng": 100.5283,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Join the Mandatory Guided Tour"
+        },
+        "text": {
+          "en": "Entry into the main teakwood house—where the Buddhist sculptures, Khmer stonework, and Benjarong ceramics are displayed—is only permitted via a short, complimentary guided tour (available in multiple languages) included with your ticket. Be sure to check current photography rules upon entering, as taking photos inside certain interior rooms of the main house is normally restricted for general visitors."
+        }
+      },
+      {
+        "title": {
+          "en": "Capture the Terrace & Red Umbrellas"
+        },
+        "text": {
+          "en": "While interior photos are limited, you are free to photograph the exterior architecture and tropical gardens. Pause along the wooden walkways and courtyard near the entrance sign to recreate RM’s view overlooking the signature red parasols and dense foliage."
+        }
+      },
+      {
+        "title": {
+          "en": "Unwind on the Grounds"
+        },
+        "text": {
+          "en": "After your tour, take advantage of the peaceful oasis by stopping at the on-site Jim Thompson Café or restaurant for Thai tea and local dishes, or browse the adjacent flagship shop for authentic Thai silk souvenirs."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Tucked away in a lush, tranquil enclave right beside a traditional Bangkok canal (klong), the Jim Thompson House Museum is one of the city's most captivating cultural landmarks. Built in 1959 by James H. W. Thompson—an American architect and former intelligence officer credited with reviving Thailand's silk industry after World War II before his mysterious disappearance in Malaysia in 1967—the estate is an architectural masterpiece. The complex consists of six 19th-century traditional Thai teakwood houses dismantled from various regions of the country and painstakingly reassembled here. Today, it preserves Thompson’s extensive private collection of Southeast Asian antiques, Buddhist sculptures, Chinese porcelain, and fine textiles gathered across Thailand, Burma, Cambodia, and Laos.</p><!--stss:footsteps--><p>On December 4, 2026, during BTS’s stay in Bangkok, RM spent time \"Namjooning\" at the Jim Thompson House Museum, sharing a curated series of photos from his cultural outing on his Instagram Stories (@rkive). True to his deep appreciation for art and traditional architecture, his posts captured both the serene atmosphere of the grounds and standout pieces from the museum's collection.<br><br>Among the highlights he shared were a shot of himself from behind standing on a wooden terrace overlooking the estate's lush greenery and iconic red umbrellas, as well as the museum's entrance sign. He also spotlighted several ancient Southeast Asian artworks housed within the residence: a wooden statue of a Bodhisattva, a Khmer stone sculpture framed by a window, an antique Buddha bust set against a rich red teak wall, and a traditional Thai Benjarong ceramic vase adorned with lotus motifs.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the BTS Skytrain (Silom Line) to National Stadium Station (W1). Take Exit 1, turn right onto Soi Kasem San 2, and walk straight to the end of the lane (about a 3-to-5-minute walk)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 10:00 AM to 5:00 PM (last guided tour departs at 5:00 PM). Admission is 200 THB for adults and 100 THB for visitors under 22 years old (free for children under 10)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The ticket counter, lush garden pathways, silk shop, and café are at ground level and navigable. However, because the museum consists of historic 19th-century Thai stilt houses with steep wooden staircases and raised thresholds, the interior house tour is not accessible for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "imgCredit": "",
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796505212564-3xfh3f-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5729,
+            "y": 0.6808,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "officialLink": "",
+    "tiktokUrl": "",
+    "ytId": ""
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
