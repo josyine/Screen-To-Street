@@ -35,6 +35,13 @@
 // d'environnement optionnelle SETLISTFM_API_KEY (clé gratuite, voir README.md) — absente
 // ou sans résultat pour cette date, l'agent continue de fonctionner exactement comme avant
 // (Gemini seul, sans setlist réel en entrée).
+//
+// Recherche web (demande du 06/12/2026, "ça n'a pas rédigé les highlights de Kaohsiung") :
+// setlist.fm ne couvre que les CHANSONS jouées, jamais les "iconic moments" (anecdotes,
+// réactions de fans...) — pour ceux-là, Gemini essaie maintenant d'abord avec son outil de
+// recherche Google natif (modelWithSearch, voir plus bas), et ne retombe sur une réponse
+// sans recherche que si l'API rejette carrément cet outil (jamais à cause d'un 429/503,
+// déjà gérés séparément).
 
 require('dotenv').config();
 const fs = require('fs');
@@ -261,6 +268,19 @@ async function runAgent() {
             console.log(`   (${pendingDates.length - MAX_NIGHTS_PER_RUN} nuit(s) plus ancienne(s) laissée(s) pour un prochain passage — priorité aux plus récentes.)`);
         }
 
+        // Recherche web réelle (demande du 06/12/2026, "ça n'a pas rédigé les highlights de
+        // Kaohsiung alors que le concert est passé") : setlist.fm (plus haut) ne couvre que
+        // les CHANSONS jouées, jamais les "iconic moments" (anecdotes, réactions de fans,
+        // incidents...) — pour ceux-là, Gemini n'avait jusqu'ici que sa mémoire
+        // d'entraînement, insuffisante pour un fait aussi récent et précis, d'où des
+        // "highlights" vides quasi systématiques même quand "surpriseSongs" finissait par
+        // être rempli grâce au setlist. modelWithSearch ajoute l'outil de recherche Google
+        // natif de Gemini (grounding) : il peut chercher lui-même l'actualité de ce concert
+        // précis avant de répondre, au lieu de deviner. Essayé EN PREMIER ; si l'API rejette
+        // cet outil (modèle qui ne le supporte pas, erreur 400) plutôt qu'un simple 429/503
+        // déjà géré par generateWithRetry(), on retombe automatiquement sur `model` (sans
+        // recherche) pour cette même nuit — jamais d'échec total à cause de ce nouvel outil.
+        const modelWithSearch = genAI.getGenerativeModel({ model: 'gemini-3.6-flash', generationConfig: { maxOutputTokens: 4096 }, tools: [{ googleSearch: {} }] });
         const model = genAI.getGenerativeModel({ model: 'gemini-3.6-flash', generationConfig: { maxOutputTokens: 4096 } });
         let addedCount = 0;
         let firstCity = null;
@@ -288,12 +308,12 @@ async function runAgent() {
             const m = /"retryDelay"\s*:\s*"(\d+)s"/.exec(msg || '');
             return m ? parseInt(m[1], 10) : null;
         }
-        async function generateWithRetry(prompt) {
+        async function generateWithRetry(prompt, whichModel) {
             const delays = [15000, 30000];
             let retried429 = false;
             for (let attempt = 0; ; attempt++) {
                 try {
-                    return await model.generateContent(prompt);
+                    return await whichModel.generateContent(prompt);
                 } catch (err) {
                     const msg = (err && err.message) || '';
                     if (/\[429/.test(msg) && !retried429) {
@@ -372,7 +392,19 @@ Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
 }`;
 
             try {
-                const result = await generateWithRetry(prompt);
+                let result;
+                try {
+                    result = await generateWithRetry(prompt, modelWithSearch);
+                } catch (searchErr) {
+                    const msg = (searchErr && searchErr.message) || '';
+                    // Un 429/503 a déjà épuisé ses essais dans generateWithRetry() avant de
+                    // remonter ici — pas la peine de réessayer sans recherche, ça échouerait
+                    // pour la même raison. Seule une erreur DIFFÉRENTE (ex: 400, l'outil de
+                    // recherche rejeté par ce modèle/cette clé) justifie ce repli.
+                    if (/\[429/.test(msg) || /\[503/.test(msg)) throw searchErr;
+                    console.log(`   ⚠️  Recherche web refusée par l'API (${msg.slice(0, 120)}) — nouvel essai sans elle pour ${night.city} (${night.date}).`);
+                    result = await generateWithRetry(prompt, model);
+                }
                 const text = result.response.text().replace(/```json/g, '').replace(/```/g, '').trim();
                 const parsed = JSON.parse(text);
                 const surpriseSongs = Array.isArray(parsed.surpriseSongs) ? parsed.surpriseSongs.filter(Boolean) : [];
