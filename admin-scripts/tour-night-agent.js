@@ -171,22 +171,45 @@ async function runAgent() {
         let addedCount = 0;
         let firstCity = null;
 
-        // BUG corrigé (demande du 09/10/2026, "l'agent IA ne fonctionne toujours pas") : les
-        // logs du passage du 08/10/2026 (run #3, après le 1er correctif ci-dessus) montrent
-        // que ce n'était PLUS le quota (429, corrigé) mais un [503 Service Unavailable]
-        // "high demand" sur TOUTES les 8 nuits traitées, y compris après le seul essai
-        // supplémentaire déjà en place — Lima inclus. Un unique retry après 15s ne suffisait
-        // donc pas à passer une fenêtre de surcharge un peu plus longue. Jusqu'à 3 essais au
-        // total maintenant (au lieu de 2), avec un délai croissant (15s, puis 30s) — toujours
-        // rien pour un 429 de quota (inutile de s'acharner, reset quotidien côté Gemini, pas
-        // quelque chose qu'un délai résout).
+        // BUG corrigé (demande du 05/12/2026, "l'agent IA ne fonctionne pas") : les logs de
+        // TOUS les passages quotidiens depuis au moins le 30/11/2026 se terminent par "0
+        // nouvelle(s) nuit(s)" — deux causes distinctes, toutes deux visibles dans les
+        // messages d'erreur Gemini eux-mêmes :
+        //  1. La clé API utilisée est en Free Tier ("limit: 5... Free Tier" dans le corps du
+        //     429 ci-dessous) : 5 requêtes/minute maximum. L'ancienne pause de 3s entre deux
+        //     nuits (voir plus bas) autorise jusqu'à 20/min — un run "sans 503" (ex: le
+        //     05/12/2026) épuise donc le quota dès la 6e-7e requête. Cette pause est montée
+        //     à 13s (< 5/min en comptant une petite marge) pour ne plus jamais la déclencher.
+        //  2. Même en-dehors de 1., ce Free Tier reçoit aussi beaucoup plus souvent des [503
+        //     Service Unavailable] "high demand" (priorité moindre que les clés payantes en
+        //     cas de forte charge côté Google) — observé sur QUASIMENT CHAQUE nuit traitée
+        //     les 30/11, 01/12 et 03/12. Les 3 essais déjà en place (15s/30s) aident mais ne
+        //     suffisent pas toujours (toutes les nuits du run du 03/12 ont fini par échouer).
+        // Un 429 est maintenant aussi retenté UNE fois, en respectant le "retryDelay" indiqué
+        // par Gemini lui-même dans le corps de l'erreur plutôt qu'un délai fixe arbitraire —
+        // mais la vraie limite de fond (quota ET fréquence des 503) ne peut être levée que
+        // còté compte Google (passer la clé Gemini d'un plan Free Tier à un plan payant/
+        // pay-as-you-go dans Google AI Studio), pas par ce script.
+        function parseRetryDelaySeconds(msg) {
+            const m = /"retryDelay"\s*:\s*"(\d+)s"/.exec(msg || '');
+            return m ? parseInt(m[1], 10) : null;
+        }
         async function generateWithRetry(prompt) {
             const delays = [15000, 30000];
+            let retried429 = false;
             for (let attempt = 0; ; attempt++) {
                 try {
                     return await model.generateContent(prompt);
                 } catch (err) {
                     const msg = (err && err.message) || '';
+                    if (/\[429/.test(msg) && !retried429) {
+                        retried429 = true;
+                        const serverDelaySec = parseRetryDelaySeconds(msg);
+                        const delay = (serverDelaySec ? serverDelaySec * 1000 : 20000) + 2000;
+                        console.log(`   ⏳ 429 (quota Free Tier) — nouvel essai dans ${Math.round(delay / 1000)}s...`);
+                        await new Promise(r => setTimeout(r, delay));
+                        continue;
+                    }
                     if (!/\[503/.test(msg) || attempt >= delays.length) throw err;
                     const delay = delays[attempt];
                     console.log(`   ⏳ 503 (surcharge temporaire du modèle) — nouvel essai dans ${delay / 1000}s...`);
@@ -254,11 +277,12 @@ Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
             } catch (err) {
                 console.error(`❌ Échec pour ${night.city} (${night.date}) :`, err.message || err);
             }
-            // Petite pause entre deux nuits (demande du 08/10/2026, voir la note plus haut
-            // sur le 429 "exceeded your current quota") — n'empêche pas un quota déjà
-            // épuisé de l'être, mais réduit le risque de le déclencher en premier lieu en
-            // espaçant les appels plutôt que de les envoyer en rafale.
-            await new Promise(r => setTimeout(r, 3000));
+            // Pause entre deux nuits (demande du 05/12/2026, voir la note plus haut sur le
+            // Free Tier à 5 requêtes/minute) : 3s laissait passer jusqu'à 20 requêtes/minute,
+            // largement au-dessus de cette limite — un run sans le moindre 503 épuisait donc
+            // le quota dès la 6e-7e nuit (observé le 05/12/2026). 13s plafonne à un peu moins
+            // de 5/minute, avec une petite marge.
+            await new Promise(r => setTimeout(r, 13000));
         }
 
         console.log(`🎉 Terminé ! ${addedCount} nouvelle(s) nuit(s) à relire dans l'onglet "Tour nights" de admin.html.`);
