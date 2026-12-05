@@ -180,7 +180,41 @@ async function fetchVerifiedSetlist(night) {
     }
 }
 
+// Bouton "Refresh now" de admin.html (demande du 05/12/2026) : le cron quotidien
+// ('0 5 * * *', voir le workflow) doit toujours tourner normalement, mais le nouveau cron
+// fréquent ('*/15 * * * *', ajouté pour ce bouton) ne doit faire le vrai travail QUE si
+// l'admin a cliqué "Refresh now" depuis le dernier passage — sinon, 96 runs/jour appelant
+// Gemini/setlist.fm pour rien. GitHub Actions expose le cron qui a déclenché le run dans
+// `github.event.schedule` (voir TRIGGER_CRON dans le workflow) ; un déclenchement manuel
+// ("Run workflow") ou le cron quotidien n'ont pas cette valeur précise et tournent donc
+// toujours normalement.
+const FREQUENT_POLL_CRON = '*/15 * * * *';
+async function shouldRunNow() {
+    if (process.env.TRIGGER_CRON !== FREQUENT_POLL_CRON) return true; // cron quotidien ou workflow_dispatch manuel
+    try {
+        const ref = db.collection('siteConfig').doc('tourNightAgentTrigger');
+        const snap = await ref.get();
+        const data = snap.exists ? snap.data() : {};
+        const requestedAtMs = data.requestedAtMs || 0;
+        const lastHandledAtMs = data.lastHandledAtMs || 0;
+        const nowMs = Date.now();
+        if (requestedAtMs > lastHandledAtMs) {
+            await ref.set({ lastHandledAtMs: requestedAtMs, lastRunAtMs: nowMs }, { merge: true });
+            console.log('🔘 "Refresh now" détecté depuis admin.html — traitement du backlog en cours.');
+            return true;
+        }
+        await ref.set({ lastRunAtMs: nowMs }, { merge: true });
+        return false;
+    } catch (e) {
+        // Un poll de 15 min qui échoue silencieusement n'est pas grave (le prochain passage,
+        // dans 15 min, réessaiera) — jamais la peine de faire échouer tout le run pour ça.
+        console.log('⚠️  Vérification du drapeau "Refresh now" impossible :', e.message || e);
+        return false;
+    }
+}
+
 async function runAgent() {
+    if (!(await shouldRunNow())) return; // poll de 15 min sans demande en attente — rien à faire
     try {
         console.log('🔍 Chargement du calendrier de la tournée et des nuits déjà couvertes...');
         const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, 'tour-schedule.json'), 'utf8'));

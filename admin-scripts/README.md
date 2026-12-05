@@ -244,6 +244,15 @@ review-before-publish principle as everything else in this file:
    If it added anything, it also sends a push notification **to the admin only** (looked up
    via the `admins` collection → `pushTokens`), so you know to go check `/admin.html`'s new
    "Tour nights" tab.
+   - **"Refresh now" button** (added 05/12/2026, in that same tab): can't trigger a GitHub
+     workflow directly from the browser (no safe way to hold a GitHub token client-side), so
+     clicking it just sets a flag in `siteConfig/tourNightAgentTrigger`
+     (`window.requestTourNightAgentRefresh()`). A second cron in the workflow
+     (`*/15 * * * *`) checks that flag every ~15 minutes (`shouldRunNow()` in the script) and
+     runs the full backlog check the moment it sees a pending request — so "now" really means
+     "within about 15 minutes," not instantly. The tab also shows "Agent last checked: ..."
+     (`lastRunAtMs`, updated on every poll, hit or miss) so you can tell the poller is alive
+     even when there's nothing to report.
 2. **Review on `/admin.html`** ("Tour nights" tab) — edit the proposed surprise songs/
    highlights text if needed, then Approve (writes `tourNightOverrides/{tourId}_{stopId}_
    {date}`, `pushSent: false`) or Reject. `tourNightOverrides` is public-read, merged by
