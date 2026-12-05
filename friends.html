@@ -73,7 +73,7 @@
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -479,7 +479,7 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
     if (isFirstLoad) {
         document.getElementById('stsl').classList.remove('hidden');
         var s = document.createElement('script');
-        s.src = 'page-loader.js?v=20261102';
+        s.src = 'page-loader.min.js?v=20261205';
         document.currentScript.insertAdjacentElement('afterend', s);
     } else {
         var simple = document.getElementById('pageLoaderSimple');
@@ -803,10 +803,11 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
   </div>
 </div>
 
-<script type="module" src="firebase-init.js?v=20261205"></script>
-<script src="locations-data.js?v=20261102"></script>
-<script src="script.js?v=20261203"></script>
+<script type="module" src="firebase-init.min.js?v=20261205"></script>
+<script defer src="locations-data.min.js?v=20261205"></script>
+<script defer src="script.min.js?v=20261205"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
     // Voir le commentaire --vvh dans <style> plus haut : window.visualViewport.height
     // suit la zone réellement visible (rétrécit quand le clavier virtuel s'ouvre),
     // contrairement à 100dvh qui ne le fait pas de façon fiable sur tous les navigateurs
@@ -2527,6 +2528,8 @@ body{background:#E7E9EC;padding:0; height:100vh; height:100dvh; overflow:hidden;
         _friendsOriginalChangeLang(lang);
         refreshSidebar();
     };
+
+    });
 </script>
 </body>
 </html>

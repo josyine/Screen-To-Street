@@ -73,7 +73,7 @@
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <!-- =====================================================================
      Screen To Street — page Badges / Classement
      Reprise telle quelle du fichier HTML fourni (badges_final (1).html, demande du
@@ -387,7 +387,7 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
     if (isFirstLoad) {
         document.getElementById('stsl').classList.remove('hidden');
         var s = document.createElement('script');
-        s.src = 'page-loader.js?v=20261102';
+        s.src = 'page-loader.min.js?v=20261205';
         document.currentScript.insertAdjacentElement('afterend', s);
     } else {
         var simple = document.getElementById('pageLoaderSimple');
@@ -530,10 +530,11 @@ button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit
 <div class="sbx-toast" id="sbxToast" role="status" aria-live="polite"></div>
 </div>
 
-<script src="locations-data.js?v=20261102"></script>
-<script type="module" src="firebase-init.js?v=20261205"></script>
-<script src="script.js?v=20261203"></script>
+<script defer src="locations-data.min.js?v=20261205"></script>
+<script type="module" src="firebase-init.min.js?v=20261205"></script>
+<script defer src="script.min.js?v=20261205"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
 /* =====================================================================
    1. DONNÉES — AJOUT SITE : coquille vide, remplie plus bas par de vraies
       données (voir la section 5 tout en bas de ce script), via
@@ -827,9 +828,12 @@ window.StbBadges=StbBadges;
     // Firestore/amis, juste le même rendu avec un autre gabarit.
     if(window.SbxBadges){window.SbxBadges.setData(badgesPayload);window.SbxBadges.render();}
 })();
+
+    });
 </script>
 
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
 /* =====================================================================
    Version ordinateur (demande du 10/10/2026, "modifie la version
    ordinateur de badge pour prendre la version ci joint html") — logique
@@ -1018,6 +1022,8 @@ window.SbxBadges={
   render
 };
 })();
+
+    });
 </script>
 </body>
 </html>

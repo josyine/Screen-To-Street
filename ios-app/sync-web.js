@@ -29,13 +29,34 @@ const HTML_PAGES = [
     'map-destinations.html', 'map.html', 'payment.html', 'profile.html', 'settings.html',
     'trips.html', 'visited.html', 'wishlist.html',
 ];
+// Les .min.js/.min.css (demande du 05/12/2026, "temps de chargement très long") sont
+// ce que les pages HTML référencent désormais — il faut les copier aussi, sinon l'app
+// iOS chargerait des pages qui pointent vers des fichiers absents de www/. Les sources
+// non minifiées restent copiées également : rien d'autre ne les référence dans www/,
+// mais ça ne coûte rien de les garder au cas où (debug, future référence).
 const JS_FILES = [
-    'artists-content.js', 'countries.js', 'country-borders.js', 'destinations-content.js',
-    'firebase-init.js', 'itinerary.js', 'map-tour.js', 'mei-onboarding.js', 'page-loader.js',
-    'script.js', 'sw.js', 'tour-mode.js', 'visited-map-data.js', 'welcome-script.js',
-    'locations-data.js',
+    'artists-content.js', 'artists-content.min.js',
+    'countries.js', 'countries.min.js',
+    'country-borders.js', 'country-borders.min.js',
+    'destinations-content.js', 'destinations-content.min.js',
+    'firebase-init.js', 'firebase-init.min.js',
+    'itinerary.js', 'itinerary.min.js',
+    'map-tour.js', 'map-tour.min.js',
+    'mei-onboarding.js', 'mei-onboarding.min.js',
+    'page-loader.js', 'page-loader.min.js',
+    'place-sheet.js', 'place-sheet.min.js',
+    'script.js', 'script.min.js',
+    'sw.js',
+    'tour-mode.js', 'tour-mode.min.js',
+    'visited-map-data.js', 'visited-map-data.min.js',
+    'welcome-script.js', 'welcome-script.min.js',
+    'locations-data.js', 'locations-data.min.js',
 ];
-const CSS_FILES = ['style.css', 'welcome-style.css', 'mei-onboarding.css'];
+const CSS_FILES = [
+    'style.css', 'style.min.css',
+    'welcome-style.css', 'welcome-style.min.css',
+    'mei-onboarding.css', 'mei-onboarding.min.css',
+];
 const OTHER_FILES = ['manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const DIRS = ['images'];
 

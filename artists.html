@@ -29,7 +29,7 @@
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="welcome-style.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="welcome-style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
   a { text-decoration: none !important; }
   body { overflow-y: scroll; }
@@ -278,10 +278,11 @@
      locations-data.js, ce qui l'avait laissée geler des chiffres obsolètes pendant que
      map-artists.html continuait d'évoluer. GROUPS/GROUP_DETAILS/renderArtistDetailHtml
      viennent maintenant tous les deux de artists-content.js, jamais dupliqués ici. -->
-<script src="locations-data.js?v=20261102"></script>
-<script type="module" src="firebase-init.js?v=20261205"></script>
-<script src="artists-content.js?v=20261102"></script>
+<script defer src="locations-data.min.js?v=20261205"></script>
+<script type="module" src="firebase-init.min.js?v=20261205"></script>
+<script defer src="artists-content.min.js?v=20261205"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
 // --- I18N SYSTEM ---
 let currentLang = localStorage.getItem('lang') || 'en';
 const t_artists = {
@@ -380,6 +381,8 @@ function closeDetail() {
   document.getElementById('overlay').classList.remove('open');
   lastOpenedGroup = null;
 }
+
+    });
 </script>
 
 </body>
