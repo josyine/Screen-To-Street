@@ -18,10 +18,18 @@ name: Agent IA — chansons surprises & iconic moments (Tour Arirang)
 # sans setlist réel en entrée) ; avec elle, il interroge d'abord setlist.fm pour le VRAI
 # setlist de chaque concert avant d'appeler Gemini (voir fetchVerifiedSetlist() dans le
 # script), ce qui réduit nettement le taux de "rien de fiable trouvé".
+#
+# Deuxième cron, toutes les 15 min (demande du 05/12/2026, bouton "Refresh now" dans l'onglet
+# "Tour nights" de admin.html) : un run coûte quasiment rien quand il n'y a rien à faire
+# (shouldRunNow() dans le script sort immédiatement après une seule lecture Firestore), donc
+# aucun souci à le laisser tourner aussi souvent — ce dépôt est public, les minutes GitHub
+# Actions y sont illimitées. Le cron quotidien ci-dessous reste le seul à TOUJOURS traiter le
+# backlog, qu'un "Refresh now" ait été demandé ou non.
 on:
   schedule:
-    - cron: '0 5 * * *'   # une fois par jour, 05:00 UTC
-  workflow_dispatch:       # + bouton "Run workflow" manuel dans l'onglet Actions de GitHub
+    - cron: '0 5 * * *'     # une fois par jour, 05:00 UTC — traite toujours le backlog
+    - cron: '*/15 * * * *'  # vérifie toutes les 15 min si "Refresh now" a été cliqué
+  workflow_dispatch:         # + bouton "Run workflow" manuel dans l'onglet Actions de GitHub
 
 jobs:
   run-agent:
@@ -44,3 +52,4 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SETLISTFM_API_KEY: ${{ secrets.SETLISTFM_API_KEY }}
+          TRIGGER_CRON: ${{ github.event.schedule }}

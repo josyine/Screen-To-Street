@@ -2141,6 +2141,41 @@ window.rejectTourNightSubmission = async function (submissionId) {
     }
 };
 
+// Bouton "Refresh now" de l'onglet "Tour nights" (demande du 05/12/2026, "j'aimerai qu'il y
+// ait un bouton... afin que je puisse refresh la liste") — ce site n'a aucun moyen de
+// déclencher un workflow GitHub directement depuis le navigateur (il faudrait exposer un
+// jeton GitHub côté client, impossible à sécuriser) : on pose plutôt un simple drapeau ici,
+// que .github/workflows/tour-night-agent.yml vérifie toutes les ~15 minutes (cron
+// '*/15 * * * *', voir ce fichier et admin-scripts/tour-night-agent.js/shouldRunNow()) — même
+// principe de "file d'attente par Firestore" que send-tour-push.js, aucune nouvelle
+// infrastructure. Un seul document (siteConfig/tourNightAgentTrigger), déjà couvert par la
+// règle générique `match /siteConfig/{configId}` (lecture publique, écriture admin
+// uniquement) — aucune règle à modifier.
+window.requestTourNightAgentRefresh = async function () {
+    const isAdmin = await window.isCurrentUserAdmin();
+    if (!isAdmin) return { success: false, code: 'not-admin' };
+    try {
+        await setDoc(doc(db, 'siteConfig', 'tourNightAgentTrigger'), { requestedAtMs: Date.now() }, { merge: true });
+        return { success: true };
+    } catch (e) {
+        console.warn('Demande de rafraîchissement Tour nights échouée :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+// Affiche "Last checked: ..." dans l'onglet (voir admin.html) — lastRunAtMs est mis à jour
+// par tour-night-agent.js à CHAQUE passage (quotidien, poll de 15 min ou manuel), que la
+// demande ait trouvé quelque chose ou non, pour que l'admin sache que l'agent tourne bien
+// plutôt que de se demander si son clic "Refresh now" a été pris en compte.
+window.fetchTourNightAgentStatus = async function () {
+    try {
+        const snap = await getDoc(doc(db, 'siteConfig', 'tourNightAgentTrigger'));
+        return snap.exists() ? snap.data() : {};
+    } catch (e) {
+        console.warn('Lecture du statut Tour nights échouée :', e);
+        return {};
+    }
+};
+
 // Lu par TOUT visiteur (voir renderNightsHTML() dans tour-mode.js, bulk-fetch une fois par
 // chargement de la carte) — jamais nuit par nuit, même principe que fetchLiveEvents ci-dessus.
 window.fetchTourNightOverrides = async function () {

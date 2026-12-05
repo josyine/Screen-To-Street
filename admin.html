@@ -441,6 +441,16 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
         <div id="admin-panel-tour" class="admin-tab-panel">
             <h1>Tour nights <span id="tour-submissions-count" class="submissions-count hidden"></span></h1>
             <p class="sub">Surprise songs &amp; iconic moments proposed by the AI agent for a concert date that has already passed — nothing here is visible on the map until approved. Edit the text directly below before approving if anything needs a correction.</p>
+            <!-- "Refresh now" (demande du 05/12/2026) : ne lance RIEN directement (ce site ne
+                 peut pas déclencher un workflow GitHub en sécurité depuis le navigateur) — pose
+                 un simple drapeau que l'agent (.github/workflows/tour-night-agent.yml, cron
+                 */15 * * * *) vérifie dans les ~15 minutes qui suivent. Voir
+                 window.requestTourNightAgentRefresh()/fetchTourNightAgentStatus() dans
+                 firebase-init.js. -->
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                <button type="button" id="tour-refresh-btn" class="btn-outline" style="font-size:12.5px;">Refresh now</button>
+                <span id="tour-refresh-status" style="font-size:11.5px; color:#94a3b8;"></span>
+            </div>
             <div id="tour-empty-state" class="state-box hidden">No pending tour nights right now.</div>
             <div id="tour-submissions-list"></div>
         </div>
@@ -501,7 +511,7 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
     </div>
 </div>
 
-<script type="module" src="firebase-init.js?v=20261203"></script>
+<script type="module" src="firebase-init.js?v=20261205"></script>
 <script src="countries.js?v=20261102"></script>
 <script src="locations-data.js?v=20261102"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
@@ -1829,7 +1839,10 @@ recomposée, sans texte ni légende.`;
         document.getElementById('admin-panel-tour').classList.toggle('active', tab === 'tour');
         document.getElementById('admin-panel-maintenance').classList.toggle('active', tab === 'maintenance');
         if (tab === 'live' && typeof window.loadLiveEventSubmissions === 'function') window.loadLiveEventSubmissions();
-        if (tab === 'tour' && typeof window.loadTourNightSubmissions === 'function') window.loadTourNightSubmissions();
+        if (tab === 'tour' && typeof window.loadTourNightSubmissions === 'function') {
+            window.loadTourNightSubmissions();
+            if (typeof refreshTourAgentStatusLine === 'function') refreshTourAgentStatusLine();
+        }
     };
 
     // Reconstruction ponctuelle de l'index du fil global (voir
@@ -2949,6 +2962,46 @@ recomposée, sans texte ni légende.`;
         submissions.sort((a, b) => (a.date || '') < (b.date || '') ? 1 : -1);
         submissions.forEach(sub => listEl.appendChild(renderTourNightCard(sub)));
     };
+
+    // "Refresh now" (demande du 05/12/2026) — voir le commentaire HTML au-dessus de
+    // #tour-refresh-btn : pose juste un drapeau Firestore, ne lance rien directement.
+    function formatTourAgentTimestamp(ms) {
+        if (!ms) return null;
+        const diffMin = Math.round((Date.now() - ms) / 60000);
+        if (diffMin < 1) return 'just now';
+        if (diffMin < 60) return `${diffMin} min ago`;
+        const diffH = Math.round(diffMin / 60);
+        if (diffH < 24) return `${diffH}h ago`;
+        return new Date(ms).toLocaleString();
+    }
+    async function refreshTourAgentStatusLine() {
+        const statusEl = document.getElementById('tour-refresh-status');
+        if (!statusEl || typeof window.fetchTourNightAgentStatus !== 'function') return;
+        const status = await window.fetchTourNightAgentStatus();
+        const lastRun = formatTourAgentTimestamp(status.lastRunAtMs);
+        const pending = status.requestedAtMs && (!status.lastHandledAtMs || status.requestedAtMs > status.lastHandledAtMs);
+        statusEl.textContent = pending
+            ? 'Refresh requested — the agent checks every ~15 min, hang tight.'
+            : (lastRun ? `Agent last checked: ${lastRun}` : '');
+    }
+    const tourRefreshBtn = document.getElementById('tour-refresh-btn');
+    if (tourRefreshBtn) {
+        tourRefreshBtn.addEventListener('click', async () => {
+            tourRefreshBtn.disabled = true;
+            const original = tourRefreshBtn.textContent;
+            tourRefreshBtn.textContent = 'Requesting…';
+            const res = typeof window.requestTourNightAgentRefresh === 'function'
+                ? await window.requestTourNightAgentRefresh() : { success: false };
+            tourRefreshBtn.textContent = original;
+            tourRefreshBtn.disabled = false;
+            const statusEl = document.getElementById('tour-refresh-status');
+            if (res.success) {
+                if (statusEl) statusEl.textContent = 'Refresh requested — the agent checks every ~15 min, hang tight.';
+            } else if (statusEl) {
+                statusEl.textContent = 'Could not request a refresh — try again.';
+            }
+        });
+    }
 
     // "Add a group"/"Add a member" (demande du 18/10/2026) — voir adminAddCustomGroup()/
     // adminAddCustomGroupMember()/getCustomGroups() dans firebase-init.js.
