@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-06T09:19:01.526Z.
+// Généré le 2026-12-06T21:26:47.437Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -29840,6 +29840,103 @@ window.STATIC_LOCATIONS = [
     "imgCredit": "BrokenSphere / CC BY-SA 3.0",
     "officialLink": "https://jimthompsonhouse.org/",
     "tweetUrl": "https://x.com/cestlavie9090/status/2128840194686398543"
+  },
+  {
+    "id": "new-manual-1796588829191-maf5ad",
+    "name": "Damrak (Damrak 70)",
+    "group": "BTS",
+    "member": "V",
+    "country": "Netherlands",
+    "city": "Amsterdam",
+    "category": "Street",
+    "year": "2018",
+    "address": "Damrak 70, 1012 LM Amsterdam, Netherlands.",
+    "lat": 52.3743013,
+    "lng": 4.89466,
+    "img": "images/admin-upload-new-manual-1796588829191-maf5ad-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Pinpoint the Exact Spot"
+        },
+        "text": {
+          "en": "Head directly to Damrak 70 (the large Primark building) on the western side of the avenue to line up the exact perspective from Taehyung's walk."
+        }
+      },
+      {
+        "title": {
+          "en": "Go Early for Clean Shots"
+        },
+        "text": {
+          "en": "Because the Damrak is the main pedestrian route between the central train station and Dam Square, it gets heavily crowded from late morning onward. Visiting early in the morning (before 9:00 AM) gives you soft light and a much clearer sidewalk for recreating his photos."
+        }
+      },
+      {
+        "title": {
+          "en": "Watch for Bikes and Trams"
+        },
+        "text": {
+          "en": "While framing your shots along the avenue, stay strictly on the pedestrian sidewalk—Amsterdam’s cyclists and trams move quickly along the Damrak and always have the right of way."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Stretching straight from Amsterdam Centraal Station to Dam Square, the Damrak is the bustling main artery of Amsterdam’s historic city center. Originally the mouth of the Amstel River before it was partially filled in during the 19th century, the avenue is famous for its iconic waterfront row of leaning, narrow Dutch canal houses—often called the \"Dancing Houses\"—standing alongside grand historic facades like the Beurs van Berlage and major retail flagships. Always alive with trams, cyclists, and canal boats, it serves as the quintessential first impression of Amsterdam for millions of visitors.</p><!--stss:footsteps--><p>In October 2018, during BTS’s stop in the Netherlands for the Love Yourself World Tour, V (Taehyung) took time out to stroll through Amsterdam's historic center. He shared a set of candid photos from his walk along the Damrak, with the exact vantage point located right along the main avenue by the Primark storefront (Damrak 70). Capturing the effortless, classic European street vibe of the Dutch capital, these shots quickly turned this stretch of the Damrak into a favorite photo spot for ARMYs visiting Amsterdam.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "From Amsterdam Centraal Station, walk straight south down the Damrak for approximately 5 minutes. Alternatively, take Tram 4, 14, or 24 and get off at the Dam or Nieuwezijds Kolk stops."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "As a public city avenue, the Damrak is open 24/7 and completely free to visit."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The Damrak features wide, flat, paved sidewalks with curb cuts at major crosswalks, making the entire stretch fully accessible for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796588829191-maf5ad-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5547,
+            "y": 0.7142,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "imgCredit": "M.M.Minderhoud / CC BY-SA 3.0",
+    "officialLink": "https://fr.wikipedia.org/wiki/Damrak",
+    "tweetUrl": "https://x.com/BTS_twt/status/1051440589273743365"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
