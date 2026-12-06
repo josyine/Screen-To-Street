@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-05T21:25:59.308Z.
+// Généré le 2026-12-06T09:19:01.526Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -29754,8 +29754,9 @@ window.STATIC_LOCATIONS = [
     "category": "Museum",
     "year": "2026",
     "address": "6 Kasem San 2 Alley, Wang Mai, Pathum Wan, Bangkok 10330, Thailand.",
-    "lat": 13.7492,
-    "lng": 100.5283,
+    "lat": 13.749328,
+    "lng": 100.528172,
+    "img": "images/admin-upload-new-manual-1796505212564-3xfh3f-photo.jpg",
     "pinterestUrls": [],
     "tiktokUrls": [],
     "instagramUrls": [],
@@ -29817,10 +29818,8 @@ window.STATIC_LOCATIONS = [
       }
     ],
     "tweetUrls": [],
-    "imgCredit": "",
     "pinterestUrl": "",
     "facebookUrl": "",
-    "tweetUrl": "",
     "recreatedPhotos": [
       {
         "url": "images/admin-upload-new-manual-1796505212564-3xfh3f-recreated-0.jpg",
@@ -29836,9 +29835,11 @@ window.STATIC_LOCATIONS = [
     "episodeLink": "",
     "naverLink": "",
     "instagramUrl": "",
-    "officialLink": "",
     "tiktokUrl": "",
-    "ytId": ""
+    "ytId": "",
+    "imgCredit": "BrokenSphere / CC BY-SA 3.0",
+    "officialLink": "https://jimthompsonhouse.org/",
+    "tweetUrl": "https://x.com/cestlavie9090/status/2128840194686398543"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
