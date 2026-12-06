@@ -29,11 +29,11 @@
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="welcome-style.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="welcome-style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <!-- Onboarding de Mei (demande du 03/10/2026), mobile uniquement — voir mei-onboarding.css/
      .js et la note dans welcome-script.js (.open-auth-btn). Chargé ici seulement, jamais sur
      les autres pages du site. -->
-<link rel="stylesheet" href="mei-onboarding.css?v=20261102">
+<link rel="stylesheet" href="mei-onboarding.min.css?v=20261205">
 <style>
     a { text-decoration: none !important; }
     
@@ -138,7 +138,7 @@
     if (isFirstLoad) {
         document.getElementById('stsl').classList.remove('hidden');
         var s = document.createElement('script');
-        s.src = 'page-loader.js?v=20261102';
+        s.src = 'page-loader.min.js?v=20261205';
         document.currentScript.insertAdjacentElement('afterend', s);
     } else {
         var simple = document.getElementById('pageLoaderSimple');
@@ -461,8 +461,8 @@
     </div>
 </div>
 
-<script src="countries.js?v=20261102"></script>
-<script type="module" src="welcome-script.js?v=20261203"></script>
+<script defer src="countries.min.js?v=20261205"></script>
+<script type="module" src="welcome-script.min.js?v=20261205"></script>
 
 <!-- Onboarding de Mei (demande du 03/10/2026) — markup repris du prototype fourni, voir
      mei-onboarding.css/.js. Masqué par défaut (.hidden) : window.MeiOnboarding.open()
@@ -507,6 +507,6 @@
   </div>
  </div>
 </div>
-<script defer src="mei-onboarding.js?v=20261102"></script>
+<script defer src="mei-onboarding.min.js?v=20261205"></script>
 </body>
 </html>
