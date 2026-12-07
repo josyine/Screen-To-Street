@@ -18,6 +18,17 @@
 //    rendre le crayon caché (hidden) et d'appeler openArtistEditModal() de façon
 //    défensive, sans jamais supposer qu'elle existe.
 
+// Sélecteur de texte à 4 langues (fr/en/es/ko), voir script.js pour le détail — `lang`
+// est passé explicitement car `currentLang` est un paramètre local à chaque fonction ici.
+function t4(lang, fr, en, es, ko) {
+    switch (lang) {
+        case 'fr': return fr;
+        case 'es': return es;
+        case 'ko': return ko;
+        default: return en;
+    }
+}
+
 // --- DONNÉES DES GROUPES (bilingue) ---
 window.GROUPS = {
   en: {
@@ -261,7 +272,7 @@ window.correctGroupNumbers = function (currentLang) {
     const bts = stats['bts'];
     if (bts) {
         const locsEl = document.querySelector('[data-i18n="btsLocs"]');
-        if (locsEl) locsEl.textContent = bts.count + (isFr ? (bts.count > 1 ? ' lieux' : ' lieu') : (bts.count === 1 ? ' location' : ' locations'));
+        if (locsEl) locsEl.textContent = bts.count + t4(currentLang, (bts.count > 1 ? ' lieux' : ' lieu'), (bts.count === 1 ? ' location' : ' locations'), (bts.count === 1 ? ' lugar' : ' lugares'), ' 곳');
         const countriesEl = document.querySelector('[data-i18n="btsCountries"]');
         if (countriesEl && bts.countries.size) countriesEl.textContent = Array.from(bts.countries).join(', ');
     }

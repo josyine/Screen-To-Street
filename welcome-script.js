@@ -64,6 +64,16 @@ onAuthStateChanged(auth, (user) => { firebaseCurrentUser = user || null; });
 const GUIDE_PASS_PRICES = { monthly: 9.99, lifetime: 19.99 };
 let currentLang = localStorage.getItem('lang') || 'en';
 
+// Sélecteur de texte à 4 langues (fr/en/es/ko), voir script.js pour le détail.
+function t4(lang, fr, en, es, ko) {
+    switch (lang) {
+        case 'fr': return fr;
+        case 'es': return es;
+        case 'ko': return ko;
+        default: return en;
+    }
+}
+
 const dict = {
     en: {
         navDest: "Destinations", navArtists: "Artists", navLogin: "Log in", 
@@ -793,9 +803,10 @@ if(btnToStep4) {
         const price = GUIDE_PASS_PRICES[selectedSignupPlan];
         const isFr = currentLang === 'fr';
         if (sumPasses) sumPasses.textContent = selectedSignupPlan === 'lifetime'
-            ? (isFr ? 'Pass VIP (accès à vie)' : 'VIP Pass (lifetime access)')
-            : (isFr ? 'Pass Voyage (1 mois)' : 'Travel Pass (1 month)');
-        if (sumPrice) sumPrice.textContent = `${price.toFixed(2).replace('.', isFr ? ',' : '.')} €`;
+            ? (t4(currentLang, 'Pass VIP (accès à vie)', 'VIP Pass (lifetime access)', "Pase VIP (acceso de por vida)", "VIP 패스 (평생 이용)"))
+            : (t4(currentLang, 'Pass Voyage (1 mois)', 'Travel Pass (1 month)', "Pase Viaje (1 mes)", "여행 패스 (1개월)"));
+        const decimalSep = { fr: ',', es: ',' }[currentLang] || '.';
+        if (sumPrice) sumPrice.textContent = `${price.toFixed(2).replace('.', decimalSep)} €`;
 
         showStep(4);
     });
