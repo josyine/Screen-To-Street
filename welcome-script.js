@@ -877,6 +877,10 @@ if(!localStorage.getItem('cookiesAccepted')) {
 // que le toggle de la modale "Cookie Preferences" sur settings.html.
 function closeCookies(accepted) {
     localStorage.setItem('cookiesAccepted', accepted ? 'true' : 'false');
+    // Répercute le choix sur Google Consent Mode (voir le <script> en tête de <head>,
+    // demande du 07/12/2026) : sans cet appel, AdSense continuerait de poser des cookies
+    // de personnalisation même après un refus explicite.
+    if (typeof window.updateAdConsent === 'function') window.updateAdConsent(accepted);
     const cBanner = document.getElementById('cookie-banner');
     if(cBanner) cBanner.classList.add('hidden');
 }
