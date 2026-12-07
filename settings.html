@@ -2,6 +2,24 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>
+/* RGPD/ePrivacy (demande du 07/12/2026) : indique a Google "Consent Mode" que les cookies
+   publicitaires sont refuses par defaut, AVANT que le script AdSense juste en dessous ne se
+   charge -- sinon AdSense pose ses cookies de personnalisation sans tenir compte du choix
+   fait dans la banniere cookies (voir closeCookies() dans welcome-script.js, et le bouton
+   "Save preferences" de la modale Cookie Preferences dans settings.html/index.html, qui
+   appellent tous deux window.updateAdConsent(accepted) ci-dessous des qu'un choix est fait). */
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'
+});
+window.updateAdConsent = function(granted) {
+    const state = granted ? 'granted' : 'denied';
+    gtag('consent', 'update', { ad_storage: state, ad_user_data: state, ad_personalization: state, analytics_storage: state });
+};
+if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(true);
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8732630128583920" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
@@ -158,6 +176,17 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
 /* CSS DE LA MODALE "CHANGE PASSWORD" (mêmes classes que la modale de suppression de compte sur account.html) */
 .field-label { font-size: 11px; font-weight: 700; letter-spacing: .6px; color: #94a3b8; text-transform: uppercase; margin-bottom: 7px; display: block; }
 .field-value { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px; padding: 12px 15px; font-size: 14px; color: #334155; font-weight: 600; width: 100%; outline: none; font-family: 'Poppins', sans-serif; }
+/* Icône œil "afficher/masquer le mot de passe" (demande du 07/12/2026) : le champ garde
+   son padding-right habituel, le bouton se superpose simplement par-dessus (position
+   absolute) — pas besoin d'élargir le champ ni de toucher à .field-value globalement. */
+.pw-field-wrapper { position: relative; }
+.pw-field-wrapper .field-value { padding-right: 42px; }
+.pw-toggle-btn {
+    position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+    background: none; border: none; padding: 4px; margin: 0; cursor: pointer;
+    color: #94a3b8; display: flex; align-items: center; justify-content: center;
+}
+.pw-toggle-btn:hover { color: #64748b; }
 
 /* CSS DES MODALES "NOTIFICATIONS" (groupes + pays, communes à Email et Push) */
 .notif-groups-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
@@ -376,8 +405,6 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
                 <option value="ko">한국어</option>
             </select>
         </div>
-        <div class="row"><div class="row-label" data-i18n="setCurrency">Currency</div><select><option>EUR (€)</option></select></div>
-        <div class="row"><div class="row-label" data-i18n="setUnits">Distance units</div><select><option>Kilometers</option></select></div>
         <div class="row"><div class="row-label" data-i18n="setEmailNotif">Email notifications</div><div class="toggle off" id="email-notif-toggle"></div></div>
         <div class="row" style="border-bottom:none;"><div class="row-label" data-i18n="setPushNotif">Push notifications</div><div class="toggle off" id="push-notif-toggle"></div></div>
       </div>
@@ -401,15 +428,33 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
 
             <div style="text-align:left; margin-bottom:14px;">
                 <label class="field-label" data-i18n="setCurrentPwLabel">Current password</label>
-                <input type="password" id="change-password-current" class="field-value" placeholder="••••••••" style="outline:none;">
+                <div class="pw-field-wrapper">
+                    <input type="password" id="change-password-current" class="field-value" placeholder="••••••••" style="outline:none;">
+                    <button type="button" class="pw-toggle-btn" data-target="change-password-current" title="Show password" aria-label="Show password">
+                        <svg class="pw-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="pw-eye-off-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-7-11-7a21.62 21.62 0 0 1 5.06-6.06M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 7 11 7a21.6 21.6 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
             </div>
             <div style="text-align:left; margin-bottom:14px;">
                 <label class="field-label" data-i18n="setNewPwLabel">New password</label>
-                <input type="password" id="change-password-new" class="field-value" placeholder="••••••••" style="outline:none;">
+                <div class="pw-field-wrapper">
+                    <input type="password" id="change-password-new" class="field-value" placeholder="••••••••" style="outline:none;">
+                    <button type="button" class="pw-toggle-btn" data-target="change-password-new" title="Show password" aria-label="Show password">
+                        <svg class="pw-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="pw-eye-off-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-7-11-7a21.62 21.62 0 0 1 5.06-6.06M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 7 11 7a21.6 21.6 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
             </div>
             <div style="text-align:left; margin-bottom:20px;">
                 <label class="field-label" data-i18n="setConfirmPwLabel">Confirm new password</label>
-                <input type="password" id="change-password-confirm" class="field-value" placeholder="••••••••" style="outline:none;">
+                <div class="pw-field-wrapper">
+                    <input type="password" id="change-password-confirm" class="field-value" placeholder="••••••••" style="outline:none;">
+                    <button type="button" class="pw-toggle-btn" data-target="change-password-confirm" title="Show password" aria-label="Show password">
+                        <svg class="pw-eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg class="pw-eye-off-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-7-11-7a21.62 21.62 0 0 1 5.06-6.06M9.9 4.24A10.4 10.4 0 0 1 12 4c7 0 11 7 11 7a21.6 21.6 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
             </div>
 
             <div style="display:flex; gap:10px;">
@@ -547,7 +592,7 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
 <script defer src="countries.min.js?v=20261205"></script>
 <script type="module" src="firebase-init.min.js?v=20261207"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261207"></script>
+<script defer src="script.min.js?v=20261207-2"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     // La fenêtre "Unlock Passes" est entièrement gérée par script.js (openCartModal /
@@ -614,6 +659,22 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
     };
 
     // ==========================================
+    // AFFICHER/MASQUER LE MOT DE PASSE (icône œil, demande du 07/12/2026)
+    // ==========================================
+    document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            btn.querySelector('.pw-eye-icon').classList.toggle('hidden', !showing);
+            btn.querySelector('.pw-eye-off-icon').classList.toggle('hidden', showing);
+            const label = showing ? 'Show password' : 'Hide password';
+            btn.title = label; btn.setAttribute('aria-label', label);
+        });
+    });
+
+    // ==========================================
     // CHANGEMENT DE MOT DE PASSE
     // ==========================================
     const changePwBtn = document.getElementById('change-password-btn');
@@ -640,6 +701,14 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
             changePwCurrentInput.value = '';
             changePwNewInput.value = '';
             changePwConfirmInput.value = '';
+            // Remet les 3 champs en mode masqué à chaque ouverture (l'icône œil ne doit
+            // pas rester en mode "affiché" d'une ouverture à l'autre de la modale).
+            document.querySelectorAll('.pw-toggle-btn').forEach(btn => {
+                const input = document.getElementById(btn.dataset.target);
+                if (input) input.type = 'password';
+                btn.querySelector('.pw-eye-icon').classList.remove('hidden');
+                btn.querySelector('.pw-eye-off-icon').classList.add('hidden');
+            });
 
             // Un compte connecté uniquement via Google n'a pas de mot de passe Firebase
             // à changer : on l'explique au lieu d'afficher un formulaire qui échouerait.
@@ -921,7 +990,12 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
     }
     if (cookiePrefsSave) {
         cookiePrefsSave.addEventListener('click', () => {
-            localStorage.setItem('cookiesAccepted', cookieAnalyticsToggle.classList.contains('on') ? 'true' : 'false');
+            const accepted = cookieAnalyticsToggle.classList.contains('on');
+            localStorage.setItem('cookiesAccepted', accepted ? 'true' : 'false');
+            // Répercute le choix sur Google Consent Mode (voir le <script> en tête de
+            // <head>, demande du 07/12/2026) : sans cet appel, AdSense continuerait de
+            // poser des cookies de personnalisation même après un refus explicite.
+            if (typeof window.updateAdConsent === 'function') window.updateAdConsent(accepted);
             if (document.getElementById('cookie-banner')) document.getElementById('cookie-banner').classList.add('hidden');
             cookiePrefsModal.classList.add('hidden');
         });

@@ -2,6 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+/* RGPD/ePrivacy (demande du 07/12/2026) : indique a Google "Consent Mode" que les cookies
+   publicitaires sont refuses par defaut, AVANT que le script AdSense juste en dessous ne se
+   charge -- sinon AdSense pose ses cookies de personnalisation sans tenir compte du choix
+   fait dans la banniere cookies (voir closeCookies() dans welcome-script.js, et le bouton
+   "Save preferences" de la modale Cookie Preferences dans settings.html/index.html, qui
+   appellent tous deux window.updateAdConsent(accepted) ci-dessous des qu'un choix est fait). */
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', {
+    ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'
+});
+window.updateAdConsent = function(granted) {
+    const state = granted ? 'granted' : 'denied';
+    gtag('consent', 'update', { ad_storage: state, ad_user_data: state, ad_personalization: state, analytics_storage: state });
+};
+if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(true);
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8732630128583920" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <style>
