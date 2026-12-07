@@ -45,6 +45,18 @@ const firebaseConfig = {
 // aucune erreur bloquante, le reste du site continue de fonctionner normalement.
 const VAPID_PUBLIC_KEY = 'BEFe8zj5pTYnJAaSmN7WzoYlr5H_iOCq2mTyTMEZO3KUM46QbCvLgJGBs3rIrszDKat10xBoBPECi69Qb-1YSuM';
 
+// Sélecteur de texte à 4 langues (fr/en/es/ko), voir script.js pour le détail — ici
+// `window.currentLang` est lu directement, puisque ce module n'a pas de `currentLang`
+// de portée fichier comme script.js/welcome-script.js (script classique).
+function t4(lang, fr, en, es, ko) {
+    switch (lang) {
+        case 'fr': return fr;
+        case 'es': return es;
+        case 'ko': return ko;
+        default: return en;
+    }
+}
+
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 // BUG corrigé (demande répétée du 20/09/2026, "la page feed ne fonctionne toujours pas
@@ -460,9 +472,7 @@ window.syncUserData = async function (fields) {
                 if (!_syncUserDataCoverToastShown && typeof window.showSimpleToast === 'function') {
                     _syncUserDataCoverToastShown = true;
                     const isFr = document.documentElement.lang === 'fr' || (window.currentLang === 'fr');
-                    window.showSimpleToast(isFr
-                        ? "Vos données sont synchronisées, mais certaines photos (couvertures de voyage, photos de visite...) sont trop volumineuses pour l'instant — elles restent visibles sur cet appareil."
-                        : "Your data is synced, but some photos (trip covers, visit photos...) are too large to sync right now — they stay visible on this device.", { isError: false });
+                    window.showSimpleToast(t4(window.currentLang, "Vos données sont synchronisées, mais certaines photos (couvertures de voyage, photos de visite...) sont trop volumineuses pour l'instant — elles restent visibles sur cet appareil.", "Your data is synced, but some photos (trip covers, visit photos...) are too large to sync right now — they stay visible on this device.", "Tus datos están sincronizados, pero algunas fotos (portadas de viaje, fotos de visita...) son demasiado grandes para sincronizarse ahora — siguen visibles en este dispositivo.", "데이터는 동기화되었지만, 일부 사진(여행 커버, 방문 사진 등)은 용량이 너무 커서 지금은 동기화되지 않았습니다 — 이 기기에서는 계속 보실 수 있어요."), { isError: false });
                     setTimeout(() => { _syncUserDataCoverToastShown = false; }, 15000);
                 }
                 return { success: true, coversSkipped: true };
@@ -539,12 +549,8 @@ window.syncUserData = async function (fields) {
             // de règles, code que le SDK ne réutilise jamais pour un problème réseau/timeout.
             const looksLikeServerRefusal = e && e.code === 'permission-denied';
             const message = looksLikeServerRefusal
-                ? (isFr
-                    ? "Erreur de permission serveur : vos changements sont enregistrés sur cet appareil, mais le serveur les refuse pour l'instant. Réessayez plus tard ou contactez l'administrateur du site."
-                    : "Server permission error: your changes are saved on this device, but the server is refusing them right now. Try again later or contact the site admin.")
-                : (isFr
-                    ? "Problème de connexion : vos changements sont enregistrés sur cet appareil mais pas encore dans le cloud."
-                    : "Connection issue: your changes are saved on this device but not yet synced to the cloud.");
+                ? (t4(window.currentLang, "Erreur de permission serveur : vos changements sont enregistrés sur cet appareil, mais le serveur les refuse pour l'instant. Réessayez plus tard ou contactez l'administrateur du site.", "Server permission error: your changes are saved on this device, but the server is refusing them right now. Try again later or contact the site admin.", "Error de permisos del servidor: tus cambios se guardaron en este dispositivo, pero el servidor los está rechazando por ahora. Inténtalo de nuevo más tarde o contacta al administrador del sitio.", "서버 권한 오류: 변경 사항은 이 기기에 저장되었지만, 서버가 현재 이를 거부하고 있습니다. 나중에 다시 시도하거나 사이트 관리자에게 문의해주세요."))
+                : (t4(window.currentLang, "Problème de connexion : vos changements sont enregistrés sur cet appareil mais pas encore dans le cloud.", "Connection issue: your changes are saved on this device but not yet synced to the cloud.", "Problema de conexión: tus cambios se guardaron en este dispositivo, pero aún no se sincronizaron con la nube.", "연결 문제: 변경 사항은 이 기기에 저장되었지만 아직 클라우드에 동기화되지 않았습니다."));
             window.showSimpleToast(message, { isError: true });
             setTimeout(() => { _syncUserDataErrorToastShown = false; }, 15000);
         }

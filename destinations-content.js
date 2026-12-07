@@ -13,6 +13,17 @@
 // crayons d'édition admin (modale + wireDestinationEditPencils(), qui n'existe que sur
 // map-destinations.html).
 
+// Sélecteur de texte à 4 langues (fr/en/es/ko), voir script.js pour le détail — `lang`
+// est passé explicitement car `currentLang` est un paramètre local à chaque fonction ici.
+function t4(lang, fr, en, es, ko) {
+    switch (lang) {
+        case 'fr': return fr;
+        case 'es': return es;
+        case 'ko': return ko;
+        default: return en;
+    }
+}
+
 // --- DONNÉES DES PAYS (bilingue) ---
 // Uniquement ce dont la fiche détaillée enrichie (renderDestinationDetailHtml) a
 // réellement besoin : nom/photo affichés dans le hero, nombre de lieux (corrigé en
@@ -196,7 +207,7 @@ window.correctDestinationNumbers = function (currentLang) {
         if (!s) return;
 
         const badge = rowEl.querySelector('.row-photo-badge span');
-        if (badge) badge.textContent = s.count + (isFr ? (s.count > 1 ? ' lieux' : ' lieu') : (s.count === 1 ? ' location' : ' locations'));
+        if (badge) badge.textContent = s.count + t4(currentLang, (s.count > 1 ? ' lieux' : ' lieu'), (s.count === 1 ? ' location' : ' locations'), (s.count === 1 ? ' lugar' : ' lugares'), ' 곳');
 
         const nums = rowEl.querySelectorAll('.row-stat .n');
         if (nums[0]) nums[0].textContent = s.count;
@@ -311,9 +322,9 @@ window.toggleKpiShared = function (type, currentLang, key) {
     if (type === 'locations') {
         html = d.locationNames.map(name => `<div class="kpi-detail-row"><span>${name}</span></div>`).join('');
     } else if (type === 'cities') {
-        html = c.cities.map(([name, n]) => `<div class="kpi-detail-row"><span>${name}</span><span>${n} ${n > 1 ? (isFr ? 'lieux' : 'locations') : (isFr ? 'lieu' : 'location')}</span></div>`).join('');
+        html = c.cities.map(([name, n]) => `<div class="kpi-detail-row"><span>${name}</span><span>${n} ${n > 1 ? (t4(currentLang, 'lieux', 'locations', "lugares", "장소")) : (t4(currentLang, 'lieu', 'location', "lugar", "장소"))}</span></div>`).join('');
     } else if (type === 'groups') {
-        html = d.groups.map(([name, n]) => `<div class="kpi-detail-row"><span>${name}</span><span>${n} ${n > 1 ? (isFr ? 'lieux' : 'locations') : (isFr ? 'lieu' : 'location')}</span></div>`).join('');
+        html = d.groups.map(([name, n]) => `<div class="kpi-detail-row"><span>${name}</span><span>${n} ${n > 1 ? (t4(currentLang, 'lieux', 'locations', "lugares", "장소")) : (t4(currentLang, 'lieu', 'location', "lugar", "장소"))}</span></div>`).join('');
     }
     inner.innerHTML = html;
     detail.classList.add('open');
@@ -337,7 +348,7 @@ window.renderDestinationDetailHtml = function (key, currentLang, t, overrides, i
     const displayName = ov.title || c.name;
     const sections = (Array.isArray(ov.sections) && ov.sections.length) ? ov.sections : d.sections;
 
-    const cityRows = c.cities.map(([name, n]) => `<div class="city-row"><span>${name}</span><span>${n} ${n > 1 ? (currentLang === 'fr' ? 'lieux' : 'locations') : (currentLang === 'fr' ? 'lieu' : 'location')}</span></div>`).join('');
+    const cityRows = c.cities.map(([name, n]) => `<div class="city-row"><span>${name}</span><span>${n} ${n > 1 ? (t4(currentLang, 'lieux', 'locations', "lugares", "장소")) : (t4(currentLang, 'lieu', 'location', "lugar", "장소"))}</span></div>`).join('');
 
     const sectionsHtml = sections.map(([heading, text]) => `
         <div class="blog-heading">${heading}</div>

@@ -2599,6 +2599,33 @@ let verifiedFilterMode = 'all';
 let currentGeneratedItinerary = [];
 let currentLang = localStorage.getItem('lang') || 'en';
 
+// Sélecteur de texte à 4 langues (fr/en/es/ko) : remplace les anciens ternaires
+// `currentLang === 'fr' ? fr : en` / `isFr ? fr : en`, qui laissaient silencieusement
+// l'espagnol et le coréen retomber sur l'anglais. `lang` est passé explicitement
+// (et non lu depuis une variable globale) pour rester correct même dans les fonctions
+// où `currentLang` est un paramètre local (voir destinations-content.js/artists-content.js).
+function t4(lang, fr, en, es, ko) {
+    switch (lang) {
+        case 'fr': return fr;
+        case 'es': return es;
+        case 'ko': return ko;
+        default: return en;
+    }
+}
+
+// BCP47 locale pour Intl/toLocaleDateString : remplace les anciens
+// `localeFor(currentLang, 'en-US')` (qui renvoyaient un format anglais pour
+// les utilisateurs espagnols/coréens). `enLocale` préserve le fallback anglais exact
+// utilisé à chaque site d'appel ('en-US' ou 'en-GB').
+function localeFor(lang, enLocale) {
+    switch (lang) {
+        case 'fr': return 'fr-FR';
+        case 'es': return 'es-ES';
+        case 'ko': return 'ko-KR';
+        default: return enLocale || 'en-US';
+    }
+}
+
 // En mode démo (map.html?demo=1, voir map-tour.js), la carte doit rester consultable
 // sans compte réel et montrer de vraies données pour la présentation — sans jamais
 // écrire dans le localStorage réel de l'utilisateur (qui pourrait déjà avoir un compte
@@ -2991,7 +3018,7 @@ const ShareStory = (() => {
     const root = document.getElementById('sst');
     if (!root) return { open() {}, close() {}, onClose: null, onShare: null };
     const $ = s => root.querySelector(s);
-    const KIND = { lieu: currentLang === 'fr' ? 'Lieu' : 'Place', defi: 'Défi relevé', badge: 'Nouveau badge' };
+    const KIND = { lieu: t4(currentLang, 'Lieu', 'Place', "Lugar", "장소"), defi: 'Défi relevé', badge: 'Nouveau badge' };
     let D = null, tpl = 0, user = null, UID = 0;
     // BUG corrigé (demande du 16/10/2026, "le bouton Save ne fonctionne pas", répété pour
     // Story/Copy) : makeFile() ne démarrait qu'AU CLIC sur Story/Copier/Enregistrer — entre
@@ -3140,7 +3167,7 @@ const ShareStory = (() => {
     ];
     // ---- UI ----
     const car = $('[data-car]');
-    const NAMES = () => currentLang === 'fr' ? ['Fiche', 'Photo', 'Carte', 'Sticker'] : ['Card', 'Photo', 'Map', 'Sticker'];
+    const NAMES = () => ({ fr: ['Fiche', 'Photo', 'Carte', 'Sticker'], es: ['Ficha', 'Foto', 'Mapa', 'Pegatina'], ko: ['카드', '사진', '지도', '스티커'] }[currentLang] || ['Card', 'Photo', 'Map', 'Sticker']);
     // Cible "Ami" (AJOUT SITE) en tête de liste, avant les cibles d'export externes
     // d'origine — c'est la seule des six qui partage réellement sur le site.
     // Demande du 15/10/2026 : "share"/WhatsApp → "copylink"/Copier le lien, + nouvelle
@@ -3149,13 +3176,13 @@ const ShareStory = (() => {
     const TGS = () => [
         ['friend', IC.friend, t('shareWithFriendBtn')],
         ['story', IC.ig, 'Story'],
-        ['copylink', IC.link, currentLang === 'fr' ? 'Copier le lien' : 'Copy link'],
-        ['copyimg', IC.copy, currentLang === 'fr' ? 'Copier' : 'Copy'],
-        ['dl', IC.dl, currentLang === 'fr' ? 'Enregistrer' : 'Save']
+        ['copylink', IC.link, t4(currentLang, 'Copier le lien', 'Copy link', "Copiar enlace", "링크 복사")],
+        ['copyimg', IC.copy, t4(currentLang, 'Copier', 'Copy', "Copiar", "복사")],
+        ['dl', IC.dl, t4(currentLang, 'Enregistrer', 'Save', "Guardar", "저장")]
     ];
     function renderChrome() {
         root.querySelectorAll('.sst-x').forEach(b => b.innerHTML = IC.x); $('.sst-rm').innerHTML = IC.x;
-        $('[data-sst-title]').textContent = currentLang === 'fr' ? 'Partager' : 'Share';
+        $('[data-sst-title]').textContent = t4(currentLang, 'Partager', 'Share', "Compartir", "공유");
         const names = NAMES();
         $('[data-car]').innerHTML = names.map((n, i) => `<div class="sst-slide" data-tpl="${i}"><div class="sst-pv${i === 3 ? ' sst-chk' : ''}" data-story="${i}"></div></div>`).join('');
         $('[data-dots]').innerHTML = `<b data-name></b>` + names.map((n, i) => `<button data-tpl="${i}" aria-label="${esc(n)}"><i></i></button>`).join('');
@@ -3168,7 +3195,7 @@ const ShareStory = (() => {
         root.querySelectorAll('[data-tpl]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.tpl === tpl));
         root.querySelectorAll('.sst-slide').forEach(e => e.style.opacity = +e.dataset.tpl === tpl ? 1 : .45);
         $('[data-name]').textContent = names[tpl];
-        const up = $('.sst-up'); up.innerHTML = IC.up + (user ? (currentLang === 'fr' ? 'Changer ma photo' : 'Change my photo') : (currentLang === 'fr' ? 'Ajouter ma photo' : 'Add my photo'));
+        const up = $('.sst-up'); up.innerHTML = IC.up + (user ? (t4(currentLang, 'Changer ma photo', 'Change my photo', "Cambiar mi foto", "내 사진 변경")) : (t4(currentLang, 'Ajouter ma photo', 'Add my photo', "Añadir mi foto", "내 사진 추가")));
         up.classList.toggle('sst-has', !!user); $('.sst-rm').classList.toggle('sst-show', !!user);
         // Démarre la capture de ce format EN ARRIÈRE-PLAN dès qu'il devient affiché (voir
         // prewarm()/fileCache plus bas) plutôt que d'attendre un clic sur Story/Copier/
@@ -3190,7 +3217,7 @@ const ShareStory = (() => {
                 const cv = document.createElement('canvas'); cv.width = Math.round(im.width * m); cv.height = Math.round(im.height * m);
                 cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
                 user = cv.toDataURL('image/jpeg', .88); clearFileCache(); renderStories(); sync();
-                toast(currentLang === 'fr' ? 'Ta photo est utilisée sur les 4 formats' : 'Your photo is used on all 4 formats');
+                toast(t4(currentLang, 'Ta photo est utilisée sur les 4 formats', 'Your photo is used on all 4 formats', "Tu foto se usa en los 4 formatos", "내 사진이 4가지 형식 모두에 사용돼요"));
             };
             im.src = r.result;
         };
@@ -3423,12 +3450,12 @@ const ShareStory = (() => {
     function closeFriendPanel() { $('[data-friends]').classList.remove('sst-on'); }
     async function shareToFriend(uid) {
         if (typeof window.shareLocationWithFriend !== 'function' || !D.locationId) {
-            toast(currentLang === 'fr' ? 'Connexion indisponible, réessayez.' : 'Not connected, please try again.');
+            toast(t4(currentLang, 'Connexion indisponible, réessayez.', 'Not connected, please try again.', "Sin conexión, inténtalo de nuevo.", "연결할 수 없습니다. 다시 시도해주세요."));
             return;
         }
         await window.shareLocationWithFriend(uid, D.locationId, D.locationName || D.title);
         closeFriendPanel();
-        toast(currentLang === 'fr' ? 'Partagé !' : 'Shared!');
+        toast(t4(currentLang, 'Partagé !', 'Shared!', "¡Compartido!", "공유됨!"));
     }
     async function act(a) {
         if (a === 'close') return api.close();
@@ -3442,21 +3469,21 @@ const ShareStory = (() => {
         if (a === 'copylink') {
             try {
                 await navigator.clipboard.writeText(D.url);
-                toast(currentLang === 'fr' ? 'Lien copié' : 'Link copied');
+                toast(t4(currentLang, 'Lien copié', 'Link copied', "Enlace copiado", "링크가 복사되었습니다"));
             } catch (e) {
-                toast(currentLang === 'fr' ? 'Impossible de copier le lien' : 'Could not copy the link');
+                toast(t4(currentLang, 'Impossible de copier le lien', 'Could not copy the link', "No se pudo copiar el enlace", "링크를 복사할 수 없습니다"));
             }
             return;
         }
         api.onShare && api.onShare({ format: NAMES()[tpl], action: a, type: D.type });
-        let f; try { f = await prewarm(tpl); } catch (e) { return toast(currentLang === 'fr' ? "Impossible de créer l'image" : 'Could not create the image'); }
+        let f; try { f = await prewarm(tpl); } catch (e) { return toast(t4(currentLang, "Impossible de créer l'image", 'Could not create the image', "No se pudo crear la imagen", "이미지를 만들 수 없습니다")); }
         if (a === 'story') {
             if (await tryInstagramStoryShare(f)) return; // toujours false désormais, voir sa déclaration
             // Partage natif classique — Instagram reste choisissable manuellement dans le
             // menu de partage, puis "Story" depuis Instagram lui-même (seul chemin confirmé
             // fiable, voir tryInstagramStoryShare() plus haut).
             const shared = await shareOrDownload(f, { title: D.title, text: D.url });
-            if (!shared) toast(currentLang === 'fr' ? 'Image enregistrée — ouvre Instagram › Story pour la publier' : 'Image saved — open Instagram › Story to post it');
+            if (!shared) toast(t4(currentLang, 'Image enregistrée — ouvre Instagram › Story pour la publier', 'Image saved — open Instagram › Story to post it', "Imagen guardada — abre Instagram › Historias para publicarla", "이미지가 저장되었습니다 — 인스타그램 스토리를 열어 게시하세요"));
             return;
         }
         if (a === 'dl') {
@@ -3465,7 +3492,7 @@ const ShareStory = (() => {
             // le téléchargement classique <a download> ne fait pas (il va dans Fichiers/
             // Téléchargements) — shareOrDownload() n'y bascule QUE si ce partage échoue.
             const shared = await shareOrDownload(f);
-            if (!shared) toast(currentLang === 'fr' ? 'Image enregistrée' : 'Image saved');
+            if (!shared) toast(t4(currentLang, 'Image enregistrée', 'Image saved', "Imagen guardada", "이미지가 저장되었습니다"));
             return;
         }
         // "Copier" l'image (demande du 15/10/2026, "ajoute aussi un bouton 'Copier' qui
@@ -3480,16 +3507,16 @@ const ShareStory = (() => {
             if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== 'undefined') {
                 try {
                     await navigator.clipboard.write([new ClipboardItem({ [f.type]: f })]);
-                    toast(currentLang === 'fr' ? 'Image copiée — colle-la où tu veux' : 'Image copied — paste it anywhere');
+                    toast(t4(currentLang, 'Image copiée — colle-la où tu veux', 'Image copied — paste it anywhere', "Imagen copiada — pégala donde quieras", "이미지가 복사되었습니다 — 원하는 곳에 붙여넣으세요"));
                     return;
                 } catch (e) { /* repli ci-dessous */ }
             }
             const shared = await shareOrDownload(f);
-            if (!shared) toast(currentLang === 'fr' ? 'Image enregistrée' : 'Image saved');
+            if (!shared) toast(t4(currentLang, 'Image enregistrée', 'Image saved', "Imagen guardada", "이미지가 저장되었습니다"));
             return;
         }
         const shared = await shareOrDownload(f, { title: D.title, text: D.url });
-        if (!shared) toast(currentLang === 'fr' ? 'Image enregistrée' : 'Image saved');
+        if (!shared) toast(t4(currentLang, 'Image enregistrée', 'Image saved', "Imagen guardada", "이미지가 저장되었습니다"));
     }
     root.addEventListener('click', e => {
         if (e.target === root) return api.close();
@@ -3517,10 +3544,10 @@ const ShareStory = (() => {
 function buildLocationStoryData(loc) {
     const shareUrl = new URL(`map.html?loc=${loc.id}`, window.location.href).href;
     const subtitleParts = [loc.group, loc.category, loc.city].filter(Boolean);
-    const dateLabel = new Date().toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    const dateLabel = new Date().toLocaleDateString(localeFor(currentLang, 'en-US'), { day: 'numeric', month: 'short', year: 'numeric' });
     return {
         type: 'lieu',
-        kind: loc.category || (currentLang === 'fr' ? 'Lieu' : 'Place'),
+        kind: loc.category || (t4(currentLang, 'Lieu', 'Place', "Lugar", "장소")),
         title: loc.name,
         subtitle: subtitleParts.join(' · '),
         city: loc.city || loc.country || '',
@@ -3542,9 +3569,9 @@ function buildLocationStoryData(loc) {
         photoCandidates: [loc.img || '', loc.ytId ? ('https://img.youtube.com/vi/' + loc.ytId + '/hqdefault.jpg') : ''].filter(Boolean),
         url: shareUrl,
         stats: [
-            [loc.group || '—', currentLang === 'fr' ? 'groupe' : 'group'],
-            [loc.category || '—', currentLang === 'fr' ? 'catégorie' : 'category'],
-            [loc.city || loc.country || '—', currentLang === 'fr' ? 'ville' : 'city']
+            [loc.group || '—', t4(currentLang, 'groupe', 'group', "grupo", "그룹")],
+            [loc.category || '—', t4(currentLang, 'catégorie', 'category', "categoría", "카테고리")],
+            [loc.city || loc.country || '—', t4(currentLang, 'ville', 'city', "ciudad", "도시")]
         ],
         locationId: loc.id,
         locationName: loc.name
@@ -4176,11 +4203,9 @@ window.addEventListener('firebase-ready', async (e) => {
         banner.id = 'st-connection-banner';
         banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#D42759;color:#fff;font-family:"Poppins",sans-serif;font-size:12.5px;font-weight:600;text-align:center;padding:10px 16px;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;';
         const span = document.createElement('span');
-        span.textContent = isFr
-            ? "Connexion à nos serveurs impossible — messages, photos, voyages et autres sauvegardes ne fonctionneront pas tant que ça persiste."
-            : "Couldn't connect to our servers — messages, photos, trips and other saves won't work until this is resolved.";
+        span.textContent = t4(currentLang, "Connexion à nos serveurs impossible — messages, photos, voyages et autres sauvegardes ne fonctionneront pas tant que ça persiste.", "Couldn't connect to our servers — messages, photos, trips and other saves won't work until this is resolved.", "No se pudo conectar con nuestros servidores — los mensajes, fotos, viajes y otros datos no se guardarán mientras esto persista.", "서버에 연결할 수 없습니다 — 이 문제가 지속되는 동안 메시지, 사진, 여행 등의 저장 기능이 작동하지 않습니다.");
         const btn = document.createElement('button');
-        btn.textContent = isFr ? 'Actualiser' : 'Refresh';
+        btn.textContent = t4(currentLang, 'Actualiser', 'Refresh', "Actualizar", "새로고침");
         btn.style.cssText = 'background:#fff;color:#D42759;border:none;border-radius:100px;padding:5px 16px;font-weight:700;font-family:"Poppins",sans-serif;font-size:12px;cursor:pointer;flex-shrink:0;';
         btn.onclick = () => window.location.reload();
         banner.appendChild(span);
@@ -4521,7 +4546,52 @@ const QA_IC = {
     ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg>'
 };
-function qaT(fr, en) { return currentLang === 'fr' ? fr : en; }
+// Table es/ko pour les paires (fr, en) passées à qaT() ci-dessous — qaT reste appelé
+// avec 2 arguments à chaque site d'appel existant (pas de refonte des ~30 appels),
+// et se contente de chercher la traduction ici ; une paire absente retombe sur l'anglais
+// (comportement identique à avant cette table, jamais une régression).
+const QA_T_TABLE = {
+    'Ajouter un avis|Add a review': { es: 'Añadir una reseña', ko: '후기 추가' },
+    'Ajouter un lieu visité|Add a visited place': { es: 'Añadir un lugar visitado', ko: '방문한 장소 추가' },
+    'Ajouter une photo|Add a photo': { es: 'Añadir una foto', ko: '사진 추가' },
+    'Aucun ami pour le moment.|No friends yet.': { es: 'Aún no tienes amigos.', ko: '아직 친구가 없습니다.' },
+    'Avis publié !|Review published!': { es: '¡Reseña publicada!', ko: '후기가 게시되었습니다!' },
+    'Changer|Change': { es: 'Cambiar', ko: '변경' },
+    'Choisir une date…|Pick a date…': { es: 'Elegir una fecha…', ko: '날짜 선택…' },
+    'Choisir une photo|Choose a photo': { es: 'Elegir una foto', ko: '사진 선택' },
+    'Choisissez les groupes|Choose the groups': { es: 'Elige los grupos', ko: '그룹 선택' },
+    'Date de visite|Visit date': { es: 'Fecha de visita', ko: '방문 날짜' },
+    'Dites-en un peu plus sur cette photo…|Say something about this photo…': { es: 'Cuéntanos algo sobre esta foto…', ko: '이 사진에 대해 한마디 남겨보세요…' },
+    'Groupes liés à |Groups linked to ': { es: 'Grupos relacionados con ', ko: '관련 그룹: ' },
+    'Groupes|Groups': { es: 'Grupos', ko: '그룹' },
+    'Hier|Yesterday': { es: 'Ayer', ko: '어제' },
+    'Identifier des amis|Tag friends': { es: 'Etiquetar amigos', ko: '친구 태그' },
+    'Il y a 2 jours|2 days ago': { es: 'Hace 2 días', ko: '2일 전' },
+    'Lieu|Location': { es: 'Lugar', ko: '장소' },
+    'Lieux|Places': { es: 'Lugares', ko: '장소들' },
+    'Légende|Caption': { es: 'Descripción', ko: '설명' },
+    'Marquer comme visité|Mark as visited': { es: 'Marcar como visitado', ko: '방문으로 표시' },
+    'Ouvrir le calendrier|Open the calendar': { es: 'Abrir el calendario', ko: '달력 열기' },
+    'Où était-ce ?|Where was it?': { es: '¿Dónde fue?', ko: '어디였나요?' },
+    'Publier|Publish': { es: 'Publicar', ko: '게시' },
+    'Qui était avec vous ?|Who was with you?': { es: '¿Quién estaba contigo?', ko: '누구와 함께였나요?' },
+    'Qui était là ?|Who was there?': { es: '¿Quién estaba allí?', ko: '누가 있었나요?' },
+    'Rechercher parmi vos amis…|Search your friends…': { es: 'Buscar entre tus amigos…', ko: '친구 검색…' },
+    'Rechercher un lieu…|Search a location…': { es: 'Buscar un lugar…', ko: '장소 검색…' },
+    'Résultats|Results': { es: 'Resultados', ko: '결과' },
+    'Terminé|Done': { es: 'Hecho', ko: '완료' },
+    'Une erreur est survenue, réessayez.|Something went wrong, try again.': { es: 'Ocurrió un error, inténtalo de nuevo.', ko: '오류가 발생했습니다. 다시 시도해주세요.' },
+    'Visite enregistrée, mais la publication publique a échoué — réessayez plus tard.|Visit saved, but publishing publicly failed — try again later.': { es: 'Visita guardada, pero no se pudo publicar la versión pública — inténtalo de nuevo más tarde.', ko: '방문 기록은 저장되었지만 공개 게시에 실패했습니다 — 나중에 다시 시도해주세요.' },
+    'Vos amis|Your friends': { es: 'Tus amigos', ko: '내 친구' },
+    'Votre avis|Your review': { es: 'Tu reseña', ko: '내 후기' },
+    'Vu à ce lieu|Seen at this place': { es: 'Visto en este lugar', ko: '이 장소에서 발견' },
+    'depuis votre galerie|from your gallery': { es: 'desde tu galería', ko: '갤러리에서' },
+    'facultatif|optional': { es: 'opcional', ko: '선택 사항' }
+};
+function qaT(fr, en) {
+    const hit = QA_T_TABLE[fr + '|' + en];
+    return t4(currentLang, fr, en, hit ? hit.es : en, hit ? hit.ko : en);
+}
 const QA_FORMS = {
     photo: { title: () => qaT('Ajouter une photo', 'Add a photo'), cta: () => qaT('Publier', 'Publish') },
     place: { title: () => qaT('Ajouter un lieu visité', 'Add a visited place'), cta: () => qaT('Marquer comme visité', 'Mark as visited') },
@@ -4845,7 +4915,7 @@ window.openQuickAddFormSheet = async function (kind) {
             // même valeur ne doit jamais couper court à la sélection.
             if (k === 'datepick' && e.target.value && e.target.value !== st.dateISO) {
                 st.dateISO = e.target.value;
-                st.dateLabel = new Date(e.target.value).toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+                st.dateLabel = new Date(e.target.value).toLocaleDateString(localeFor(currentLang, 'en-GB'), { day: 'numeric', month: 'short', year: 'numeric' });
                 st.pick = null;
                 qaRender(overlay);
             }
@@ -5919,7 +5989,8 @@ const translations = {
         paymentNoAccountWarning: "Vous ne semblez pas connecté(e) — ", paymentNoAccountLink: "inscrivez-vous d'abord",
         privacyLabel: "Confidentialité du compte", privacyPublicLabel: "Public", privacyPublicDesc: "Tout le monde peut vous suivre et voir vos publications.", privacyPrivateLabel: "Privé", privacyPrivateDesc: "Seuls les amis que vous acceptez peuvent voir vos publications.", accPrivacySaved: "Confidentialité enregistrée.",
         profilePrivateTitle: "Seuls les abonnés voient ses voyages", profilePrivateDesc: "Les photos, avis et la carte de voyage ne sont partagés qu'avec les abonnés approuvés.", profileMutualOne: "Suivi(e) par {a}", profileMutualTwo: "Suivi(e) par {a} et {b}", profileMutualMore: "Suivi(e) par {a} et {n} autres que vous connaissez",
-        friendsTabMessages: "Messages", friendsTabNotifications: "Notifications", friendsTabGroups: "Groupes", notificationsEmpty: "Rien de nouveau pour le moment."
+        friendsTabMessages: "Messages", friendsTabNotifications: "Notifications", friendsTabGroups: "Groupes", notificationsEmpty: "Rien de nouveau pour le moment.",
+        accBioLabel: "Bio", accBioPlaceholder: "Écrivez une courte bio...", accBioSaveBtn: "Enregistrer la bio", shareViaOption: "Partager via...", quickAddTitle: "Ajouter à Screen To Street", quickAddPhoto: "Ajouter une photo", quickAddVisited: "Ajouter un lieu visité", quickAddReview: "Ajouter un avis", quickAddCancel: "Annuler", profileFollowBtn: "Suivre", profileFollowingBtn: "Suivi(e)", profileBioSaved: "Bio enregistrée.", profileEditBtn: "Modifier le profil", addPhotoTitle: "Ajouter une photo", addPhotoLocationLabel: "Lieu", addPhotoLocationPlaceholder: "Rechercher un lieu...", addPhotoDateLabel: "Date de visite", addPhotoPhotoLabel: "Photo", addPhotoChooseBtn: "Choisir une photo", addPhotoChangeBtn: "Changer de photo", addPhotoCaptionLabel: "Légende (facultatif)", addPhotoCaptionPlaceholder: "Dites-en un peu plus sur cette photo...", addPhotoSubmitBtn: "Publier", addPhotoErrorLocation: "Veuillez choisir un lieu.", addPhotoErrorPhoto: "Veuillez choisir une photo.", addPhotoErrorGeneric: "Impossible de publier cette photo. Veuillez réessayer.", addPhotoSuccess: "Photo publiée.", quickAddPickLocation: "Recherchez un lieu ci-dessous pour continuer.", quickAddPickLocationPhoto: "Choisissez un lieu ci-dessous pour ajouter une photo.", quickAddPickLocationVisited: "Choisissez un lieu ci-dessous pour le marquer comme visité.", quickAddPickLocationReview: "Choisissez un lieu ci-dessous pour écrire un avis.", profileFollowingBtnShort: "Amis"
     },
     es: {
         btnGenerateIti: "Generador de Itinerarios", filterGroup: "GRUPO", filterMember: "MIEMBRO", filterArea: "ZONA", filterYear: "AÑO", filterCategories: "CATEGORÍAS",
@@ -5983,135 +6054,8 @@ const translations = {
         paywallActiveDescMonthly: "Tu Pase Viaje está activo hasta el {date}. ¡Gracias por apoyar a Screen To Street!", paywallActiveDescVip: "Tu Pase VIP te da acceso de por vida. ¡Gracias por apoyar a Screen To Street!",
         freeViewsCounter: "{remaining}/3 lugares gratuitos restantes",
         paymentTitle: "Finaliza tu compra", paymentDesc: "Introduce tus datos de pago para desbloquear la guía completa.", paymentSummaryLabel: "Pase seleccionado:", paymentTotalLabel: "Total a pagar:",
-        cardNum: "Número de tarjeta", expiry: "Fecha de caducidad", cvc: "CVC", paySecurely: "Pagar de forma segura", processing: "Procesando de forma segura…", paymentBackLink: "← Volver al mapa"
-    },
-    it: {
-        btnGenerateIti: "Generatore di Itinerari", filterGroup: "GRUPPO", filterMember: "MEMBRO", filterArea: "ZONA", filterYear: "ANNO", filterCategories: "CATEGORIE",
-        locationsCount: "LUOGHI", statsCountries: "PAESI", cookieText: "Utilizziamo i cookie per migliorare la tua esperienza.", cookiePolicy: "Informativa sui cookie",
-        cookieManage: "Gestisci", cookieReject: "Rifiuta", cookieAccept: "Accetta",
-        exploreDestOption: "Esplora Destinazioni", exploreArtistsOption: "Esplora Artisti", accountOption: "Il Tuo Account",
-        visitedOption: "Luoghi Visitati", wishlistOption: "La Mia Wishlist", tripsOption: "I Miei Viaggi", friendsOption: "Amici", settingsOption: "Impostazioni", logoutOption: "Esci",
-        footerText: "Screen To Street è una guida indipendente creata dai fan.", footerMentions: "Note Legali", footerAbout: "Chi Siamo", footerTOS: "Termini di Servizio", footerPrivacy: "Privacy Policy",
-        allGroups: "Tutti i gruppi", allMembers: "Tutti i membri", allAreas: "Tutte le zone", allYears: "Tutti gli anni", allCategories: "Tutte le categorie",
-        checkVisited: "Ho visitato questo posto", checkWishlist: "Aggiungi alla wishlist", tripWhich: "Per quale viaggio è questo?",
-        tripName: "Nome del viaggio", tripWhen: "Quando pensi di andarci?", tripFrom: "Da", tripTo: "A", tripCreate: "Crea viaggio", tripCancel: "Annulla",
-        itiTitle: "Generatore di Itinerari", itiDesc: "Seleziona un gruppo, un paese e quanti giorni resti.", itiCreateBtn: "Crea la mia guida", itiCatLabel: "Categorie (opzionale, selezione multipla)", itiExport: "Esporta guida in PDF", itiSave: "Salva nei Miei Viaggi",
-        itiGroupLabel: "Gruppo", itiCountryLabel: "Paese", itiCityLabel: "Città", itiOptional: "· facoltativo", itiAllCities: "Tutte le città", itiDatesLabel: "Date", itiLengthLabel: "Durata del viaggio", itiLengthUnit: "· giorni", itiStayLabel: "Soggiorno", itiCriteriaLabel: "CRITERI",
-        searchTripsPlaceholder: "Cerca i tuoi viaggi...", noTripsFound: "Nessun viaggio trovato.", selectTripToView: "Seleziona un viaggio da vedere", deselectTripOption: "— Nessun viaggio selezionato —", locationsWord: "luogo", locationsWordPlural: "luoghi",
-        addAnotherVisit: "Aggiungi un'altra visita",
-        tabExplore: "Esplora", tabMyItinerary: "Il Mio Itinerario", yourRating: "La tua valutazione", foodQualityRating: "Qualità del cibo", valueForMoneyRating: "Rapporto qualità-prezzo", accessibilityRating: "Facile da raggiungere?", siteQualityRating: "Qualità del luogo", wishlistStat: "Il {pct}% degli utenti ha aggiunto questo posto alla propria wishlist", friendsVisitedStat: "{count} amici hanno visitato questo posto", friendsVisitedStatOne: "1 amico ha visitato questo posto", whenDidYouVisit: "Quando hai visitato questo posto?", saveMemory: "Salva ricordo", myVisitTab: "La Mia Visita", tabReviews: "Recensioni", tabInfo: "Info", tabStory: "Storia", lGroup: "Gruppo:", lMembers: "Membri:", lCountry: "Paese:", lCity: "Città:", lDate: "Data:", lEpisode: "Episodio:", lWatch: "Link:", lOfficialLink: "Fonte", lFollow: "Segui:", lWatchEpi: "Sullo schermo", lPractical: "Informazioni pratiche e accesso", lLearnMore: "Scopri di più", lAddress: "Indirizzo", lOpenMap: "Apri in Google Maps", lOpenNaver: "Apri in Naver", lStoryPlace: "La storia di questo posto", lStoryBts: "Sulle orme dei BTS", lRecreatePhoto: "Le foto di Mei", officialPoseLabel: "Riproduzione ufficiale della celebrità", lTipsTitle: "I CONSIGLI DI «SCREEN TO STREET»", lHowToGetThere: "Come arrivare:", memoryNotesLabel: "Le tue note (facoltativo)", memoryNotesPlaceholder: "Cosa ricordi di questo posto?", reviewsCountLabel: "{n} recensioni pubbliche", reviewsWriteLabel: "Scrivi la tua recensione", reviewsComposePlaceholder: "Condividi cosa ne pensi...", reviewsComposeMakePublic: "Rendi pubblica questa recensione", reviewsComposePost: "Pubblica recensione", memoryPhotoLabel: "Aggiungi una foto (facoltativo)", memoryPhotoChoose: "Scegli una foto", memoryPhotoRemove: "Rimuovi", memoryMakePublic: "Rendi pubblica questa recensione (visibile agli altri utenti)", reviewsLoading: "Caricamento recensioni…", reviewsEmpty: "Ancora nessuna recensione pubblica per questo posto — sii il primo a condividere la tua dalla scheda «La Mia Visita»!",
-        backToMap: "← Torna alla mappa", moreDetails: "Maggiori dettagli", openInMaps: "Apri in Google Maps", detailsLabel: "Dettagli", aboutPlaceLabel: "Informazioni su questo luogo",
-        accTitle: "Il tuo account", accChangePhoto: "Cambia foto profilo", accResetPhoto: "Ripristina foto profilo", accNameLabel: "Nome utente", accChangeUsernameHint: "Cambia nome utente", accEmailLabel: "Indirizzo email",
-        accCountryLabel: "Paese che ti interessa", accCountryPlaceholder: "Scegli un paese (opzionale)",
-        accActivityTitle: "La tua attività", accTrips: "Viaggi", accVisited: "Visitati", accWishlist: "Wishlist", accPasses: "Pass e fatturazione",
-        friendsTitle: "Amici", openFriendsMessagesLink: "Apri Amici e Messaggi →", friendsAddPlaceholder: "Aggiungi un amico tramite username", friendsAddBtn: "Aggiungi", friendsRequestsLabel: "Richieste di amicizia", friendsListLabel: "I tuoi amici", friendsEmpty: "Ancora nessun amico — aggiungine uno tramite il suo username qui sopra.", friendsAccept: "Accetta", friendsDecline: "Rifiuta", friendsCancel: "Annulla", friendsRemove: "Rimuovi", friendsErrNotFound: "Nessun utente trovato con questo username.", friendsErrSelf: "Non puoi aggiungere te stesso.", friendsErrAlreadySent: "Hai già inviato una richiesta di amicizia a questa persona.", friendsErrAlreadyFriends: "Siete già amici.", friendsErrGeneric: "Impossibile inviare la richiesta. Riprova.", addFriendModalTitle: "Aggiungi un amico", friendsSearchPlaceholder: "Cerca amici o messaggi", viewProfileOption: "Vedi profilo", deleteConversationOption: "Elimina conversazione", pendingChipLabel: "In attesa", pendingRequestNote: "La tua richiesta di amicizia a {username} è in attesa. Potrai chattare una volta accettata.", friendsSentLabel: "Inviata — in attesa di risposta", friendsRequestFrom: "{username} vuole essere tuo amico", shareWithFriendBtn: "Condividi", shareNoFriends: "Aggiungi prima un amico per condividere i luoghi.", sharesEmpty: "Nessuno ha ancora condiviso nulla con te.", sharedByLabel: "{username} ha condiviso {location}", friendsPageTitle: "Amici e Messaggi", tripGroupsLabel: "Gruppi di viaggio", directMessagesLabel: "Messaggi diretti", noTripGroups: "Ancora nessun viaggio condiviso — condividine uno da una conversazione.", noFriendsForDm: "Aggiungi un amico per iniziare a chattare.", selectConversationPrompt: "Seleziona una conversazione per iniziare a chattare", messagePlaceholder: "Messaggio...", sendBtn: "Invia", tripGroupOwner: "Hai creato questo viaggio", tripGroupMember: "Condiviso con te", newGroupBtn: "+ Nuovo gruppo", badgeNotifsLabel: "Badge sbloccati", newLocationsLabel: "Novità sulla mappa", shareTripBtn: "Condividi un viaggio", shareTripPickTitle: "Scegli un viaggio da condividere", noOwnedTrips: "Non hai ancora nessun viaggio.", viewItineraryLink: "Vedi l'itinerario", chatForTripLabel: "Chat di gruppo per questo viaggio", friendRequestSentToast: "Richiesta di amicizia inviata", tripInvitesLabel: "Inviti di viaggio", tripInviteFrom: '{username} ti ha invitato a unirti a "{tripname}"', addTripMemberOption: "Aggiungi membro", renameTripGroupOption: "Rinomina gruppo", leaveTripGroupOption: "Abbandona gruppo", deleteConvoBtn: "Elimina conversazione", deleteMessageOption: "Elimina messaggio", attachLocationTitle: "Condividi un luogo", attachPollTitle: "Crea un sondaggio", attachPollCreateBtn: "Crea sondaggio", attachLocationOption: "Condividi un luogo", attachTripOption: "Condividi un viaggio", attachPollOption: "Crea un sondaggio",
-        accEditBtn: "Modifica profilo", accSaveBtn: "Salva modifiche", accSaved: "✓ Salvato con successo", accNoPasses: "Nessun pass attivo", accAmountPaid: "Importo pagato", accGuestUsername: "Non connesso",
-        accDangerZone: "Zona pericolosa",
-        accDeleteConfirmTitle: "Sei sicuro di voler eliminare il tuo account?",
-        accDeleteConfirmBody: "Questa azione è permanente. Non riceverai rimborsi per i pass sbloccati e tutti i tuoi dati — viaggi, wishlist e luoghi visitati — andranno persi definitivamente.",
-        accDeletePasswordLabel: "Conferma la tua password", accDeleteCancel: "Annulla", accDeleteConfirmBtn: "Sì, elimina il mio account",
-        accDeleteGoogleReauthNote: "Per la tua sicurezza, Google deve confermare che sei davvero tu prima di eliminare definitivamente il tuo account. Fai clic su \"Conferma con Google\" qui sotto.",
-        setTitle: "Impostazioni", setProfileSection: "Profilo", setAvatarBg: "Sfondo dell'avatar", setAvatarBgSub: "Mostrato dietro la tua iniziale quando non hai una foto profilo.", setSecurity: "Account e sicurezza", setPassword: "Password", setPasswordSub: "Ultima modifica 3 mesi fa", setChange: "Modifica",
-        setChangePwTitle: "Cambia la tua password", setChangePwGoogleNote: "Il tuo account usa l'accesso con Google, quindi non ha una password di Screen To Street da cambiare — gestiscila dal tuo Account Google.", setCurrentPwLabel: "Password attuale", setNewPwLabel: "Nuova password", setConfirmPwLabel: "Conferma nuova password", setChangePwBtn: "Cambia password",
-        setSignedWith: "Accesso effettuato con", setPreferences: "Preferenze", setLanguage: "Lingua", setCurrency: "Valuta", setUnits: "Unità di distanza",
-        setEmailNotif: "Notifiche email", setPushNotif: "Notifiche push", setPrivacy: "Privacy", setCookiePrefs: "Preferenze cookie",
-        setResetBanners: "Reimposta banner",
-        setManage: "Gestisci", setNotifConfirmTitle: "Attivare le notifiche email?", setNotifConfirmBody: "Attivandole, accetti di ricevere un'email ogni volta che vengono aggiunti nuovi luoghi — con una frequenza che dipende dall'attività attuale dell'artista (più frequente durante un comeback o un tour, più tranquilla altrimenti). Scegli qui sotto i gruppi e i paesi che ti interessano.", setNotifEnableBtn: "Attiva", setPushNotifConfirmTitle: "Attivare le notifiche push?", setPushNotifConfirmBody: "Attivandole, accetti di ricevere una notifica push ogni volta che vengono aggiunti nuovi luoghi — con una frequenza che dipende dall'attività attuale dell'artista (più frequente durante un comeback o un tour, più tranquilla altrimenti). Scegli qui sotto i gruppi e i paesi che ti interessano.", setNotifGroupsLabel: "Notificami per questi gruppi", setNotifCountryLabel: "Notificami per questi paesi", setNotifAllCountries: "Tutti i paesi", setNotifSearchCountry: "Cerca paesi...", setCookiePrefsTitle: "Preferenze cookie", setCookiePrefsBody: "I cookie necessari fanno funzionare il sito (accesso, lista dei desideri salvata) e non possono essere disattivati. Puoi scegliere se usiamo anche cookie per ricordare le tue preferenze tra una visita e l'altra.", setCookieNecessary: "Necessari", setCookieNecessarySub: "Sempre attivi", setCookieAnalytics: "Preferenze e analisi", setCookieAnalyticsSub: "Ricorda le tue scelte tra una visita e l'altra", setSavePreferences: "Salva preferenze",
-        setDanger: "Zona pericolosa", setDeleteAccTitle: "Elimina account", setDeleteAccSub: "Questo elimina definitivamente i tuoi viaggi, la wishlist e i pass sbloccati.", setDeleteAccBtn: "Elimina account",
-        wishTitle: "La Mia Wishlist", wishEmpty: "Non hai ancora salvato nessun luogo. Esplora la mappa e clicca su «Aggiungi alla wishlist»!", wishSomeday: "Un giorno / Nessun viaggio ancora",
-        visitTitle: "I Miei Luoghi Visitati", visitEmpty: "Non hai ancora segnato nessun luogo come visitato. Esplora la mappa e seleziona «Ho visitato questo posto»!", visitByLocation: "Per luogo",
-        destTitle: "Esplora Destinazioni", destSub: "Esplora tutti i paesi e le città presenti su Screen To Street", destCountries: "Paesi", destCities: "Città", destLocations: "Luoghi", destViewMap: "Vedi sulla mappa →",
-        artTitle: "Esplora Artisti", artSub: "Scopri tutti i gruppi presenti su Screen To Street", artGroups: "Gruppi", artFeatured: "Gruppo in evidenza",
-
-        gateLoginTitle: "Accedi per continuare", gateLoginDesc: "Accedi se hai già un account, oppure registrati se non lo hai. Puoi anche continuare senza account — 3 luoghi inclusi, gratis.", gateContinueFreeText: "Preferisci non creare un account?", gateContinueFreeLink: "Continua gratis — 3 luoghi inclusi",
-        gateEmailLabel: "Indirizzo email", gateEmailOrUsernameLabel: "Email o nome utente", gatePasswordLabel: "Password", gateForgotPassword: "Password dimenticata?",
-        gateLoginBtn: "Accedi", gateOrDivider: "OPPURE", gateGoogleBtn: "Continua con Google",
-        gateSignupPrompt: "Non hai un account?", gateSignupLink: "Registrati",
-        gateNoGroupsTitle: "Sblocca un gruppo per vedere la mappa", gateNoGroupsDesc: "Non hai ancora sbloccato nessun gruppo. Clicca qui sotto per scegliere un pass e iniziare a esplorare.",
-        gateUnlockBtn: "Sblocca un gruppo", gateLogoutLink: "Esci",
-        gateErrorInvalid: "Email o password errati.", gateErrorGeneric: "Qualcosa è andato storto. Riprova.",
-        gateResetSent: "Email di reimpostazione inviata — controlla la posta in arrivo.", gateEnterEmailFirst: "Inserisci prima il tuo indirizzo email.",
-        tourModeLiveIn: "In diretta — I BTS si esibiscono a {city}", tourModeSchedule: "Calendario del tour", tourModeLive: "In diretta", tourModeDone: "Concluso", tourModeUpcoming: "In arrivo", tourModePrev: "Precedente", tourModeNext: "Successivo",
-        tourModeFooterNote: "Date annunciate dal tour — verifica sempre i siti di biglietteria ufficiali prima di prenotare un viaggio.",
-        liveBadgeLabel: "Agenda", liveTimelineEmpty: "Nulla in programma al momento — torna a trovarci presto.", liveTimelineFooterNote: "Solo attività ufficiali e annunciate pubblicamente — date come annunciate, verifica sempre le fonti ufficiali prima di prenotare un viaggio.", liveViewList: "Lista", liveViewCalendar: "Calendario", liveViewMap: "Mappa", liveFilterAll: "Tutti", liveTodayLive: "Oggi · Live", liveKindGroup: "Gruppo", liveKindSolo: "Solo", newBadgeLabel: "Nuovo", usernameCooldownNote: "Puoi modificarlo solo una volta ogni 7 giorni.", usernameConfirmTitle: "Vuoi cambiare il tuo nome utente?", usernameConfirmCancel: "Annulla", usernameConfirmOk: "Sì, cambialo", subtitle: "Sulle orme dei tuoi artisti preferiti", backToList: "← Torna alla lista", chooserTourOption: "Percorso del tour", chooserLiveOption: "Tutta l'attività dal vivo", tripShareThis: "+ Condividi questo viaggio", tripChangeCoverBtn: "Cambia copertina", tripDepartureLabel: "Partenza", tripReturnLabel: "Ritorno", tripApplyDatesBtn: "Applica", tripLeaveTitle: "Uscire da questo viaggio condiviso?", tripLeaveDesc: "Sei sicuro di voler uscire da questo viaggio? Ti servirà un nuovo invito per rientrare.", tripLeaveCancel: "Annulla", tripLeaveConfirm: "Esci", tripLeaveBtn: "Esci dal viaggio", locationSharesLabel: "Condiviso con te", locationShareFrom: "{username} ti ha condiviso {location}", tabTourMode: "Tour", profileTabPhotos: "Foto", profileTabVisited: "Visitati", profileTabReviews: "Recensioni", profileTabMap: "Mappa", profileTabBadges: "Distintivi", profileBadgesTitle: "I miei distintivi", badgeUnlockKicker: "Nuovo distintivo sbloccato!", badgeUnlockViewBtn: "Vedi la mia collezione", badgeUnlockRank: "Sei il fan #{rank} a registrarti qui", profileMapHeading: "Ecco dove sono stato/a", profileStatVisited: "visitati", profileStatPhotos: "foto", profileStatReviews: "recensioni", profileStatFollowers: "follower", followersModalTitle: "Follower", profileAddFriendBtn: "Richiedi di seguire", profileFriendsLabel: "Seguendo", profileRequestSentLabel: "Richiesta inviata", profileAcceptRequestBtn: "Accetta richiesta", profileEmptyPhotos: "Nessuna foto pubblica per ora.", profileEmptyVisited: "Nessun luogo visitato per ora.", profileEmptyReviews: "Nessuna recensione pubblica per ora.", profileNotFound: "Utente non trovato.", profileLoading: "Caricamento profilo…", backToFriends: "← Torna ad Amici", profileMenuOption: "Il tuo profilo", switchArtistLabel: "Cambia artista", groupNoDataYet: "Nessun dato di tour o live disponibile ancora per {group} — torna a trovarci presto.", tripInviteLabel: "Invita persone (facoltativo)", shareTripUsernamePlaceholder: "Il loro nome utente",
-        tourModeGenericLabel: "Tour", tourModeMemberLiveIn: "{member} è in diretta — {event} a {city}", tourModeLiveNowOne: "In diretta ora", tourModeLiveNowCount: "{n} in diretta ora", tourModeMoreCount: "+{n} altri",
-        tourModeEyebrow: "Modalità Tour", tourModeChooseTour: "Scegli un tour", tourModeStep: "Tappa {n} di {total}",
-        tourModeHighlights: "Momenti salienti", tourModeSurpriseSong: "Canzone a sorpresa:", tourModeNoHighlightsYet: "Nessun momento saliente ancora aggiunto per questo concerto.", tourModeNoSurpriseSongYet: "Non ancora annunciata.",
-        mapLoading: "Caricamento della mappa…", viewDetails: "Vedi", itineraryBtn: "Indicazioni", multiSelectCount: "selezionati",
-        demoTourBtn: "Tour",
-        newLocationToastLabel: "Nuovo luogo aggiunto", newLocationsSummaryToast: "{n} nuovi luoghi per {group}",
-        paywallRemainingTitle: "Hai visualizzato {used} dei tuoi {limit} luoghi gratuiti", paywallTitle: "Hai raggiunto il tuo limite gratuito (3/3)", paywallBody: "Ti piace la mappa segreta? Ci sono ancora più di 500 indirizzi da scoprire! Sblocca tutti i luoghi delle riprese, i ristoranti iconici e gli indirizzi frequentati dai tuoi idoli per preparare il viaggio dei tuoi sogni.",
-        paywallMonthlyName: "PASS VIAGGIO (1 Mese)", paywallMonthlyDesc: "Perfetto per pianificare un soggiorno breve.", paywallFeatureFullAccess: "Accesso completo a oltre 500 indirizzi", paywallFeatureGPS: "Coordinate GPS esatte", paywallMonthlyPrice: "9,99 € / mese", paywallMonthlyTerms: "Senza vincoli", paywallBuyMonthly: "Ottieni il Pass Viaggio",
-        paywallVipName: "PASS VIP (Accesso a vita)", paywallVipBadge: "SCELTA MIGLIORE", paywallVipDesc: "Per i veri appassionati. Paga una volta, goditelo per sempre.", paywallFeatureUpdates: "Aggiornamenti inclusi (nuovi luoghi ogni mese)", paywallFeatureOffline: "Modalità offline (presto disponibile)", paywallVipPrice: "19,99 € (pagamento unico)", paywallBuyVip: "Ottieni il Pass VIP",
-        paywallActiveTitle: "Hai già un pass attivo",
-        paywallActiveDescMonthly: "Il tuo Pass Viaggio è attivo fino al {date}. Grazie per sostenere Screen To Street!", paywallActiveDescVip: "Il tuo Pass VIP ti dà accesso a vita. Grazie per sostenere Screen To Street!",
-        freeViewsCounter: "{remaining}/3 luoghi gratuiti rimasti",
-        paymentTitle: "Completa il tuo acquisto", paymentDesc: "Inserisci i tuoi dati di pagamento per sbloccare la guida completa.", paymentSummaryLabel: "Pass selezionato:", paymentTotalLabel: "Totale dovuto:",
-        cardNum: "Numero carta", expiry: "Data di scadenza", cvc: "CVC", paySecurely: "Paga in sicurezza", processing: "Elaborazione sicura in corso…", paymentBackLink: "← Torna alla mappa"
-    },
-    pt: {
-        btnGenerateIti: "Gerador de Roteiros", filterGroup: "GRUPO", filterMember: "MEMBRO", filterArea: "REGIÃO", filterYear: "ANO", filterCategories: "CATEGORIAS",
-        locationsCount: "LOCAIS", statsCountries: "PAÍSES", cookieText: "Usamos cookies para melhorar sua experiência.", cookiePolicy: "Política de Cookies",
-        cookieManage: "Gerenciar", cookieReject: "Rejeitar", cookieAccept: "Aceitar",
-        exploreDestOption: "Explorar Destinos", exploreArtistsOption: "Explorar Artistas", accountOption: "Sua Conta",
-        visitedOption: "Locais Visitados", wishlistOption: "Minha Wishlist", tripsOption: "Minhas Viagens", friendsOption: "Amigos", settingsOption: "Configurações", logoutOption: "Sair",
-        footerText: "Screen To Street é um guia independente feito por fãs.", footerMentions: "Aviso Legal", footerAbout: "Sobre Nós", footerTOS: "Termos de Serviço", footerPrivacy: "Política de Privacidade",
-        allGroups: "Todos os grupos", allMembers: "Todos os membros", allAreas: "Todas as regiões", allYears: "Todos os anos", allCategories: "Todas as categorias",
-        checkVisited: "Eu visitei este lugar", checkWishlist: "Adicionar à wishlist", tripWhich: "Para qual viagem é isso?",
-        tripName: "Nome da viagem", tripWhen: "Quando você planeja ir?", tripFrom: "De", tripTo: "Até", tripCreate: "Criar viagem", tripCancel: "Cancelar",
-        itiTitle: "Gerador de Roteiros", itiDesc: "Selecione um grupo, um país e quantos dias você fica.", itiCreateBtn: "Criar meu guia", itiCatLabel: "Categorias (opcional, seleção múltipla)", itiExport: "Exportar guia em PDF", itiSave: "Salvar em Minhas Viagens",
-        itiGroupLabel: "Grupo", itiCountryLabel: "País", itiCityLabel: "Cidade", itiOptional: "· opcional", itiAllCities: "Todas as cidades", itiDatesLabel: "Datas", itiLengthLabel: "Duração da viagem", itiLengthUnit: "· dias", itiStayLabel: "Hospedagem", itiCriteriaLabel: "CRITÉRIOS",
-        searchTripsPlaceholder: "Buscar suas viagens...", noTripsFound: "Nenhuma viagem encontrada.", selectTripToView: "Selecione uma viagem para ver", deselectTripOption: "— Nenhuma viagem selecionada —", locationsWord: "local", locationsWordPlural: "locais",
-        addAnotherVisit: "Adicionar outra visita",
-        tabExplore: "Explorar", tabMyItinerary: "Meu Itinerário", yourRating: "Sua avaliação", foodQualityRating: "Qualidade da comida", valueForMoneyRating: "Custo-benefício", accessibilityRating: "Fácil acesso?", siteQualityRating: "Qualidade do lugar", wishlistStat: "{pct}% dos usuários adicionaram este lugar à lista de desejos", friendsVisitedStat: "{count} amigos visitaram este lugar", friendsVisitedStatOne: "1 amigo visitou este lugar", whenDidYouVisit: "Quando você visitou este lugar?", saveMemory: "Salvar lembrança", myVisitTab: "Minha Visita", tabReviews: "Avaliações", tabInfo: "Info", tabStory: "História", lGroup: "Grupo:", lMembers: "Membros:", lCountry: "País:", lCity: "Cidade:", lDate: "Data:", lEpisode: "Episódio:", lWatch: "Link:", lOfficialLink: "Fonte", lFollow: "Seguir:", lWatchEpi: "Na tela", lPractical: "Informações práticas e acesso", lLearnMore: "Saiba mais", lAddress: "Endereço", lOpenMap: "Abrir no Google Maps", lOpenNaver: "Abrir no Naver", lStoryPlace: "A história deste lugar", lStoryBts: "Nos passos do BTS", lRecreatePhoto: "As fotos da Mei", officialPoseLabel: "Reprodução oficial da celebridade", lTipsTitle: "AS DICAS «SCREEN TO STREET»", lHowToGetThere: "Como chegar:", memoryNotesLabel: "Suas notas (opcional)", memoryNotesPlaceholder: "O que você lembra deste lugar?", reviewsCountLabel: "{n} avaliações públicas", reviewsWriteLabel: "Escreva sua avaliação", reviewsComposePlaceholder: "Compartilhe sua opinião...", reviewsComposeMakePublic: "Tornar isso público", reviewsComposePost: "Publicar avaliação", memoryPhotoLabel: "Adicionar uma foto (opcional)", memoryPhotoChoose: "Escolher uma foto", memoryPhotoRemove: "Remover", memoryMakePublic: "Tornar esta avaliação pública (visível para outros usuários)", reviewsLoading: "Carregando avaliações…", reviewsEmpty: "Ainda não há avaliações públicas para este lugar — seja o primeiro a compartilhar a sua na aba «Minha Visita»!",
-        backToMap: "← Voltar ao mapa", moreDetails: "Mais detalhes", openInMaps: "Abrir no Google Maps", detailsLabel: "Detalhes", aboutPlaceLabel: "Sobre este local",
-        accTitle: "Sua conta", accChangePhoto: "Alterar foto de perfil", accResetPhoto: "Redefinir foto de perfil", accNameLabel: "Nome de usuário", accChangeUsernameHint: "Alterar nome de usuário", accEmailLabel: "Endereço de e-mail",
-        accCountryLabel: "País de interesse", accCountryPlaceholder: "Escolha um país (opcional)",
-        accActivityTitle: "Sua atividade", accTrips: "Viagens", accVisited: "Visitados", accWishlist: "Wishlist", accPasses: "Passes e faturamento",
-        friendsTitle: "Amigos", openFriendsMessagesLink: "Abrir Amigos e Mensagens →", friendsAddPlaceholder: "Adicionar um amigo pelo nome de usuário", friendsAddBtn: "Adicionar", friendsRequestsLabel: "Pedidos de amizade", friendsListLabel: "Seus amigos", friendsEmpty: "Ainda sem amigos — adicione um pelo nome de usuário acima.", friendsAccept: "Aceitar", friendsDecline: "Recusar", friendsCancel: "Cancelar", friendsRemove: "Remover", friendsErrNotFound: "Nenhum usuário encontrado com esse nome.", friendsErrSelf: "Você não pode se adicionar.", friendsErrAlreadySent: "Você já enviou uma solicitação de amizade para essa pessoa.", friendsErrAlreadyFriends: "Vocês já são amigos.", friendsErrGeneric: "Não foi possível enviar o pedido. Tente novamente.", addFriendModalTitle: "Adicionar um amigo", friendsSearchPlaceholder: "Pesquisar amigos ou mensagens", viewProfileOption: "Ver perfil", deleteConversationOption: "Excluir conversa", pendingChipLabel: "Pendente", pendingRequestNote: "Seu pedido de amizade para {username} está pendente. Você poderá conversar assim que for aceito.", friendsSentLabel: "Enviado — aguardando resposta", friendsRequestFrom: "{username} quer ser seu amigo", shareWithFriendBtn: "Compartilhar", shareNoFriends: "Adicione um amigo primeiro para compartilhar lugares.", sharesEmpty: "Ainda ninguém compartilhou nada com você.", sharedByLabel: "{username} compartilhou {location}", friendsPageTitle: "Amigos e Mensagens", tripGroupsLabel: "Grupos de viagem", directMessagesLabel: "Mensagens diretas", noTripGroups: "Ainda sem viagens compartilhadas — compartilhe uma a partir de uma conversa.", noFriendsForDm: "Adicione um amigo para começar a conversar.", selectConversationPrompt: "Selecione uma conversa para começar a conversar", messagePlaceholder: "Mensagem...", sendBtn: "Enviar", tripGroupOwner: "Você criou esta viagem", tripGroupMember: "Compartilhado com você", newGroupBtn: "+ Novo grupo", badgeNotifsLabel: "Emblemas desbloqueados", newLocationsLabel: "Novidades no mapa", shareTripBtn: "Compartilhar uma viagem", shareTripPickTitle: "Escolha uma viagem para compartilhar", noOwnedTrips: "Você ainda não tem nenhuma viagem.", viewItineraryLink: "Ver itinerário", chatForTripLabel: "Chat em grupo para esta viagem", friendRequestSentToast: "Pedido de amizade enviado", tripInvitesLabel: "Convites de viagem", tripInviteFrom: '{username} convidou você para "{tripname}"', addTripMemberOption: "Adicionar membro", renameTripGroupOption: "Renomear grupo", leaveTripGroupOption: "Sair do grupo", deleteConvoBtn: "Excluir conversa", deleteMessageOption: "Excluir mensagem", attachLocationTitle: "Compartilhar um local", attachPollTitle: "Criar uma enquete", attachPollCreateBtn: "Criar enquete", attachLocationOption: "Compartilhar um local", attachTripOption: "Compartilhar uma viagem", attachPollOption: "Criar uma enquete",
-        accEditBtn: "Editar perfil", accSaveBtn: "Salvar alterações", accSaved: "✓ Salvo com sucesso", accNoPasses: "Nenhum passe ativo", accAmountPaid: "Valor pago", accGuestUsername: "Não conectado",
-        accDangerZone: "Zona de perigo",
-        accDeleteConfirmTitle: "Tem certeza de que deseja excluir sua conta?",
-        accDeleteConfirmBody: "Esta ação é permanente. Você não será reembolsado por nenhum passe desbloqueado, e todos os seus dados — viagens, wishlist e locais visitados — serão perdidos definitivamente.",
-        accDeletePasswordLabel: "Confirme sua senha", accDeleteCancel: "Cancelar", accDeleteConfirmBtn: "Sim, excluir minha conta",
-        accDeleteGoogleReauthNote: "Para sua segurança, o Google precisa confirmar que é realmente você antes de excluirmos sua conta permanentemente. Clique em \"Confirmar com o Google\" abaixo.",
-        setTitle: "Configurações", setProfileSection: "Perfil", setAvatarBg: "Fundo do avatar", setAvatarBgSub: "Exibido atrás da sua inicial quando você não tem foto de perfil.", setSecurity: "Conta e segurança", setPassword: "Senha", setPasswordSub: "Última alteração há 3 meses", setChange: "Alterar",
-        setChangePwTitle: "Altere sua senha", setChangePwGoogleNote: "Sua conta usa login com Google, portanto não tem uma senha do Screen To Street para alterar — gerencie-a na sua Conta Google.", setCurrentPwLabel: "Senha atual", setNewPwLabel: "Nova senha", setConfirmPwLabel: "Confirmar nova senha", setChangePwBtn: "Alterar senha",
-        setSignedWith: "Conectado com", setPreferences: "Preferências", setLanguage: "Idioma", setCurrency: "Moeda", setUnits: "Unidades de distância",
-        setEmailNotif: "Notificações por e-mail", setPushNotif: "Notificações push", setPrivacy: "Privacidade", setCookiePrefs: "Preferências de cookies",
-        setResetBanners: "Redefinir banner",
-        setManage: "Gerenciar", setNotifConfirmTitle: "Ativar notificações por e-mail?", setNotifConfirmBody: "Ao ativar, você concorda em receber um e-mail sempre que novos locais forem adicionados — com uma frequência que depende da atividade atual do artista (mais frequente durante um comeback ou turnê, mais tranquila fora disso). Escolha abaixo os grupos e os países do seu interesse.", setNotifEnableBtn: "Ativar", setPushNotifConfirmTitle: "Ativar notificações push?", setPushNotifConfirmBody: "Ao ativar, você concorda em receber uma notificação push sempre que novos locais forem adicionados — com uma frequência que depende da atividade atual do artista (mais frequente durante um comeback ou turnê, mais tranquila fora disso). Escolha abaixo os grupos e os países do seu interesse.", setNotifGroupsLabel: "Notificar-me para estes grupos", setNotifCountryLabel: "Notificar-me para estes países", setNotifAllCountries: "Todos os países", setNotifSearchCountry: "Buscar países...", setCookiePrefsTitle: "Preferências de cookies", setCookiePrefsBody: "Os cookies necessários fazem o site funcionar (login, lista de desejos salva) e não podem ser desativados. Você escolhe se também usamos cookies para lembrar suas preferências entre visitas.", setCookieNecessary: "Necessários", setCookieNecessarySub: "Sempre ativos", setCookieAnalytics: "Preferências e análise", setCookieAnalyticsSub: "Lembra suas escolhas entre visitas", setSavePreferences: "Salvar preferências",
-        setDanger: "Zona de perigo", setDeleteAccTitle: "Excluir conta", setDeleteAccSub: "Isso exclui permanentemente suas viagens, wishlist e passes desbloqueados.", setDeleteAccBtn: "Excluir conta",
-        wishTitle: "Minha Wishlist", wishEmpty: "Você ainda não salvou nenhum local. Explore o mapa e clique em «Adicionar à wishlist»!", wishSomeday: "Algum dia / Ainda sem viagem",
-        visitTitle: "Meus Locais Visitados", visitEmpty: "Você ainda não marcou nenhum local como visitado. Explore o mapa e marque «Eu visitei este lugar»!", visitByLocation: "Por local",
-        destTitle: "Explorar Destinos", destSub: "Explore todos os países e cidades do Screen To Street", destCountries: "Países", destCities: "Cidades", destLocations: "Locais", destViewMap: "Ver no mapa →",
-        artTitle: "Explorar Artistas", artSub: "Descubra todos os grupos presentes no Screen To Street", artGroups: "Grupos", artFeatured: "Grupo em destaque",
-
-        gateLoginTitle: "Entre para continuar", gateLoginDesc: "Entre se já tiver uma conta, ou cadastre-se se não tiver. Você também pode continuar sem conta — 3 locais incluídos, grátis.", gateContinueFreeText: "Prefere não criar uma conta?", gateContinueFreeLink: "Continuar grátis — 3 locais incluídos",
-        gateEmailLabel: "Endereço de e-mail", gateEmailOrUsernameLabel: "E-mail ou nome de usuário", gatePasswordLabel: "Senha", gateForgotPassword: "Esqueceu a senha?",
-        gateLoginBtn: "Entrar", gateOrDivider: "OU", gateGoogleBtn: "Continuar com Google",
-        gateSignupPrompt: "Não tem uma conta?", gateSignupLink: "Cadastre-se",
-        gateNoGroupsTitle: "Desbloqueie um grupo para ver o mapa", gateNoGroupsDesc: "Você ainda não desbloqueou nenhum grupo. Clique abaixo para escolher um passe e começar a explorar.",
-        gateUnlockBtn: "Desbloquear um grupo", gateLogoutLink: "Sair",
-        gateErrorInvalid: "E-mail ou senha incorretos.", gateErrorGeneric: "Algo deu errado. Tente novamente.",
-        gateResetSent: "E-mail de redefinição enviado — verifique sua caixa de entrada.", gateEnterEmailFirst: "Informe primeiro seu endereço de e-mail.",
-        tourModeLiveIn: "Ao vivo — BTS está se apresentando em {city}", tourModeSchedule: "Calendário da turnê", tourModeLive: "Ao vivo", tourModeDone: "Concluído", tourModeUpcoming: "Em breve", tourModePrev: "Anterior", tourModeNext: "Próximo",
-        tourModeFooterNote: "Datas anunciadas pela turnê — sempre confira os sites oficiais de venda de ingressos antes de reservar uma viagem.",
-        liveBadgeLabel: "Agenda", liveTimelineEmpty: "Nada programado no momento — volte em breve.", liveTimelineFooterNote: "Apenas atividades oficiais e anunciadas publicamente — datas conforme anunciadas, sempre confira as fontes oficiais antes de reservar uma viagem.", liveViewList: "Lista", liveViewCalendar: "Calendário", liveViewMap: "Mapa", liveFilterAll: "Todos", liveTodayLive: "Hoje · Ao vivo", liveKindGroup: "Grupo", liveKindSolo: "Solo", newBadgeLabel: "Novo", usernameCooldownNote: "Você só pode alterar isso uma vez a cada 7 dias.", usernameConfirmTitle: "Alterar seu nome de usuário?", usernameConfirmCancel: "Cancelar", usernameConfirmOk: "Sim, alterar", subtitle: "Nos passos dos seus artistas favoritos", backToList: "← Voltar à lista", chooserTourOption: "Rota da turnê", chooserLiveOption: "Toda a atividade ao vivo", tripShareThis: "+ Compartilhar esta viagem", tripChangeCoverBtn: "Alterar capa", tripDepartureLabel: "Partida", tripReturnLabel: "Volta", tripApplyDatesBtn: "Aplicar", tripLeaveTitle: "Sair desta viagem compartilhada?", tripLeaveDesc: "Tem certeza de que deseja sair desta viagem? Você precisará de um novo convite para participar novamente.", tripLeaveCancel: "Cancelar", tripLeaveConfirm: "Sair", tripLeaveBtn: "Sair da viagem", locationSharesLabel: "Compartilhado com você", locationShareFrom: "{username} compartilhou {location} com você", tabTourMode: "Turnê", profileTabPhotos: "Fotos", profileTabVisited: "Visitados", profileTabReviews: "Avaliações", profileTabMap: "Mapa", profileTabBadges: "Emblemas", profileBadgesTitle: "Meus emblemas", badgeUnlockKicker: "Novo emblema desbloqueado!", badgeUnlockViewBtn: "Ver minha coleção", badgeUnlockRank: "Você é o fã #{rank} a fazer check-in aqui", profileMapHeading: "Aqui é onde estive", profileStatVisited: "visitados", profileStatPhotos: "fotos", profileStatReviews: "avaliações", profileStatFollowers: "seguidores", followersModalTitle: "Seguidores", profileAddFriendBtn: "Pedir para seguir", profileFriendsLabel: "A seguir", profileRequestSentLabel: "Pedido enviado", profileAcceptRequestBtn: "Aceitar pedido", profileEmptyPhotos: "Ainda sem fotos públicas.", profileEmptyVisited: "Ainda sem lugares visitados.", profileEmptyReviews: "Ainda sem avaliações públicas.", profileNotFound: "Utilizador não encontrado.", profileLoading: "A carregar perfil…", backToFriends: "← Voltar a Amigos", profileMenuOption: "O seu perfil", switchArtistLabel: "Trocar de artista", groupNoDataYet: "Ainda não há dados de turnê ou ao vivo para {group} — volte em breve.", tripInviteLabel: "Convidar pessoas (opcional)", shareTripUsernamePlaceholder: "O nome de usuário deles",
-        tourModeGenericLabel: "Turnê", tourModeMemberLiveIn: "{member} está ao vivo agora — {event} em {city}", tourModeLiveNowOne: "Ao vivo agora", tourModeLiveNowCount: "{n} ao vivo agora", tourModeMoreCount: "+{n} mais",
-        tourModeEyebrow: "Modo Turnê", tourModeChooseTour: "Escolher uma turnê", tourModeStep: "Etapa {n} de {total}",
-        tourModeHighlights: "Melhores momentos", tourModeSurpriseSong: "Música surpresa:", tourModeNoHighlightsYet: "Nenhum destaque adicionado ainda para este show.", tourModeNoSurpriseSongYet: "Ainda não anunciada.",
-        mapLoading: "Carregando o mapa…", viewDetails: "Ver", itineraryBtn: "Como chegar", multiSelectCount: "selecionados",
-        demoTourBtn: "Tour guiado",
-        newLocationToastLabel: "Novo local adicionado", newLocationsSummaryToast: "{n} novos locais para {group}",
-        paywallRemainingTitle: "Você visualizou {used} dos seus {limit} locais gratuitos", paywallTitle: "Você atingiu seu limite gratuito (3/3)", paywallBody: "Está gostando do mapa secreto? Ainda há mais de 500 endereços para descobrir! Desbloqueie todos os locais de filmagem, restaurantes icônicos e endereços frequentados pelos seus ídolos para planejar a viagem dos seus sonhos.",
-        paywallMonthlyName: "PASSE VIAGEM (1 Mês)", paywallMonthlyDesc: "Perfeito para planejar uma estadia curta.", paywallFeatureFullAccess: "Acesso total a mais de 500 endereços", paywallFeatureGPS: "Coordenadas GPS exatas", paywallMonthlyPrice: "€9,99 / mês", paywallMonthlyTerms: "Sem compromisso", paywallBuyMonthly: "Obter o Passe Viagem",
-        paywallVipName: "PASSE VIP (Acesso vitalício)", paywallVipBadge: "MELHOR ESCOLHA", paywallVipDesc: "Para os verdadeiros fãs. Pague uma vez, aproveite para sempre.", paywallFeatureUpdates: "Atualizações incluídas (novos locais todo mês)", paywallFeatureOffline: "Modo offline (em breve)", paywallVipPrice: "€19,99 (pagamento único)", paywallBuyVip: "Obter o Passe VIP",
-        paywallActiveTitle: "Você já tem um passe ativo",
-        paywallActiveDescMonthly: "Seu Passe Viagem está ativo até {date}. Obrigado por apoiar o Screen To Street!", paywallActiveDescVip: "Seu Passe VIP te dá acesso vitalício. Obrigado por apoiar o Screen To Street!",
-        freeViewsCounter: "{remaining}/3 locais gratuitos restantes",
-        paymentTitle: "Finalize sua compra", paymentDesc: "Insira seus dados de pagamento para desbloquear o guia completo.", paymentSummaryLabel: "Passe selecionado:", paymentTotalLabel: "Total devido:",
-        cardNum: "Número do cartão", expiry: "Data de validade", cvc: "CVC", paySecurely: "Pagar com segurança", processing: "Processando com segurança…", paymentBackLink: "← Voltar ao mapa"
+        cardNum: "Número de tarjeta", expiry: "Fecha de caducidad", cvc: "CVC", paySecurely: "Pagar de forma segura", processing: "Procesando de forma segura…", paymentBackLink: "← Volver al mapa",
+        itiCatRowLabel: "Categoría", shareTripSub: "Planéenlo juntos", shareTripInvite: "Invitar", shareTripCopyLink: "Copiar enlace", shareTripHint: "Toca el icono junto a un nombre para alternar entre acceso de edición y solo lectura.", mpSearchLabel: "Buscar en las fotos de Mei", mpSearchPlaceholder: "Buscar un usuario, un grupo, un lugar…", mpClear: "Borrar", mpPictureSingular: "foto", mpPictureMultiple: "fotos", mpForQuery: "para “{q}”", mpEmptyTitle: "No se encontró ninguna foto", mpEmptyDesc: "Prueba con otro lugar, miembro o grupo.", mpEmptyDescGroup: "Prueba con otro lugar, miembro o grupo — o vuelve a Todos los grupos.", csComingSoonBadge: "Próximamente", csComingSoonTitle: "Las fotos de fans están en camino", csComingSoonDesc: "Pronto podrás compartir tus propias fotos tomadas en los lugares del mapa y descubrir las de fans de todo el mundo. Estamos dando los últimos retoques.", csNotifyBtn: "Avisarme", csNotifiedBtn: "Te avisaremos", csNotifyConfirm: "Te avisaremos en cuanto se abra Community.", csNotifySignInToast: "Inicia sesión para recibir un aviso cuando se abra Community.", communityComingSoonToast: "Community llega pronto", accBioLabel: "Biografía", accBioPlaceholder: "Escribe una breve biografía...", accBioSaveBtn: "Guardar biografía", shareViaOption: "Compartir mediante...", quickAddTitle: "Añadir a Screen To Street", quickAddPhoto: "Añadir una foto", quickAddVisited: "Añadir un lugar visitado", quickAddReview: "Añadir una reseña", quickAddCancel: "Cancelar", awBannerTitle: "Próximamente", awBannerDesc: "Todavía estamos preparando estas funciones. ¡Muy pronto podrás añadir fotos, lugares visitados y reseñas!", awSoonBadge: "Pronto", awRowTapMsg: "Próximamente — en preparación", profileFollowBtn: "Seguir", profileFollowingBtn: "Siguiendo", profileBioSaved: "Biografía guardada.", profileEditBtn: "Editar perfil", addPhotoTitle: "Añadir una foto", addPhotoLocationLabel: "Lugar", addPhotoLocationPlaceholder: "Buscar un lugar...", addPhotoDateLabel: "Fecha de visita", addPhotoPhotoLabel: "Foto", addPhotoChooseBtn: "Elegir una foto", addPhotoChangeBtn: "Cambiar foto", addPhotoCaptionLabel: "Descripción (opcional)", addPhotoCaptionPlaceholder: "Cuéntanos algo sobre esta foto...", addPhotoSubmitBtn: "Publicar", addPhotoErrorLocation: "Por favor, elige un lugar.", addPhotoErrorPhoto: "Por favor, elige una foto.", addPhotoErrorGeneric: "No se pudo publicar esta foto. Inténtalo de nuevo.", addPhotoSuccess: "Foto publicada.", quickAddPickLocation: "Busca un lugar abajo para continuar.", quickAddPickLocationPhoto: "Elige un lugar abajo para añadir una foto.", quickAddPickLocationVisited: "Elige un lugar abajo para marcarlo como visitado.", quickAddPickLocationReview: "Elige un lugar abajo para escribir una reseña.", paymentNoAccountWarning: "Parece que no has iniciado sesión — ", paymentNoAccountLink: "regístrate primero", privacyLabel: "Privacidad de la cuenta", privacyPublicLabel: "Público", privacyPublicDesc: "Cualquiera puede seguirte y ver tus publicaciones.", privacyPrivateLabel: "Privado", privacyPrivateDesc: "Solo los amigos que aceptes podrán ver tus publicaciones.", accPrivacySaved: "Privacidad guardada.", profilePrivateTitle: "Solo los seguidores ven sus viajes", profilePrivateDesc: "Las fotos, reseñas y el mapa de viaje solo se comparten con los seguidores aprobados.", profileFollowingBtnShort: "Amigos", profileMutualOne: "Seguido por {a}", profileMutualTwo: "Seguido por {a} y {b}", profileMutualMore: "Seguido por {a} y {n} personas más que conoces", friendsTabMessages: "Mensajes", friendsTabNotifications: "Notificaciones", friendsTabGroups: "Grupos", notificationsEmpty: "Nada nuevo por ahora."
     },
     ko: {
         btnGenerateIti: "자동 일정 생성기", filterGroup: "그룹", filterMember: "멤버", filterArea: "지역", filterYear: "연도", filterCategories: "카테고리",
@@ -6175,136 +6119,9 @@ const translations = {
         paywallActiveDescMonthly: "트래블 패스가 {date}까지 활성화되어 있습니다. Screen To Street를 응원해 주셔서 감사합니다!", paywallActiveDescVip: "VIP 패스로 평생 이용이 가능합니다. Screen To Street를 응원해 주셔서 감사합니다!",
         freeViewsCounter: "무료 열람 {remaining}/3곳 남음",
         paymentTitle: "결제 완료하기", paymentDesc: "전체 가이드를 이용하려면 결제 정보를 입력하세요.", paymentSummaryLabel: "선택한 패스:", paymentTotalLabel: "결제 금액:",
-        cardNum: "카드 번호", expiry: "유효 기간", cvc: "CVC", paySecurely: "안전하게 결제하기", processing: "안전하게 처리 중…", paymentBackLink: "← 지도로 돌아가기"
+        cardNum: "카드 번호", expiry: "유효 기간", cvc: "CVC", paySecurely: "안전하게 결제하기", processing: "안전하게 처리 중…", paymentBackLink: "← 지도로 돌아가기",
+        itiCatRowLabel: "카테고리", shareTripSub: "함께 계획하세요", shareTripInvite: "초대", shareTripCopyLink: "링크 복사", shareTripHint: "이름 옆 아이콘을 탭하면 편집 권한과 보기 전용 권한을 전환할 수 있어요.", mpSearchLabel: "메이의 사진 검색", mpSearchPlaceholder: "사용자, 그룹, 장소 검색…", mpClear: "지우기", mpPictureSingular: "사진", mpPictureMultiple: "사진", mpForQuery: "“{q}”에 대한 결과", mpEmptyTitle: "사진을 찾을 수 없습니다", mpEmptyDesc: "다른 장소, 멤버 또는 그룹으로 다시 시도해보세요.", mpEmptyDescGroup: "다른 장소, 멤버 또는 그룹으로 다시 시도해보세요 — 또는 전체 그룹으로 돌아가세요.", csComingSoonBadge: "출시 예정", csComingSoonTitle: "팬 사진 기능이 곧 찾아옵니다", csComingSoonDesc: "곧 지도 속 장소에서 직접 찍은 사진을 공유하고, 전 세계 팬들의 사진도 만나보실 수 있어요. 마무리 작업 중입니다.", csNotifyBtn: "알림 받기", csNotifiedBtn: "알림이 설정되었습니다", csNotifyConfirm: "Community가 열리면 바로 알려드릴게요.", csNotifySignInToast: "Community가 열릴 때 알림을 받으려면 로그인하세요.", communityComingSoonToast: "Community가 곧 출시됩니다", accBioLabel: "자기소개", accBioPlaceholder: "짧은 자기소개를 작성해보세요...", accBioSaveBtn: "자기소개 저장", shareViaOption: "공유하기...", quickAddTitle: "Screen To Street에 추가", quickAddPhoto: "사진 추가", quickAddVisited: "방문한 장소 추가", quickAddReview: "후기 추가", quickAddCancel: "취소", awBannerTitle: "출시 예정", awBannerDesc: "아직 이 기능들을 준비 중이에요. 곧 사진, 방문한 장소, 후기를 추가할 수 있게 될 거예요!", awSoonBadge: "곧", awRowTapMsg: "출시 예정 — 준비 중", profileFollowBtn: "팔로우", profileFollowingBtn: "팔로잉", profileBioSaved: "자기소개가 저장되었습니다.", profileEditBtn: "프로필 수정", addPhotoTitle: "사진 추가", addPhotoLocationLabel: "장소", addPhotoLocationPlaceholder: "장소 검색...", addPhotoDateLabel: "방문 날짜", addPhotoPhotoLabel: "사진", addPhotoChooseBtn: "사진 선택", addPhotoChangeBtn: "사진 변경", addPhotoCaptionLabel: "설명 (선택 사항)", addPhotoCaptionPlaceholder: "이 사진에 대해 한마디 남겨보세요...", addPhotoSubmitBtn: "게시", addPhotoErrorLocation: "장소를 선택해주세요.", addPhotoErrorPhoto: "사진을 선택해주세요.", addPhotoErrorGeneric: "사진을 게시하지 못했습니다. 다시 시도해주세요.", addPhotoSuccess: "사진이 게시되었습니다.", quickAddPickLocation: "계속하려면 아래에서 장소를 검색하세요.", quickAddPickLocationPhoto: "사진을 추가하려면 아래에서 장소를 선택하세요.", quickAddPickLocationVisited: "방문으로 표시하려면 아래에서 장소를 선택하세요.", quickAddPickLocationReview: "후기를 작성하려면 아래에서 장소를 선택하세요.", paymentNoAccountWarning: "로그인되어 있지 않은 것 같아요 — ", paymentNoAccountLink: "먼저 회원가입하기", privacyLabel: "계정 공개 범위", privacyPublicLabel: "공개", privacyPublicDesc: "누구나 회원님을 팔로우하고 게시물을 볼 수 있어요.", privacyPrivateLabel: "비공개", privacyPrivateDesc: "수락한 친구만 게시물을 볼 수 있어요.", accPrivacySaved: "공개 범위 설정이 저장되었습니다.", profilePrivateTitle: "팔로워만 여행을 볼 수 있어요", profilePrivateDesc: "사진, 후기, 여행 지도는 승인된 팔로워에게만 공유됩니다.", profileFollowingBtnShort: "친구", profileMutualOne: "{a}님이 팔로우함", profileMutualTwo: "{a}님과 {b}님이 팔로우함", profileMutualMore: "{a}님 외 아는 사람 {n}명이 팔로우함", friendsTabMessages: "메시지", friendsTabNotifications: "알림", friendsTabGroups: "그룹", notificationsEmpty: "지금은 새로운 알림이 없어요."
     },
-    ja: {
-        btnGenerateIti: "自動旅程ジェネレーター", filterGroup: "グループ", filterMember: "メンバー", filterArea: "エリア", filterYear: "年", filterCategories: "カテゴリー",
-        locationsCount: "スポット", statsCountries: "国", cookieText: "より良い体験のためにクッキーを使用しています。", cookiePolicy: "クッキーポリシー",
-        cookieManage: "管理", cookieReject: "拒否", cookieAccept: "同意",
-        exploreDestOption: "旅先を探す", exploreArtistsOption: "アーティストを探す", accountOption: "アカウント",
-        visitedOption: "訪れた場所", wishlistOption: "ウィッシュリスト", tripsOption: "マイトリップ", friendsOption: "フレンド", settingsOption: "設定", logoutOption: "ログアウト",
-        footerText: "Screen To Streetはファンによる独立系ガイドです。", footerMentions: "特定商取引法に基づく表記", footerAbout: "私たちについて", footerTOS: "利用規約", footerPrivacy: "プライバシーポリシー",
-        allGroups: "すべてのグループ", allMembers: "すべてのメンバー", allAreas: "すべてのエリア", allYears: "すべての年", allCategories: "すべてのカテゴリー",
-        checkVisited: "この場所を訪れました", checkWishlist: "ウィッシュリストに追加", tripWhich: "どの旅行のためですか？",
-        tripName: "旅行の名前", tripWhen: "いつ行く予定ですか？", tripFrom: "開始", tripTo: "終了", tripCreate: "旅行を作成", tripCancel: "キャンセル",
-        itiTitle: "自動旅程ジェネレーター", itiDesc: "グループ、国、滞在日数を選択してください。", itiCreateBtn: "ガイドを作成", itiCatLabel: "カテゴリー（任意、複数選択可）", itiExport: "ガイドをPDFで出力", itiSave: "マイトリップに保存",
-        itiGroupLabel: "グループ", itiCountryLabel: "国", itiCityLabel: "都市", itiOptional: "・任意", itiAllCities: "すべての都市", itiDatesLabel: "日程", itiLengthLabel: "旅行日数", itiLengthUnit: "・日間", itiStayLabel: "宿泊先", itiCriteriaLabel: "条件",
-        searchTripsPlaceholder: "旅行を検索...", noTripsFound: "旅行が見つかりません。", selectTripToView: "表示する旅行を選択", deselectTripOption: "— 選択された旅行はありません —", locationsWord: "スポット", locationsWordPlural: "スポット",
-        addAnotherVisit: "別の訪問を追加",
-        tabExplore: "探索", tabMyItinerary: "マイ旅程", yourRating: "評価", foodQualityRating: "料理の質", valueForMoneyRating: "コストパフォーマンス", accessibilityRating: "アクセスしやすさ", siteQualityRating: "場所の質", wishlistStat: "ユーザーの{pct}%がこの場所をウィッシュリストに追加しました", friendsVisitedStat: "{count}人の友達がここを訪れました", friendsVisitedStatOne: "1人の友達がここを訪れました", whenDidYouVisit: "いつ訪れましたか？", saveMemory: "思い出を保存", myVisitTab: "マイビジット", tabReviews: "レビュー", tabInfo: "情報", tabStory: "ストーリー", lGroup: "グループ：", lMembers: "メンバー：", lCountry: "国：", lCity: "都市：", lDate: "日付：", lEpisode: "エピソード：", lWatch: "リンク：", lOfficialLink: "出典", lFollow: "フォロー:", lWatchEpi: "画面の中", lPractical: "実用情報とアクセス", lLearnMore: "もっと詳しく", lAddress: "住所", lOpenMap: "Googleマップで開く", lOpenNaver: "Naverマップで開く", lStoryPlace: "この場所の物語", lStoryBts: "BTSの足跡をたどって", lRecreatePhoto: "メイの写真", officialPoseLabel: "セレブの公式ポーズの再現", lTipsTitle: "「SCREEN TO STREET」のヒント", lHowToGetThere: "行き方：", memoryNotesLabel: "メモ（任意）", memoryNotesPlaceholder: "この場所について覚えていることは？", reviewsCountLabel: "公開レビュー{n}件", reviewsWriteLabel: "レビューを書く", reviewsComposePlaceholder: "感想をシェアしましょう…", reviewsComposeMakePublic: "このレビューを公開する", reviewsComposePost: "レビューを投稿", memoryPhotoLabel: "写真を追加（任意）", memoryPhotoChoose: "写真を選択", memoryPhotoRemove: "削除", memoryMakePublic: "このレビューを公開する（他のユーザーに表示されます）", reviewsLoading: "レビューを読み込み中…", reviewsEmpty: "この場所にはまだ公開レビューがありません —「マイビジット」タブから最初のレビューを共有しましょう！",
-        backToMap: "← 地図に戻る", moreDetails: "詳細を見る", openInMaps: "Googleマップで開く", detailsLabel: "詳細", aboutPlaceLabel: "この場所について",
-        accTitle: "アカウント", accChangePhoto: "プロフィール写真を変更", accResetPhoto: "プロフィール写真をリセット", accNameLabel: "ユーザー名", accChangeUsernameHint: "ユーザー名を変更", accEmailLabel: "メールアドレス",
-        accCountryLabel: "興味のある国", accCountryPlaceholder: "国を選択（任意）",
-        accActivityTitle: "アクティビティ", accTrips: "旅行", accVisited: "訪問済み", accWishlist: "ウィッシュリスト", accPasses: "パスとお支払い",
-        friendsTitle: "フレンド", openFriendsMessagesLink: "フレンド＆メッセージを開く →", friendsAddPlaceholder: "ユーザー名でフレンドを追加", friendsAddBtn: "追加", friendsRequestsLabel: "フレンド申請", friendsListLabel: "フレンド一覧", friendsEmpty: "まだフレンドがいません — 上のユーザー名で追加しましょう。", friendsAccept: "承認", friendsDecline: "拒否", friendsCancel: "キャンセル", friendsRemove: "削除", friendsErrNotFound: "そのユーザー名のユーザーが見つかりません。", friendsErrSelf: "自分自身は追加できません。", friendsErrAlreadySent: "この人にはすでにフレンド申請を送信済みです。", friendsErrAlreadyFriends: "すでに友達です。", friendsErrGeneric: "リクエストを送信できませんでした。もう一度お試しください。", addFriendModalTitle: "フレンドを追加", friendsSearchPlaceholder: "フレンドやメッセージを検索", viewProfileOption: "プロフィールを見る", deleteConversationOption: "会話を削除", pendingChipLabel: "保留中", pendingRequestNote: "{username}さんへのフレンド申請は保留中です。承認されるとチャットできるようになります。", friendsSentLabel: "送信済み — 返信待ち", friendsRequestFrom: "{username}さんがフレンド申請をしています", shareWithFriendBtn: "共有", shareNoFriends: "場所を共有するには、まずフレンドを追加してください。", sharesEmpty: "まだ何も共有されていません。", sharedByLabel: "{username}さんが{location}を共有しました", friendsPageTitle: "フレンド＆メッセージ", tripGroupsLabel: "旅行グループ", directMessagesLabel: "ダイレクトメッセージ", noTripGroups: "共有された旅行はまだありません — 会話から旅行を共有しましょう。", noFriendsForDm: "メッセージを送るにはまずフレンドを追加してください。", selectConversationPrompt: "チャットを始めるには会話を選択してください", messagePlaceholder: "メッセージ...", sendBtn: "送信", tripGroupOwner: "あなたが作成した旅行です", tripGroupMember: "共有された旅行", newGroupBtn: "+ 新しいグループ", badgeNotifsLabel: "新しいバッジ", newLocationsLabel: "マップの新着情報", shareTripBtn: "旅行を共有", shareTripPickTitle: "共有する旅行を選択", noOwnedTrips: "まだ旅行がありません。", viewItineraryLink: "旅程を見る", chatForTripLabel: "この旅行のグループチャット", friendRequestSentToast: "フレンドリクエストを送信しました", tripInvitesLabel: "旅行の招待", tripInviteFrom: "{username}さんが「{tripname}」への参加に招待しました", addTripMemberOption: "メンバーを追加", renameTripGroupOption: "グループ名を変更", leaveTripGroupOption: "グループを退出", deleteConvoBtn: "会話を削除", deleteMessageOption: "メッセージを削除", attachLocationTitle: "場所を共有", attachPollTitle: "投票を作成", attachPollCreateBtn: "投票を作成", attachLocationOption: "場所を共有", attachTripOption: "旅行を共有", attachPollOption: "投票を作成",
-        accEditBtn: "プロフィールを編集", accSaveBtn: "変更を保存", accSaved: "✓ 保存しました", accNoPasses: "有効なパスはありません", accAmountPaid: "お支払い金額", accGuestUsername: "未ログイン",
-        accDangerZone: "危険ゾーン",
-        accDeleteConfirmTitle: "本当にアカウントを削除しますか？",
-        accDeleteConfirmBody: "この操作は取り消せません。解除済みのパスは返金されず、旅行・ウィッシュリスト・訪れた場所を含むすべてのデータが完全に失われます。",
-        accDeletePasswordLabel: "パスワードを確認してください", accDeleteCancel: "キャンセル", accDeleteConfirmBtn: "はい、アカウントを削除します",
-        accDeleteGoogleReauthNote: "セキュリティのため、アカウントを完全に削除する前にGoogleでご本人確認が必要です。下の「Googleで確認」をクリックしてください。",
-        setTitle: "設定", setProfileSection: "プロフィール", setAvatarBg: "アバターの背景", setAvatarBgSub: "プロフィール写真がない場合にイニシャルの背景に表示されます。", setSecurity: "アカウントとセキュリティ", setPassword: "パスワード", setPasswordSub: "3か月前に変更済み", setChange: "変更",
-        setChangePwTitle: "パスワードを変更", setChangePwGoogleNote: "このアカウントはGoogleログインを使用しているため、変更できるScreen To Streetのパスワードはありません — Googleアカウントから管理してください。", setCurrentPwLabel: "現在のパスワード", setNewPwLabel: "新しいパスワード", setConfirmPwLabel: "新しいパスワード（確認）", setChangePwBtn: "パスワードを変更",
-        setSignedWith: "ログイン方法", setPreferences: "環境設定", setLanguage: "言語", setCurrency: "通貨", setUnits: "距離の単位",
-        setEmailNotif: "メール通知", setPushNotif: "プッシュ通知", setPrivacy: "プライバシー", setCookiePrefs: "クッキー設定",
-        setResetBanners: "バナーをリセット",
-        setManage: "管理", setNotifConfirmTitle: "メール通知を有効にしますか？", setNotifConfirmBody: "有効にすると、新しい場所が追加されるたびにメールを受け取ることに同意したことになります — 頻度はアーティストの現在の活動状況によって変わります（カムバックやツアー中は頻繁に、それ以外は控えめに）。以下で興味のあるグループと国を選んでください。", setNotifEnableBtn: "有効にする", setPushNotifConfirmTitle: "プッシュ通知を有効にしますか？", setPushNotifConfirmBody: "有効にすると、新しい場所が追加されるたびにプッシュ通知を受け取ることに同意したことになります — 頻度はアーティストの現在の活動状況によって変わります（カムバックやツアー中は頻繁に、それ以外は控えめに）。以下で興味のあるグループと国を選んでください。", setNotifGroupsLabel: "通知を受け取るグループ", setNotifCountryLabel: "通知を受け取る国（複数選択可）", setNotifAllCountries: "すべての国", setNotifSearchCountry: "国を検索...", setCookiePrefsTitle: "クッキー設定", setCookiePrefsBody: "必須クッキーはサイトの動作（ログイン、保存されたウィッシュリスト）に必要で、無効にはできません。訪問間で設定を記憶するクッキーを追加で使うかどうかは選択できます。", setCookieNecessary: "必須", setCookieNecessarySub: "常に有効", setCookieAnalytics: "設定と分析", setCookieAnalyticsSub: "訪問間で選択内容を記憶します", setSavePreferences: "設定を保存",
-        setDanger: "危険ゾーン", setDeleteAccTitle: "アカウントを削除", setDeleteAccSub: "旅行、ウィッシュリスト、解除済みパスが完全に削除されます。", setDeleteAccBtn: "アカウントを削除",
-        wishTitle: "ウィッシュリスト", wishEmpty: "まだ保存した場所がありません。地図を見て「ウィッシュリストに追加」をクリックしてみましょう！", wishSomeday: "いつか / まだ旅行の予定なし",
-        visitTitle: "訪れた場所", visitEmpty: "まだ訪問済みにした場所がありません。地図を見て「この場所を訪れました」にチェックしてみましょう！", visitByLocation: "場所別",
-        destTitle: "旅先を探す", destSub: "Screen To Streetで紹介されているすべての国と都市をチェック", destCountries: "国", destCities: "都市", destLocations: "スポット", destViewMap: "地図で見る →",
-        artTitle: "アーティストを探す", artSub: "Screen To Streetで紹介されているすべてのグループを見る", artGroups: "グループ", artFeatured: "注目のグループ",
-
-        gateLoginTitle: "続けるにはログインしてください", gateLoginDesc: "アカウントをお持ちの場合はログイン、お持ちでない場合は新規登録してください。アカウントなしで続けることもできます — 無料で3件まで閲覧可能です。", gateContinueFreeText: "アカウントを作成したくない場合は？", gateContinueFreeLink: "無料で続ける — 3件まで閲覧可能",
-        gateEmailLabel: "メールアドレス", gateEmailOrUsernameLabel: "メールアドレスまたはユーザー名", gatePasswordLabel: "パスワード", gateForgotPassword: "パスワードをお忘れですか？",
-        gateLoginBtn: "ログイン", gateOrDivider: "または", gateGoogleBtn: "Googleで続ける",
-        gateSignupPrompt: "アカウントをお持ちでないですか？", gateSignupLink: "新規登録",
-        gateNoGroupsTitle: "地図を見るにはグループを解除してください", gateNoGroupsDesc: "まだグループを解除していません。下のボタンからパスを選んで探索を始めましょう。",
-        gateUnlockBtn: "グループを解除する", gateLogoutLink: "ログアウト",
-        gateErrorInvalid: "メールアドレスまたはパスワードが正しくありません。", gateErrorGeneric: "問題が発生しました。もう一度お試しください。",
-        gateResetSent: "パスワード再設定メールを送信しました — 受信トレイをご確認ください。", gateEnterEmailFirst: "先にメールアドレスを入力してください。",
-        tourModeLiveIn: "ライブ配信中 — BTSは{city}で公演中です", tourModeSchedule: "ツアースケジュール", tourModeLive: "ライブ", tourModeDone: "終了", tourModeUpcoming: "開催予定", tourModePrev: "前へ", tourModeNext: "次へ",
-        tourModeFooterNote: "ツアー側が発表した日程です — 旅行の予約前に必ず公式チケットサイトをご確認ください。",
-        liveBadgeLabel: "予定", liveTimelineEmpty: "現在予定はありません — また後でご確認ください。", liveTimelineFooterNote: "公式に発表された活動のみを表示しています — 発表された日程です。旅行の予約前に必ず公式情報をご確認ください。", liveViewList: "リスト", liveViewCalendar: "カレンダー", liveViewMap: "地図", liveFilterAll: "すべて", liveTodayLive: "本日・ライブ", liveKindGroup: "グループ", liveKindSolo: "ソロ", newBadgeLabel: "新着", usernameCooldownNote: "この変更は7日に1回だけ行えます。", usernameConfirmTitle: "ユーザー名を変更しますか？", usernameConfirmCancel: "キャンセル", usernameConfirmOk: "はい、変更します", subtitle: "お気に入りのアーティストの足跡をたどって", backToList: "← リストに戻る", chooserTourOption: "ツアールート", chooserLiveOption: "すべてのライブ活動", tripShareThis: "+ この旅行を共有", tripChangeCoverBtn: "カバーを変更", tripDepartureLabel: "出発", tripReturnLabel: "帰着", tripApplyDatesBtn: "適用", tripLeaveTitle: "この共有旅行から退出しますか？", tripLeaveDesc: "本当にこの旅行から退出しますか？再参加するには新しい招待が必要です。", tripLeaveCancel: "キャンセル", tripLeaveConfirm: "退出", tripLeaveBtn: "旅行から退出", locationSharesLabel: "共有されたアイテム", locationShareFrom: "{username}さんが{location}を共有しました", tabTourMode: "ツアー", profileTabPhotos: "写真", profileTabVisited: "訪問済み", profileTabReviews: "レビュー", profileTabMap: "マップ", profileTabBadges: "バッジ", profileBadgesTitle: "マイバッジ", badgeUnlockKicker: "新しいバッジを獲得！", badgeUnlockViewBtn: "コレクションを見る", badgeUnlockRank: "ここにチェックインした{rank}人目のファンです", profileMapHeading: "訪れた場所はこちら", profileStatVisited: "訪問済み", profileStatPhotos: "写真", profileStatReviews: "レビュー", profileStatFollowers: "フォロワー", followersModalTitle: "フォロワー", profileAddFriendBtn: "フォローをリクエスト", profileFriendsLabel: "フォロー中", profileRequestSentLabel: "リクエスト送信済み", profileAcceptRequestBtn: "リクエストを承認", profileEmptyPhotos: "公開されている写真はまだありません。", profileEmptyVisited: "訪問した場所はまだありません。", profileEmptyReviews: "公開レビューはまだありません。", profileNotFound: "このユーザーが見つかりません。", profileLoading: "プロフィールを読み込み中…", backToFriends: "← 友達に戻る", profileMenuOption: "自分のプロフィール", switchArtistLabel: "アーティストを変更", groupNoDataYet: "{group}のツアー・ライブ情報はまだありません — また後でご確認ください。", tripInviteLabel: "メンバーを招待（任意）", shareTripUsernamePlaceholder: "相手のユーザー名",
-        tourModeGenericLabel: "ツアー", tourModeMemberLiveIn: "{member}がライブ配信中 — {city}で{event}", tourModeLiveNowOne: "現在ライブ中", tourModeLiveNowCount: "現在{n}件ライブ中", tourModeMoreCount: "他+{n}件",
-        tourModeEyebrow: "ツアーモード", tourModeChooseTour: "ツアーを選択", tourModeStep: "ステップ {n}/{total}",
-        tourModeHighlights: "ハイライト", tourModeSurpriseSong: "サプライズソング：", tourModeNoHighlightsYet: "この公演のハイライトはまだ追加されていません。", tourModeNoSurpriseSongYet: "まだ発表されていません。",
-        mapLoading: "地図を読み込み中…", viewDetails: "見る", itineraryBtn: "経路", multiSelectCount: "件選択中",
-        demoTourBtn: "ツアー",
-        newLocationToastLabel: "新しい場所が追加されました", newLocationsSummaryToast: "{group}の新しいスポット{n}件",
-        paywallRemainingTitle: "無料で閲覧できる{limit}件中{used}件を確認しました", paywallTitle: "無料閲覧の上限に達しました (3/3)", paywallBody: "シークレットマップは気に入りましたか？まだ500件以上の住所が残っています！ロケ地、人気レストラン、推しがよく訪れる場所をすべて解放して、夢の旅行を計画しましょう。",
-        paywallMonthlyName: "トラベルパス（1ヶ月）", paywallMonthlyDesc: "短期旅行の計画にぴったり。", paywallFeatureFullAccess: "500件以上の住所に完全アクセス", paywallFeatureGPS: "正確なGPS座標", paywallMonthlyPrice: "月額 9.99€", paywallMonthlyTerms: "契約縛りなし", paywallBuyMonthly: "トラベルパスを購入",
-        paywallVipName: "VIPパス（生涯アクセス）", paywallVipBadge: "ベストチョイス", paywallVipDesc: "本気のファンのために。一度の支払いでずっと利用できます。", paywallFeatureUpdates: "アップデート込み（毎月新しい場所を追加）", paywallFeatureOffline: "オフラインモード（近日公開）", paywallVipPrice: "19.99€（一括払い）", paywallBuyVip: "VIPパスを購入",
-        paywallActiveTitle: "すでに有効なパスをお持ちです",
-        paywallActiveDescMonthly: "トラベルパスは{date}まで有効です。Screen To Streetを応援いただきありがとうございます！", paywallActiveDescVip: "VIPパスで生涯アクセスが可能です。Screen To Streetを応援いただきありがとうございます！",
-        freeViewsCounter: "無料閲覧 残り{remaining}/3件",
-        paymentTitle: "お支払いを完了する", paymentDesc: "ガイド全体を利用するにはお支払い情報を入力してください。", paymentSummaryLabel: "選択したパス：", paymentTotalLabel: "お支払い金額：",
-        cardNum: "カード番号", expiry: "有効期限", cvc: "CVC", paySecurely: "安全に支払う", processing: "安全に処理中…", paymentBackLink: "← 地図に戻る"
-    },
-    zh: {
-        btnGenerateIti: "自动行程生成器", filterGroup: "团体", filterMember: "成员", filterArea: "地区", filterYear: "年份", filterCategories: "分类",
-        locationsCount: "地点", statsCountries: "国家", cookieText: "我们使用 Cookie 来改善您的体验。", cookiePolicy: "Cookie 政策",
-        cookieManage: "管理", cookieReject: "拒绝", cookieAccept: "接受",
-        exploreDestOption: "探索目的地", exploreArtistsOption: "探索艺人", accountOption: "我的账户",
-        visitedOption: "已访问的地点", wishlistOption: "我的收藏清单", tripsOption: "我的行程", friendsOption: "好友", settingsOption: "设置", logoutOption: "退出登录",
-        footerText: "Screen To Street 是由粉丝创建的独立指南。", footerMentions: "法律声明", footerAbout: "关于我们", footerTOS: "服务条款", footerPrivacy: "隐私政策",
-        allGroups: "所有团体", allMembers: "所有成员", allAreas: "所有地区", allYears: "所有年份", allCategories: "所有分类",
-        checkVisited: "我去过这个地方", checkWishlist: "添加到收藏清单", tripWhich: "这是为哪次行程添加的？",
-        tripName: "行程名称", tripWhen: "您计划什么时候出发？", tripFrom: "开始日期", tripTo: "结束日期", tripCreate: "创建行程", tripCancel: "取消",
-        itiTitle: "自动行程生成器", itiDesc: "选择一个团体、一个国家，以及停留天数。", itiCreateBtn: "生成我的指南", itiCatLabel: "类别（可选，可多选）", itiExport: "导出指南为 PDF", itiSave: "保存到我的行程",
-        itiGroupLabel: "团体", itiCountryLabel: "国家", itiCityLabel: "城市", itiOptional: "·可选", itiAllCities: "所有城市", itiDatesLabel: "日期", itiLengthLabel: "行程天数", itiLengthUnit: "·天", itiStayLabel: "住宿", itiCriteriaLabel: "条件",
-        searchTripsPlaceholder: "搜索您的行程...", noTripsFound: "未找到任何行程。", selectTripToView: "选择要查看的行程", deselectTripOption: "— 未选择行程 —", locationsWord: "个地点", locationsWordPlural: "个地点",
-        addAnotherVisit: "添加另一次访问",
-        tabExplore: "探索", tabMyItinerary: "我的行程", yourRating: "你的评分", foodQualityRating: "食物质量", valueForMoneyRating: "性价比", accessibilityRating: "是否容易到达？", siteQualityRating: "场地质量", wishlistStat: "{pct}%的用户将这个地方加入了心愿单", friendsVisitedStat: "{count}位好友到访过这里", friendsVisitedStatOne: "1位好友到访过这里", whenDidYouVisit: "你什么时候去的？", saveMemory: "保存回忆", myVisitTab: "我的到访", tabReviews: "评价", tabInfo: "信息", tabStory: "故事", lGroup: "组合：", lMembers: "成员：", lCountry: "国家：", lCity: "城市：", lDate: "日期：", lEpisode: "集数：", lWatch: "链接：", lOfficialLink: "来源", lFollow: "关注：", lWatchEpi: "画面中", lPractical: "实用信息与交通", lLearnMore: "了解更多", lAddress: "地址", lOpenMap: "在谷歌地图中打开", lOpenNaver: "在Naver地图中打开", lStoryPlace: "这个地方的故事", lStoryBts: "追随BTS的足迹", lRecreatePhoto: "Mei的照片", officialPoseLabel: "名人官方姿势复刻", lTipsTitle: "「SCREEN TO STREET」小贴士", lHowToGetThere: "交通方式：", memoryNotesLabel: "你的备注（可选）", memoryNotesPlaceholder: "你还记得这个地方的什么？", reviewsCountLabel: "{n}条公开评价", reviewsWriteLabel: "写下你的评价", reviewsComposePlaceholder: "分享你的感受…", reviewsComposeMakePublic: "公开此评价", reviewsComposePost: "发布评价", memoryPhotoLabel: "添加照片（可选）", memoryPhotoChoose: "选择照片", memoryPhotoRemove: "移除", memoryMakePublic: "公开此评价（其他用户可见）", reviewsLoading: "正在加载评价…", reviewsEmpty: "该地点暂无公开评价——从「我的到访」标签页分享第一条评价吧！",
-        backToMap: "← 返回地图", moreDetails: "更多详情", openInMaps: "在 Google 地图中打开", detailsLabel: "详情", aboutPlaceLabel: "关于这个地方",
-        accTitle: "我的账户", accChangePhoto: "更换头像", accResetPhoto: "重置头像", accNameLabel: "用户名", accChangeUsernameHint: "更改用户名", accEmailLabel: "电子邮箱",
-        accCountryLabel: "感兴趣的国家", accCountryPlaceholder: "选择国家（可选）",
-        accActivityTitle: "我的动态", accTrips: "行程", accVisited: "已访问", accWishlist: "收藏清单", accPasses: "通行证与账单",
-        friendsTitle: "好友", openFriendsMessagesLink: "打开好友与消息 →", friendsAddPlaceholder: "通过用户名添加好友", friendsAddBtn: "添加", friendsRequestsLabel: "好友请求", friendsListLabel: "你的好友", friendsEmpty: "还没有好友——在上方通过用户名添加一个吧。", friendsAccept: "接受", friendsDecline: "拒绝", friendsCancel: "取消", friendsRemove: "移除", friendsErrNotFound: "未找到该用户名对应的用户。", friendsErrSelf: "不能添加自己。", friendsErrAlreadySent: "你已经向此人发送过好友请求。", friendsErrAlreadyFriends: "你们已经是好友了。", friendsErrGeneric: "无法发送请求，请重试。", addFriendModalTitle: "添加好友", friendsSearchPlaceholder: "搜索好友或消息", viewProfileOption: "查看资料", deleteConversationOption: "删除对话", pendingChipLabel: "待处理", pendingRequestNote: "你向 {username} 发送的好友请求正在等待处理。对方接受后即可聊天。", friendsSentLabel: "已发送——等待回应", friendsRequestFrom: "{username} 想加你为好友", shareWithFriendBtn: "分享", shareNoFriends: "请先添加好友才能分享地点。", sharesEmpty: "还没有人与你分享任何内容。", sharedByLabel: "{username} 分享了 {location}", friendsPageTitle: "好友与消息", tripGroupsLabel: "行程群组", directMessagesLabel: "私信", noTripGroups: "还没有共享的行程——从对话中分享一个吧。", noFriendsForDm: "先添加好友才能开始聊天。", selectConversationPrompt: "选择一个对话开始聊天", messagePlaceholder: "消息...", sendBtn: "发送", tripGroupOwner: "你创建了这个行程", tripGroupMember: "与你共享", newGroupBtn: "+ 新建群组", badgeNotifsLabel: "已解锁徽章", newLocationsLabel: "地图新增", shareTripBtn: "分享行程", shareTripPickTitle: "选择要分享的行程", noOwnedTrips: "你还没有任何行程。", viewItineraryLink: "查看行程", chatForTripLabel: "该行程的群聊", friendRequestSentToast: "好友请求已发送", tripInvitesLabel: "行程邀请", tripInviteFrom: "{username} 邀请你加入行程「{tripname}」", addTripMemberOption: "添加成员", renameTripGroupOption: "重命名群组", leaveTripGroupOption: "退出群组", deleteConvoBtn: "删除对话", deleteMessageOption: "删除消息", attachLocationTitle: "分享地点", attachPollTitle: "创建投票", attachPollCreateBtn: "创建投票", attachLocationOption: "分享地点", attachTripOption: "分享行程", attachPollOption: "创建投票",
-        accEditBtn: "编辑资料", accSaveBtn: "保存更改", accSaved: "✓ 保存成功", accNoPasses: "暂无有效通行证", accAmountPaid: "已支付金额", accGuestUsername: "未登录",
-        accDangerZone: "危险区域",
-        accDeleteConfirmTitle: "确定要删除您的账户吗？",
-        accDeleteConfirmBody: "此操作不可撤销。已解锁的通行证不会退款，且您的所有数据——行程、收藏清单和已访问地点——都将被永久删除。",
-        accDeletePasswordLabel: "请确认您的密码", accDeleteCancel: "取消", accDeleteConfirmBtn: "是的，删除我的账户",
-        accDeleteGoogleReauthNote: "出于安全考虑，在永久删除您的账户之前，需要通过 Google 确认您的身份。请点击下方的「通过 Google 确认」。",
-        setTitle: "设置", setProfileSection: "个人资料", setAvatarBg: "头像背景", setAvatarBgSub: "没有个人资料照片时显示在首字母后面。", setSecurity: "账户与安全", setPassword: "密码", setPasswordSub: "上次修改于 3 个月前", setChange: "修改",
-        setChangePwTitle: "修改密码", setChangePwGoogleNote: "您的账户使用 Google 登录，因此没有需要修改的 Screen To Street 密码——请通过您的 Google 账户进行管理。", setCurrentPwLabel: "当前密码", setNewPwLabel: "新密码", setConfirmPwLabel: "确认新密码", setChangePwBtn: "修改密码",
-        setSignedWith: "登录方式", setPreferences: "偏好设置", setLanguage: "语言", setCurrency: "货币", setUnits: "距离单位",
-        setEmailNotif: "邮件通知", setPushNotif: "推送通知", setPrivacy: "隐私", setCookiePrefs: "Cookie 偏好设置",
-        setResetBanners: "重置提示横幅",
-        setManage: "管理", setNotifConfirmTitle: "开启邮件通知？", setNotifConfirmBody: "开启后，即表示您同意在新增地点时收到邮件通知——频率取决于该艺人当前的活跃程度（回归或巡演期间更频繁，其余时间较少）。请在下方选择您关心的组合和国家。", setNotifEnableBtn: "开启", setPushNotifConfirmTitle: "开启推送通知？", setPushNotifConfirmBody: "开启后，即表示您同意在新增地点时收到推送通知——频率取决于该艺人当前的活跃程度（回归或巡演期间更频繁，其余时间较少）。请在下方选择您关心的组合和国家。", setNotifGroupsLabel: "为以下组合通知我", setNotifCountryLabel: "为以下国家通知我（可多选）", setNotifAllCountries: "所有国家", setNotifSearchCountry: "搜索国家...", setCookiePrefsTitle: "Cookie 偏好设置", setCookiePrefsBody: "必要 Cookie 用于保证网站正常运行（登录、已保存的心愿单），无法关闭。您可以选择是否同时使用 Cookie 来记住您在不同访问之间的偏好设置。", setCookieNecessary: "必要", setCookieNecessarySub: "始终启用", setCookieAnalytics: "偏好与分析", setCookieAnalyticsSub: "记住您在不同访问之间的选择", setSavePreferences: "保存偏好设置",
-        setDanger: "危险区域", setDeleteAccTitle: "删除账户", setDeleteAccSub: "此操作将永久删除您的行程、收藏清单和已解锁的通行证。", setDeleteAccBtn: "删除账户",
-        wishTitle: "我的收藏清单", wishEmpty: "您还没有收藏任何地点。快去地图上点击「添加到收藏清单」吧！", wishSomeday: "以后再说 / 暂无行程",
-        visitTitle: "我已访问的地点", visitEmpty: "您还没有标记任何已访问的地点。快去地图上勾选「我去过这个地方」吧！", visitByLocation: "按地点",
-        destTitle: "探索目的地", destSub: "浏览 Screen To Street 收录的所有国家和城市", destCountries: "国家", destCities: "城市", destLocations: "地点", destViewMap: "在地图上查看 →",
-        artTitle: "探索艺人", artSub: "了解 Screen To Street 收录的所有团体", artGroups: "团体", artFeatured: "精选团体",
-
-        gateLoginTitle: "登录以继续", gateLoginDesc: "如果您已有账户，请登录；如果没有，请注册。您也可以不注册账户直接继续——免费包含3个地点。", gateContinueFreeText: "不想创建账户？", gateContinueFreeLink: "免费继续 —— 包含3个地点",
-        gateEmailLabel: "电子邮箱", gateEmailOrUsernameLabel: "邮箱或用户名", gatePasswordLabel: "密码", gateForgotPassword: "忘记密码？",
-        gateLoginBtn: "登录", gateOrDivider: "或", gateGoogleBtn: "使用 Google 继续",
-        gateSignupPrompt: "还没有账户？", gateSignupLink: "注册",
-        gateNoGroupsTitle: "解锁一个团体以查看地图", gateNoGroupsDesc: "您还没有解锁任何团体。点击下方选择通行证，开始探索吧。",
-        gateUnlockBtn: "解锁一个团体", gateLogoutLink: "退出登录",
-        gateErrorInvalid: "邮箱或密码不正确。", gateErrorGeneric: "出现了一些问题，请重试。",
-        gateResetSent: "密码重置邮件已发送——请查收您的收件箱。", gateEnterEmailFirst: "请先输入您的电子邮箱。",
-        tourModeLiveIn: "直播中 — BTS 正在{city}演出", tourModeSchedule: "巡演日程", tourModeLive: "直播中", tourModeDone: "已结束", tourModeUpcoming: "即将开始", tourModePrev: "上一个", tourModeNext: "下一个",
-        tourModeFooterNote: "日期以巡演方公布为准——预订行程前请务必查看官方售票网站确认。",
-        liveBadgeLabel: "日程", liveTimelineEmpty: "目前暂无安排——请稍后再来查看。", liveTimelineFooterNote: "仅显示官方公开发布的活动——日期以官方公布为准，预订行程前请务必核实官方信息来源。", liveViewList: "列表", liveViewCalendar: "日历", liveViewMap: "地图", liveFilterAll: "全部", liveTodayLive: "今天 · 直播中", liveKindGroup: "团体", liveKindSolo: "单人", newBadgeLabel: "新增", usernameCooldownNote: "每7天只能更改一次。", usernameConfirmTitle: "要更改你的用户名吗？", usernameConfirmCancel: "取消", usernameConfirmOk: "是的，更改", subtitle: "追随你喜爱的艺人的足迹", backToList: "← 返回列表", chooserTourOption: "巡演路线", chooserLiveOption: "全部直播动态", tripShareThis: "+ 分享此行程", tripChangeCoverBtn: "更换封面", tripDepartureLabel: "出发", tripReturnLabel: "返回", tripApplyDatesBtn: "应用", tripLeaveTitle: "要退出这个共享行程吗？", tripLeaveDesc: "确定要退出此行程吗？再次加入需要新的邀请。", tripLeaveCancel: "取消", tripLeaveConfirm: "退出", tripLeaveBtn: "退出行程", locationSharesLabel: "与你分享", locationShareFrom: "{username}与你分享了{location}", tabTourMode: "巡演", profileTabPhotos: "照片", profileTabVisited: "已访问", profileTabReviews: "评价", profileTabMap: "地图", profileTabBadges: "徽章", profileBadgesTitle: "我的徽章", badgeUnlockKicker: "解锁新徽章！", badgeUnlockViewBtn: "查看我的收藏", badgeUnlockRank: "你是在这里签到的第{rank}位粉丝", profileMapHeading: "这是我去过的地方", profileStatVisited: "已访问", profileStatPhotos: "照片", profileStatReviews: "评价", profileStatFollowers: "粉丝", followersModalTitle: "粉丝", profileAddFriendBtn: "请求关注", profileFriendsLabel: "正在关注", profileRequestSentLabel: "请求已发送", profileAcceptRequestBtn: "接受请求", profileEmptyPhotos: "暂无公开照片。", profileEmptyVisited: "暂无已访问地点。", profileEmptyReviews: "暂无公开评价。", profileNotFound: "找不到该用户。", profileLoading: "正在加载个人资料…", backToFriends: "← 返回好友", profileMenuOption: "我的主页", switchArtistLabel: "切换艺人", groupNoDataYet: "{group}暂无巡演或直播数据——请稍后再来查看。", tripInviteLabel: "邀请他人（可选）", shareTripUsernamePlaceholder: "对方的用户名",
-        tourModeGenericLabel: "巡演", tourModeMemberLiveIn: "{member} 直播中 — 于{city}参加{event}", tourModeLiveNowOne: "现在直播中", tourModeLiveNowCount: "现在{n}个直播中", tourModeMoreCount: "+{n}个更多",
-        tourModeEyebrow: "巡演模式", tourModeChooseTour: "选择巡演", tourModeStep: "第 {n} 步，共 {total} 步",
-        tourModeHighlights: "精彩瞬间", tourModeSurpriseSong: "惊喜曲目：", tourModeNoHighlightsYet: "该场演出暂无精彩瞬间记录。", tourModeNoSurpriseSongYet: "尚未公布。",
-        mapLoading: "地图加载中…", viewDetails: "查看", itineraryBtn: "路线", multiSelectCount: "已选择",
-        demoTourBtn: "导览",
-        newLocationToastLabel: "新增地点", newLocationsSummaryToast: "{group}的{n}个新地点",
-        paywallRemainingTitle: "您已查看 {limit} 个免费地点中的 {used} 个", paywallTitle: "已达到免费浏览上限 (3/3)", paywallBody: "喜欢这份秘密地图吗？还有500多个地址等你发现！解锁全部取景地、人气餐厅和爱豆常去的地方，规划你的梦想之旅。",
-        paywallMonthlyName: "旅行通行证（1个月）", paywallMonthlyDesc: "适合规划短途旅行。", paywallFeatureFullAccess: "解锁全部500+地址", paywallFeatureGPS: "精确GPS坐标", paywallMonthlyPrice: "€9.99 / 月", paywallMonthlyTerms: "随时可取消", paywallBuyMonthly: "获取旅行通行证",
-        paywallVipName: "VIP通行证（终身访问）", paywallVipBadge: "最超值", paywallVipDesc: "为真正的粉丝打造。一次付款，永久使用。", paywallFeatureUpdates: "包含更新（每月新增地点）", paywallFeatureOffline: "离线模式（即将推出）", paywallVipPrice: "€19.99（一次性付款）", paywallBuyVip: "获取VIP通行证",
-        paywallActiveTitle: "您已拥有有效的通行证",
-        paywallActiveDescMonthly: "您的旅行通行证有效期至{date}。感谢您支持 Screen To Street！", paywallActiveDescVip: "您的VIP通行证享有终身访问权限。感谢您支持 Screen To Street！",
-        freeViewsCounter: "剩余免费地点 {remaining}/3",
-        paymentTitle: "完成购买", paymentDesc: "输入您的支付信息以解锁完整指南。", paymentSummaryLabel: "已选通行证：", paymentTotalLabel: "应付总额：",
-        cardNum: "卡号", expiry: "有效期", cvc: "CVC", paySecurely: "安全支付", processing: "正在安全处理…", paymentBackLink: "← 返回地图"
-    }
 };
 
 const catTranslations = {
@@ -6369,35 +6186,35 @@ function updateUI() {
 
     if(document.getElementById('edit-trip-name')) {
         const isFr = currentLang === 'fr';
-        const eSub = document.getElementById('i18n-sub'); if(eSub) eSub.textContent = isFr ? "Sur les traces de vos artistes préférés" : "Following the footsteps of your favorite artists";
-        const eOpen = document.getElementById('i18n-open-iti'); if(eOpen) eOpen.textContent = isFr ? "Auto-Itinéraire" : "Auto-Itinerary";
-        const eNeed = document.getElementById('i18n-need-magic'); if(eNeed) eNeed.textContent = isFr ? "Composez vos journées en un geste" : "Build or rebuild your days in one tap";
-        const eDur = document.getElementById('i18n-trip-duration'); if(eDur) eDur.textContent = isFr ? "Durée & Dates" : "Trip Duration & Dates";
-        const eAdd = document.getElementById('i18n-add-more'); if(eAdd) eAdd.textContent = isFr ? "+ Ajouter des lieux" : "+ Add more locations";
+        const eSub = document.getElementById('i18n-sub'); if(eSub) eSub.textContent = t4(currentLang, "Sur les traces de vos artistes préférés", "Following the footsteps of your favorite artists", "Siguiendo los pasos de tus artistas favoritos", "좋아하는 아티스트의 발자취를 따라");
+        const eOpen = document.getElementById('i18n-open-iti'); if(eOpen) eOpen.textContent = t4(currentLang, "Auto-Itinéraire", "Auto-Itinerary", "Itinerario Automático", "자동 일정");
+        const eNeed = document.getElementById('i18n-need-magic'); if(eNeed) eNeed.textContent = t4(currentLang, "Composez vos journées en un geste", "Build or rebuild your days in one tap", "Organiza tus días con un solo toque", "한 번의 탭으로 일정을 구성하세요");
+        const eDur = document.getElementById('i18n-trip-duration'); if(eDur) eDur.textContent = t4(currentLang, "Durée & Dates", "Trip Duration & Dates", "Duración y Fechas", "기간 및 날짜");
+        const eAdd = document.getElementById('i18n-add-more'); if(eAdd) eAdd.textContent = t4(currentLang, "+ Ajouter des lieux", "+ Add more locations", "+ Añadir lugares", "+ 장소 추가");
         const eReco = document.getElementById('i18n-reco'); if(eReco) eReco.textContent = recoLabelText();
-        const eIti = document.getElementById('i18n-your-iti'); if(eIti) eIti.textContent = isFr ? "ITINÉRAIRE" : "ITINERARY";
-        const eSameSE = document.getElementById('i18n-same-se'); if(eSameSE) eSameSE.textContent = isFr ? "Même départ et arrivée pour tout le voyage" : "Same start & end for the whole trip";
-        const ePerDayHint = document.getElementById('trip-se-perday-hint'); if(ePerDayHint) ePerDayHint.textContent = isFr ? "Définissez le départ et l'arrivée de chaque jour directement dans l'itinéraire ci-dessous." : "Set each day's start & end directly in the itinerary below.";
-        const eAddDay = document.getElementById('i18n-add-day'); if(eAddDay) eAddDay.textContent = isFr ? "Ajouter un jour" : "Add an empty day";
-        const eCancel = document.getElementById('i18n-cancel'); if(eCancel) eCancel.textContent = isFr ? "Annuler" : "Cancel";
-        const eModAdd = document.getElementById('i18n-modal-add'); if(eModAdd) eModAdd.textContent = isFr ? "Ajouter au voyage" : "Add to this Trip";
-        const eCreateTitle = document.getElementById('i18n-create-title'); if(eCreateTitle) eCreateTitle.textContent = isFr ? "Créer un nouveau voyage" : "Create a new trip";
-        const eBtnCreate = document.getElementById('i18n-btn-create'); if(eBtnCreate) eBtnCreate.textContent = isFr ? "Créer" : "Create";
-        const eDelTripMobile = document.getElementById('i18n-delete-trip-mobile'); if(eDelTripMobile) eDelTripMobile.textContent = isFr ? "Supprimer le voyage" : "Delete trip";
-        const eDelTitle = document.getElementById('i18n-del-title'); if(eDelTitle) eDelTitle.textContent = isFr ? "Supprimer ce voyage ?" : "Delete this trip?";
-        const eDelDesc = document.getElementById('i18n-del-desc'); if(eDelDesc) eDelDesc.textContent = isFr ? "Êtes-vous sûr de vouloir supprimer ce voyage ? Cette action est irréversible." : "Are you sure you want to delete this trip? This cannot be undone.";
-        const eDelCancel = document.getElementById('i18n-del-cancel'); if(eDelCancel) eDelCancel.textContent = isFr ? "Annuler" : "Cancel";
-        const eDelConfirm = document.getElementById('i18n-del-confirm'); if(eDelConfirm) eDelConfirm.textContent = isFr ? "Supprimer" : "Delete";
+        const eIti = document.getElementById('i18n-your-iti'); if(eIti) eIti.textContent = t4(currentLang, "ITINÉRAIRE", "ITINERARY", "ITINERARIO", "일정");
+        const eSameSE = document.getElementById('i18n-same-se'); if(eSameSE) eSameSE.textContent = t4(currentLang, "Même départ et arrivée pour tout le voyage", "Same start & end for the whole trip", "Misma salida y llegada para todo el viaje", "전체 여행 동안 동일한 출발지와 도착지");
+        const ePerDayHint = document.getElementById('trip-se-perday-hint'); if(ePerDayHint) ePerDayHint.textContent = t4(currentLang, "Définissez le départ et l'arrivée de chaque jour directement dans l'itinéraire ci-dessous.", "Set each day's start & end directly in the itinerary below.", "Define la salida y llegada de cada día directamente en el itinerario de abajo.", "아래 일정에서 각 날짜의 출발지와 도착지를 직접 설정하세요.");
+        const eAddDay = document.getElementById('i18n-add-day'); if(eAddDay) eAddDay.textContent = t4(currentLang, "Ajouter un jour", "Add an empty day", "Añadir un día", "날짜 추가");
+        const eCancel = document.getElementById('i18n-cancel'); if(eCancel) eCancel.textContent = t4(currentLang, "Annuler", "Cancel", "Cancelar", "취소");
+        const eModAdd = document.getElementById('i18n-modal-add'); if(eModAdd) eModAdd.textContent = t4(currentLang, "Ajouter au voyage", "Add to this Trip", "Añadir a este viaje", "이 여행에 추가");
+        const eCreateTitle = document.getElementById('i18n-create-title'); if(eCreateTitle) eCreateTitle.textContent = t4(currentLang, "Créer un nouveau voyage", "Create a new trip", "Crear un nuevo viaje", "새 여행 만들기");
+        const eBtnCreate = document.getElementById('i18n-btn-create'); if(eBtnCreate) eBtnCreate.textContent = t4(currentLang, "Créer", "Create", "Crear", "만들기");
+        const eDelTripMobile = document.getElementById('i18n-delete-trip-mobile'); if(eDelTripMobile) eDelTripMobile.textContent = t4(currentLang, "Supprimer le voyage", "Delete trip", "Eliminar viaje", "여행 삭제");
+        const eDelTitle = document.getElementById('i18n-del-title'); if(eDelTitle) eDelTitle.textContent = t4(currentLang, "Supprimer ce voyage ?", "Delete this trip?", "¿Eliminar este viaje?", "이 여행을 삭제하시겠습니까?");
+        const eDelDesc = document.getElementById('i18n-del-desc'); if(eDelDesc) eDelDesc.textContent = t4(currentLang, "Êtes-vous sûr de vouloir supprimer ce voyage ? Cette action est irréversible.", "Are you sure you want to delete this trip? This cannot be undone.", "¿Seguro que quieres eliminar este viaje? Esta acción no se puede deshacer.", "이 여행을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.");
+        const eDelCancel = document.getElementById('i18n-del-cancel'); if(eDelCancel) eDelCancel.textContent = t4(currentLang, "Annuler", "Cancel", "Cancelar", "취소");
+        const eDelConfirm = document.getElementById('i18n-del-confirm'); if(eDelConfirm) eDelConfirm.textContent = t4(currentLang, "Supprimer", "Delete", "Eliminar", "삭제");
         
-        const eRmLocTitle = document.getElementById('i18n-rm-loc-title'); if(eRmLocTitle) eRmLocTitle.textContent = isFr ? "Retirer ce lieu ?" : "Remove location?";
-        const eRmLocDesc = document.getElementById('i18n-rm-loc-desc'); if(eRmLocDesc) eRmLocDesc.textContent = isFr ? "Êtes-vous sûr de vouloir retirer ce lieu de votre voyage ?" : "Are you sure you want to remove this location from your trip?";
-        const eRmLocCancel = document.getElementById('i18n-rm-loc-cancel'); if(eRmLocCancel) eRmLocCancel.textContent = isFr ? "Annuler" : "Cancel";
-        const eRmLocConfirm = document.getElementById('i18n-rm-loc-confirm'); if(eRmLocConfirm) eRmLocConfirm.textContent = isFr ? "Retirer" : "Remove";
+        const eRmLocTitle = document.getElementById('i18n-rm-loc-title'); if(eRmLocTitle) eRmLocTitle.textContent = t4(currentLang, "Retirer ce lieu ?", "Remove location?", "¿Quitar este lugar?", "이 장소를 제거하시겠습니까?");
+        const eRmLocDesc = document.getElementById('i18n-rm-loc-desc'); if(eRmLocDesc) eRmLocDesc.textContent = t4(currentLang, "Êtes-vous sûr de vouloir retirer ce lieu de votre voyage ?", "Are you sure you want to remove this location from your trip?", "¿Seguro que quieres quitar este lugar de tu viaje?", "이 장소를 여행에서 제거하시겠습니까?");
+        const eRmLocCancel = document.getElementById('i18n-rm-loc-cancel'); if(eRmLocCancel) eRmLocCancel.textContent = t4(currentLang, "Annuler", "Cancel", "Cancelar", "취소");
+        const eRmLocConfirm = document.getElementById('i18n-rm-loc-confirm'); if(eRmLocConfirm) eRmLocConfirm.textContent = t4(currentLang, "Retirer", "Remove", "Quitar", "제거");
 
-        const eRmDayTitle = document.getElementById('i18n-rm-day-title'); if(eRmDayTitle) eRmDayTitle.textContent = isFr ? "Supprimer ce jour ?" : "Delete this day?";
-        const eRmDayDesc = document.getElementById('i18n-rm-day-desc'); if(eRmDayDesc) eRmDayDesc.textContent = isFr ? "Les lieux retourneront dans les non assignés." : "Locations will return to unassigned.";
-        const eRmDayCancel = document.getElementById('i18n-rm-day-cancel'); if(eRmDayCancel) eRmDayCancel.textContent = isFr ? "Annuler" : "Cancel";
-        const eRmDayConfirm = document.getElementById('i18n-rm-day-confirm'); if(eRmDayConfirm) eRmDayConfirm.textContent = isFr ? "Supprimer" : "Delete";
+        const eRmDayTitle = document.getElementById('i18n-rm-day-title'); if(eRmDayTitle) eRmDayTitle.textContent = t4(currentLang, "Supprimer ce jour ?", "Delete this day?", "¿Eliminar este día?", "이 날짜를 삭제하시겠습니까?");
+        const eRmDayDesc = document.getElementById('i18n-rm-day-desc'); if(eRmDayDesc) eRmDayDesc.textContent = t4(currentLang, "Les lieux retourneront dans les non assignés.", "Locations will return to unassigned.", "Los lugares volverán a la lista de no asignados.", "장소는 미지정 목록으로 돌아갑니다.");
+        const eRmDayCancel = document.getElementById('i18n-rm-day-cancel'); if(eRmDayCancel) eRmDayCancel.textContent = t4(currentLang, "Annuler", "Cancel", "Cancelar", "취소");
+        const eRmDayConfirm = document.getElementById('i18n-rm-day-confirm'); if(eRmDayConfirm) eRmDayConfirm.textContent = t4(currentLang, "Supprimer", "Delete", "Eliminar", "삭제");
 
         if(typeof window.initTrips === 'function') window.initTrips();
     }
@@ -6518,7 +6335,7 @@ window.openItineraryModal = function() {
     if (hotelLabelEl) {
         itiHomeBase = (typeof currentTrip !== 'undefined' && currentTrip && currentTrip.homeBase) || null;
         itiHomeBaseLabel = (typeof currentTrip !== 'undefined' && currentTrip && currentTrip.homeBaseLabel) || '';
-        hotelLabelEl.textContent = itiHomeBaseLabel || (currentLang === 'fr' ? 'Hôtel ou quartier' : 'Hotel or neighborhood');
+        hotelLabelEl.textContent = itiHomeBaseLabel || (t4(currentLang, 'Hôtel ou quartier', 'Hotel or neighborhood', "Hotel o barrio", "호텔 또는 지역"));
         hotelLabelEl.style.color = itiHomeBaseLabel ? '#1e293b' : '#94a3b8';
     }
     const startEl = document.getElementById('iti-start-date');
@@ -6550,14 +6367,14 @@ let itiHomeBase = null;
 let itiHomeBaseLabel = '';
 window.openItiStayEditor = function(evt) {
     window.openPlaceSearchPopup(evt, {
-        title: currentLang === 'fr' ? 'Hébergement' : 'Stay',
+        title: t4(currentLang, 'Hébergement', 'Stay', "Alojamiento", "숙소"),
         currentValue: itiHomeBaseLabel,
         onSave: (picked) => {
             itiHomeBase = picked ? { lat: picked.lat, lng: picked.lng } : null;
             itiHomeBaseLabel = picked ? picked.label : '';
             const labelEl = document.getElementById('iti-hotel-label');
             if (labelEl) {
-                labelEl.textContent = itiHomeBaseLabel || (currentLang === 'fr' ? 'Hôtel ou quartier' : 'Hotel or neighborhood');
+                labelEl.textContent = itiHomeBaseLabel || (t4(currentLang, 'Hôtel ou quartier', 'Hotel or neighborhood', "Hotel o barrio", "호텔 또는 지역"));
                 labelEl.style.color = itiHomeBaseLabel ? '#1e293b' : '#94a3b8';
             }
         }
@@ -6600,7 +6417,7 @@ function itiShortDate(iso) {
     if (!iso) return '';
     const d = new Date(iso + 'T00:00:00');
     if (isNaN(d.getTime())) return '';
-    const locale = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+    const locale = localeFor(currentLang, 'en-US');
     const wd = d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '');
     const mo = d.toLocaleDateString(locale, { month: 'short' }).replace('.', '');
     return `${wd} ${d.getDate()} ${mo}`;
@@ -6611,7 +6428,7 @@ window.updateItiDatesSummary = function() {
     const s = document.getElementById('iti-start-date')?.value;
     const e = document.getElementById('iti-end-date')?.value;
     const days = document.getElementById('iti-days')?.value || '1';
-    const dayWord = currentLang === 'fr' ? 'jour' : 'day';
+    const dayWord = t4(currentLang, 'jour', 'day', "día", "일");
     const dayLabel = `${days} ${dayWord}${Number(days) > 1 ? 's' : ''}`;
     el.textContent = (s && e) ? `${itiShortDate(s)} → ${itiShortDate(e)} · ${dayLabel}` : dayLabel;
     el.classList.remove('qaf-ph');
@@ -6622,11 +6439,13 @@ window.updateItiCatSummary = function() {
     if (!el) return;
     el.textContent = itiSelectedCategories.length
         ? itiSelectedCategories.map(getCatName).join(', ')
-        : (currentLang === 'fr' ? 'Toutes les catégories' : 'All categories');
+        : (t4(currentLang, 'Toutes les catégories', 'All categories', "Todas las categorías", "모든 카테고리"));
 };
 const ITI_PACE_LABELS = {
     en: { relaxed: 'Relaxed · 2 places a day', balanced: 'Balanced · 3 places a day', packed: 'Packed · 4 places a day' },
-    fr: { relaxed: 'Détendu · 2 lieux par jour', balanced: 'Équilibré · 3 lieux par jour', packed: 'Intense · 4 lieux par jour' }
+    fr: { relaxed: 'Détendu · 2 lieux par jour', balanced: 'Équilibré · 3 lieux par jour', packed: 'Intense · 4 lieux par jour' },
+    es: { relaxed: 'Relajado · 2 lugares al día', balanced: 'Equilibrado · 3 lugares al día', packed: 'Intenso · 4 lugares al día' },
+    ko: { relaxed: '여유롭게 · 하루 2곳', balanced: '균형있게 · 하루 3곳', packed: '알차게 · 하루 4곳' }
 };
 // Pace (demande du 25/10/2026, référence auto_itinerary_category.html) : influence combien
 // de lieux buildDayPlans() place au maximum par jour (voir son paramètre paceCap, ajouté
@@ -6725,11 +6544,11 @@ function updateItiPickerSummaries() {
     // dès l'ouverture du générateur sur map.html (TypeError sur null), cette fonction étant
     // appelée inconditionnellement par window.openItineraryModal() quelle que soit la page.
     const g = document.getElementById('iti-group-summary'), gv = document.getElementById('iti-group')?.value;
-    if (g) { g.textContent = gv || (currentLang === 'fr' ? 'Qui suivez-vous ?' : 'Who are you following?'); g.classList.toggle('qaf-ph', !gv); }
+    if (g) { g.textContent = gv || (t4(currentLang, 'Qui suivez-vous ?', 'Who are you following?', "¿A quién sigues?", "누구를 팔로우하고 있나요?")); g.classList.toggle('qaf-ph', !gv); }
     const c = document.getElementById('iti-country-summary'), cv = document.getElementById('iti-country')?.value;
-    if (c) { c.textContent = cv || (currentLang === 'fr' ? 'Où allez-vous ?' : 'Where are you going?'); c.classList.toggle('qaf-ph', !cv); }
+    if (c) { c.textContent = cv || (t4(currentLang, 'Où allez-vous ?', 'Where are you going?', "¿A dónde vas?", "어디로 가시나요?")); c.classList.toggle('qaf-ph', !cv); }
     const ci = document.getElementById('iti-city-summary'), civ = document.getElementById('iti-city')?.value;
-    if (ci) { ci.textContent = civ || (currentLang === 'fr' ? 'Toutes les villes' : 'All cities'); ci.classList.toggle('qaf-ph', !civ); }
+    if (ci) { ci.textContent = civ || (t4(currentLang, 'Toutes les villes', 'All cities', "Todas las ciudades", "모든 도시")); ci.classList.toggle('qaf-ph', !civ); }
     if (typeof window.updateItiCatSummary === 'function') window.updateItiCatSummary();
     if (typeof window.updateItiCriteriaSummary === 'function') window.updateItiCriteriaSummary();
 }
@@ -6767,24 +6586,24 @@ function itiPickerHtml() {
     // bas (document.addEventListener('click', ...), même principe que data-ntset pour
     // ntPicker()).
     if (p === 'group') {
-        title = currentLang === 'fr' ? 'Choisir un groupe' : 'Choose a group';
-        searchPh = currentLang === 'fr' ? 'Rechercher…' : 'Search…';
+        title = t4(currentLang, 'Choisir un groupe', 'Choose a group', "Elegir un grupo", "그룹 선택");
+        searchPh = t4(currentLang, 'Rechercher…', 'Search…', "Buscar…", "검색…");
         const current = document.getElementById('iti-group').value;
         const opts = ntOptions('iti-group').filter(o => o.value && o.label.toLowerCase().includes(q));
         body = opts.map(o => `<button type="button" class="qaf-li" data-itiset="group:${escapeHtml(o.value)}" aria-pressed="${current === o.value}"><span class="qaf-bigav" style="background:${groupColorFor(o.value)}">${escapeHtml(o.value.slice(0, 3).toUpperCase())}</span><span class="qaf-lt"><b>${escapeHtml(o.label)}</b></span><span class="qaf-rd"></span></button>`).join('');
     } else if (p === 'country') {
-        title = currentLang === 'fr' ? 'Choisir un pays' : 'Choose a country';
-        searchPh = currentLang === 'fr' ? 'Rechercher…' : 'Search…';
+        title = t4(currentLang, 'Choisir un pays', 'Choose a country', "Elegir un país", "국가 선택");
+        searchPh = t4(currentLang, 'Rechercher…', 'Search…', "Buscar…", "검색…");
         const current = document.getElementById('iti-country').value;
         const opts = ntOptions('iti-country').filter(o => o.value && o.label.toLowerCase().includes(q));
         body = opts.map(o => `<button type="button" class="qaf-li" data-itiset="country:${escapeHtml(o.value)}" aria-pressed="${current === o.value}"><span class="qaf-pi">${QA_IC.pin}</span><span class="qaf-lt"><b>${escapeHtml(o.label)}</b></span><span class="qaf-rd"></span></button>`).join('');
     } else if (p === 'city') {
-        title = currentLang === 'fr' ? 'Ville' : 'City';
+        title = t4(currentLang, 'Ville', 'City', "Ciudad", "도시");
         const current = document.getElementById('iti-city').value;
-        body = `<button type="button" class="qaf-li" data-itiset="city:" aria-pressed="${!current}"><span class="qaf-lt"><b>${currentLang === 'fr' ? 'Toutes les villes' : 'All cities'}</b></span><span class="qaf-rd"></span></button>` +
+        body = `<button type="button" class="qaf-li" data-itiset="city:" aria-pressed="${!current}"><span class="qaf-lt"><b>${t4(currentLang, 'Toutes les villes', 'All cities', "Todas las ciudades", "모든 도시")}</b></span><span class="qaf-rd"></span></button>` +
             ntOptions('iti-city').filter(o => o.value).map(o => `<button type="button" class="qaf-li" data-itiset="city:${escapeHtml(o.value)}" aria-pressed="${current === o.value}"><span class="qaf-pi">${QA_IC.pin}</span><span class="qaf-lt"><b>${escapeHtml(o.label)}</b></span><span class="qaf-rd"></span></button>`).join('');
     } else if (p === 'cat') {
-        title = currentLang === 'fr' ? 'Catégories' : 'Categories';
+        title = t4(currentLang, 'Catégories', 'Categories', "Categorías", "카테고리");
         const group = document.getElementById('iti-group').value;
         const cats = (filterData[group] && filterData[group].categories) ? filterData[group].categories : filterData["General"].categories;
         body = cats.map(cat => `<button type="button" class="qaf-li" data-ititogcat="${escapeHtml(cat)}" aria-pressed="${itiSelectedCategories.includes(cat)}"><span class="qaf-lt"><b>${escapeHtml(getCatName(cat))}</b></span><span class="qaf-rd"></span></button>`).join('');
@@ -6800,9 +6619,9 @@ function itiPickerHtml() {
         // besoin d'un re-rendu séparé plutôt que de construire leurs grilles ici même.
         // #iti-start-date/#iti-end-date/#iti-days restent les VRAIS champs lus par
         // generateItinerary() (inchangé) — seule la façon de les remplir change.
-        title = currentLang === 'fr' ? 'Quand ?' : 'When?';
+        title = t4(currentLang, 'Quand ?', 'When?', "¿Cuándo?", "언제?");
         const flexible = itiDateMode === 'flexible';
-        body = `<div class="nt-seg"><button type="button" data-itiact="date-specific" aria-pressed="${!flexible}">${currentLang === 'fr' ? 'Dates précises' : 'Specific dates'}</button><button type="button" data-itiact="date-flexible" aria-pressed="${flexible}">${currentLang === 'fr' ? 'Dates flexibles' : 'Flexible dates'}</button></div>`;
+        body = `<div class="nt-seg"><button type="button" data-itiact="date-specific" aria-pressed="${!flexible}">${t4(currentLang, 'Dates précises', 'Specific dates', "Fechas concretas", "정확한 날짜")}</button><button type="button" data-itiact="date-flexible" aria-pressed="${flexible}">${t4(currentLang, 'Dates flexibles', 'Flexible dates', "Fechas flexibles", "유동적인 날짜")}</button></div>`;
         if (!flexible) {
             body += `<div id="iti-date-specific-panel">
                 <div class="stp-cal-popup" id="iti-cal-popup">
@@ -6829,7 +6648,7 @@ function itiPickerHtml() {
     return `<div class="qaf-pick on"><div class="qaf-grab"></div><div class="qaf-hd"><button type="button" class="qaf-bk" data-itiact="close">${QA_IC.bk}</button><h2>${escapeHtml(title)}</h2><span style="width:34px"></span></div>
         ${searchPh ? `<label class="qaf-srch">${QA_IC.search}<input data-itiq placeholder="${escapeHtml(searchPh)}" value="${escapeHtml(itiPickQ)}"></label>` : ''}
         <div class="qaf-body">${body}</div>
-        ${hasFoot ? `<div class="qaf-foot"><button type="button" class="qaf-cta" data-itiact="close">${n ? (currentLang === 'fr' ? `Terminé · ${n} sélectionnée${n > 1 ? 's' : ''}` : `Done · ${n} selected`) : (currentLang === 'fr' ? 'Terminé' : 'Done')}</button></div>` : ''}
+        ${hasFoot ? `<div class="qaf-foot"><button type="button" class="qaf-cta" data-itiact="close">${n ? t4(currentLang, `Terminé · ${n} sélectionnée${n > 1 ? 's' : ''}`, `Done · ${n} selected`, `Hecho · ${n} seleccionada${n > 1 ? 's' : ''}`, `완료 · ${n}개 선택됨`) : (t4(currentLang, 'Terminé', 'Done', "Hecho", "완료"))}</button></div>` : ''}
     </div>`;
 }
 function renderItiPicker() {
@@ -6928,7 +6747,7 @@ window.updateItiCity = function() {
     let locs = availableLocs;
     if(country) locs = locs.filter(l => l.country === country);
 
-    citySel.innerHTML = `<option value="">${currentLang === 'fr' ? 'Toutes les villes (Optionnel)' : 'All Cities (Optional)'}</option>`;
+    citySel.innerHTML = `<option value="">${t4(currentLang, 'Toutes les villes (Optionnel)', 'All Cities (Optional)', "Todas las ciudades (Opcional)", "모든 도시 (선택 사항)")}</option>`;
     const cities = [...new Set(locs.map(l => l.city))].filter(Boolean).sort();
     cities.forEach(c => citySel.innerHTML += `<option value="${c}">${c}</option>`);
 }
@@ -8496,8 +8315,8 @@ window.renderTripDayPills = function() {
     if (!wrap || !currentTrip) return;
     const dayCount = currentTrip.days.length;
     if (tripMapSelectedDay >= dayCount) tripMapSelectedDay = -1;
-    const allLabel = currentLang === 'fr' ? 'Tous' : 'All';
-    const dayLabel = currentLang === 'fr' ? 'Jour' : 'Day';
+    const allLabel = t4(currentLang, 'Tous', 'All', "Todos", "전체");
+    const dayLabel = t4(currentLang, 'Jour', 'Day', "Día", "일차");
     let html = `<button type="button" class="trip-day-pill" aria-pressed="${tripMapSelectedDay < 0}" onclick="window.selectTripMapDay(-1)">${allLabel}<b>${dayCount}</b></button>`;
     for (let i = 0; i < dayCount; i++) {
         const color = TRIP_DAY_COLORS[i % TRIP_DAY_COLORS.length];
@@ -8509,8 +8328,8 @@ window.renderTripDayPills = function() {
 window.renderTripDaySummary = function() {
     const wrap = document.getElementById('trip-day-summary');
     if (!wrap || !currentTrip) return;
-    const dayLabel = currentLang === 'fr' ? 'Jour' : 'Day';
-    const noPlacesLabel = currentLang === 'fr' ? 'Aucun lieu pour le moment' : 'No places yet';
+    const dayLabel = t4(currentLang, 'Jour', 'Day', "Día", "일차");
+    const noPlacesLabel = t4(currentLang, 'Aucun lieu pour le moment', 'No places yet', "Aún no hay lugares", "아직 장소가 없습니다");
     let rows = '';
     currentTrip.days.forEach((dayIds, i) => {
         if (tripMapSelectedDay >= 0 && tripMapSelectedDay !== i) return;
@@ -8522,7 +8341,7 @@ window.renderTripDaySummary = function() {
         const route = names.length ? names.join(' → ') : noPlacesLabel;
         rows += `<div class="trip-day-summary-row"><span class="trip-day-summary-dot" style="background:${color}"></span><span class="trip-day-summary-label">${dayLabel} ${i + 1}</span><span class="trip-day-summary-route">${escapeHtml(route)}</span></div>`;
     });
-    wrap.innerHTML = rows || `<div class="trip-day-summary-row"><span class="trip-day-summary-route">${currentLang === 'fr' ? 'Aucun jour pour le moment.' : 'No days yet.'}</span></div>`;
+    wrap.innerHTML = rows || `<div class="trip-day-summary-row"><span class="trip-day-summary-route">${t4(currentLang, 'Aucun jour pour le moment.', 'No days yet.', "Aún no hay días.", "아직 일정이 없습니다.")}</span></div>`;
 };
 
 window.selectTripMapDay = function(idx) {
@@ -8597,8 +8416,8 @@ function loadTripOptions() {
     
     select.innerHTML = '';
     const trips = getMyTripsList();
-    const noTripTxt = currentLang === 'fr' ? "Un jour / Pas de voyage prévu" : "Someday / no trip yet";
-    const newTripTxt = currentLang === 'fr' ? "+ Créer un nouveau voyage..." : "+ Create a new trip...";
+    const noTripTxt = t4(currentLang, "Un jour / Pas de voyage prévu", "Someday / no trip yet", "Algún día / Sin viaje aún", "언젠가 / 아직 여행 없음");
+    const newTripTxt = t4(currentLang, "+ Créer un nouveau voyage...", "+ Create a new trip...", "+ Crear un nuevo viaje...", "+ 새 여행 만들기...");
     
     select.innerHTML = `<option value="none">${noTripTxt}</option>`;
     trips.forEach(t => {
@@ -8616,9 +8435,9 @@ function populateTripSelectOptions(selectedTripId) {
     const select = document.getElementById('trip-select');
     if (!select) return;
     const trips = getMyTripsList();
-    select.innerHTML = `<option value="none">${currentLang === 'fr' ? "Un jour / Pas de voyage prévu" : "Someday / no trip yet"}</option>`;
+    select.innerHTML = `<option value="none">${t4(currentLang, "Un jour / Pas de voyage prévu", "Someday / no trip yet", "Algún día / Sin viaje aún", "언젠가 / 아직 여행 없음")}</option>`;
     trips.forEach(tr => { select.innerHTML += `<option value="${tr.id}">${tr.name}</option>`; });
-    select.innerHTML += `<option value="new">${currentLang === 'fr' ? "+ Créer un nouveau voyage..." : "+ Create a new trip..."}</option>`;
+    select.innerHTML += `<option value="new">${t4(currentLang, "+ Créer un nouveau voyage...", "+ Create a new trip...", "+ Crear un nuevo viaje...", "+ 새 여행 만들기...")}</option>`;
     if (selectedTripId && select.querySelector(`option[value="${selectedTripId}"]`)) {
         select.value = selectedTripId;
     } else {
@@ -8679,7 +8498,7 @@ window.createTrip = function() {
 
     let label = name;
     if (start) {
-        const langCode = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+        const langCode = localeFor(currentLang, 'en-US');
         const fmt = (m) => { const [y,mo] = m.split('-'); return new Date(y, mo-1).toLocaleDateString(langCode,{month:'short', year:'numeric'}); };
         label += ` (${fmt(start)}${end && end !== start ? ' – ' + fmt(end) : ''})`;
     }
@@ -8894,7 +8713,7 @@ function findNearbyOrAreaVisitorContent() {
     const bounds = map.getBounds();
     const visibleLocs = currentFilteredLocations.filter(l => bounds.contains([l.lat, l.lng]));
     if (!visibleLocs.length) {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? 'Aucun lieu visible sur cette portion de carte.' : 'No locations visible in this part of the map.');
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, 'Aucun lieu visible sur cette portion de carte.', 'No locations visible in this part of the map.', "No hay lugares visibles en esta parte del mapa.", "지도의 이 영역에는 표시할 장소가 없습니다."));
         return;
     }
     // "Proche d'un lieu en particulier" : distance à l'écran (pixels), pas en degrés de
@@ -8917,13 +8736,13 @@ function findNearbyOrAreaVisitorContent() {
     visibleLocs.forEach(l => { if (l.country) countryCounts[l.country] = (countryCounts[l.country] || 0) + 1; });
     const topCountry = Object.keys(countryCounts).sort((a, b) => countryCounts[b] - countryCounts[a])[0];
     if (!topCountry) {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? 'Aucun lieu visible sur cette portion de carte.' : 'No locations visible in this part of the map.');
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, 'Aucun lieu visible sur cette portion de carte.', 'No locations visible in this part of the map.', "No hay lugares visibles en esta parte del mapa.", "지도의 이 영역에는 표시할 장소가 없습니다."));
         return;
     }
     const countryLocs = visibleLocs.filter(l => l.country === topCountry);
     const hasAnyPost = countryLocs.some(l => window.getLocPosts(l.id).length > 0);
     if (!hasAnyPost) {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? `Pas encore de photo de visiteur publiée en ${topCountry}.` : `No visitor photos published in ${topCountry} yet.`);
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, `Pas encore de photo de visiteur publiée en ${topCountry}.`, `No visitor photos published in ${topCountry} yet.`, `Aún no hay fotos de visitantes publicadas en ${topCountry}.`, `${topCountry}에 아직 게시된 방문자 사진이 없습니다.`));
         return;
     }
     openAreaVisitorsDrawer(topCountry, countryLocs);
@@ -9116,15 +8935,15 @@ function renderChevronPostFeed(list) {
                 btn.type = 'button';
                 btn.className = 'fpf-link danger';
                 btn.style.marginTop = '10px';
-                btn.textContent = currentLang === 'fr' ? 'Supprimer (admin)' : 'Delete (admin)';
+                btn.textContent = t4(currentLang, 'Supprimer (admin)', 'Delete (admin)', "Eliminar (admin)", "삭제 (관리자)");
                 btn.onclick = async () => {
-                    const msg = currentLang === 'fr' ? 'Supprimer définitivement cette publication ?' : 'Permanently delete this post?';
+                    const msg = t4(currentLang, 'Supprimer définitivement cette publication ?', 'Permanently delete this post?', "¿Eliminar esta publicación de forma permanente?", "이 게시물을 영구적으로 삭제하시겠습니까?");
                     if (!confirm(msg)) return;
                     const result = p.standalone
                         ? await window.adminDeleteProfilePhoto(p.uid, p.id)
                         : await window.adminDeleteLocationReview(list[i].locId, p.uid);
                     if (result && result.success) { window.closeChevronPostFeed(); window.closeLocVisitorsDrawer(); }
-                    else alert(currentLang === 'fr' ? 'Suppression impossible.' : 'Could not delete this post.');
+                    else alert(t4(currentLang, 'Suppression impossible.', 'Could not delete this post.', "No se pudo eliminar esta publicación.", "게시물을 삭제할 수 없습니다."));
                 };
                 body.appendChild(btn);
             });
@@ -9148,7 +8967,7 @@ window.closeChevronPostFeed = function() {
 
 function openLocVisitorsDrawer(loc) {
     const posts = window.getLocPosts(loc.id);
-    const title = (currentLang === 'fr' ? 'Photos des visiteurs — ' : 'Visitor photos — ') + loc.name;
+    const title = (t4(currentLang, 'Photos des visiteurs — ', 'Visitor photos — ', "Fotos de visitantes — ", "방문자 사진 — ")) + loc.name;
     renderVisitorsDrawerContent(title, posts.map(post => ({ post, locId: loc.id })));
 }
 
@@ -9162,7 +8981,7 @@ function openAreaVisitorsDrawer(countryName, locs) {
         window.getLocPosts(loc.id).forEach(post => postsWithLoc.push({ post, locId: loc.id }));
     });
     postsWithLoc.sort((a, b) => (b.post.updatedAt || 0) - (a.post.updatedAt || 0));
-    const title = (currentLang === 'fr' ? 'Publications — ' : 'Posts — ') + countryName;
+    const title = (t4(currentLang, 'Publications — ', 'Posts — ', "Publicaciones — ", "게시물 — ")) + countryName;
     renderVisitorsDrawerContent(title, postsWithLoc);
 }
 window.closeLocVisitorsDrawer = function () {
@@ -11947,9 +11766,7 @@ if (memoryPhotoInput) {
         } catch (err) {
             console.warn('Import de la photo échoué :', err);
             pendingMemoryPhoto = null;
-            alert(currentLang === 'fr'
-                ? "Impossible d'importer cette photo. Essayez un autre fichier (format JPEG/PNG)."
-                : "Couldn't import this photo. Try a different file (JPEG/PNG format).");
+            alert(t4(currentLang, "Impossible d'importer cette photo. Essayez un autre fichier (format JPEG/PNG).", "Couldn't import this photo. Try a different file (JPEG/PNG format).", "No se pudo importar esta foto. Prueba con otro archivo (formato JPEG/PNG).", "이 사진을 가져올 수 없습니다. 다른 파일(JPEG/PNG 형식)로 시도해주세요."));
         }
         e.target.value = '';
     });
@@ -12071,9 +11888,7 @@ if(saveMemoryBtn) {
                 ratingDeltaResult = await applyCommunityRatingDelta(currentLocationIdForMemory, buildRatingDeltas(visitData, false, oldVisit));
             }
             if (ratingDeltaResult && ratingDeltaResult.success === false) {
-                alert(currentLang === 'fr'
-                    ? "Votre visite a bien été enregistrée, mais la note communautaire n'a pas pu être sauvegardée (problème de connexion ou de configuration). Réessayez plus tard."
-                    : "Your visit was saved, but the community rating couldn't be saved (connection or configuration issue). Please try again later.");
+                alert(t4(currentLang, "Votre visite a bien été enregistrée, mais la note communautaire n'a pas pu être sauvegardée (problème de connexion ou de configuration). Réessayez plus tard.", "Your visit was saved, but the community rating couldn't be saved (connection or configuration issue). Please try again later.", "Tu visita se guardó correctamente, pero no se pudo guardar la valoración de la comunidad (problema de conexión o configuración). Inténtalo de nuevo más tarde.", "방문 기록은 저장되었지만, 커뮤니티 평점은 저장하지 못했습니다 (연결 또는 설정 문제). 나중에 다시 시도해주세요."));
             }
 
             localStorage.setItem('visitedLocs', JSON.stringify(list));
@@ -12096,9 +11911,7 @@ if(saveMemoryBtn) {
                     // "rendre public" restait cochée dans l'interface comme si tout
                     // s'était bien passé, alors que rien n'était réellement publié.
                     if (publishResult && !publishResult.success) {
-                        alert(currentLang === 'fr'
-                            ? "Votre visite a bien été enregistrée, mais la publication de l'avis public a échoué (problème de connexion ou de configuration). Réessayez plus tard."
-                            : "Your visit was saved, but publishing the public review failed (connection or configuration issue). Please try again later.");
+                        alert(t4(currentLang, "Votre visite a bien été enregistrée, mais la publication de l'avis public a échoué (problème de connexion ou de configuration). Réessayez plus tard.", "Your visit was saved, but publishing the public review failed (connection or configuration issue). Please try again later.", "Tu visita se guardó correctamente, pero no se pudo publicar la reseña pública (problema de conexión o configuración). Inténtalo de nuevo más tarde.", "방문 기록은 저장되었지만, 공개 후기 게시에 실패했습니다 (연결 또는 설정 문제). 나중에 다시 시도해주세요."));
                     }
                 }
             } else if (typeof window.deleteLocationReview === 'function') {
@@ -12152,7 +11965,7 @@ window.renderVisitsList = function(visits) {
         if (v.date) {
             const d = new Date(v.date);
             if (!isNaN(d.getTime())) {
-                formattedDate = d.toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+                formattedDate = d.toLocaleDateString(localeFor(currentLang, 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
             }
         }
 
@@ -12162,9 +11975,9 @@ window.renderVisitsList = function(visits) {
         // bas (loadLocationReviews(), notesHtml = r.notes ? ... : ''), qui n'affichait déjà
         // rien du tout dans ce cas.
         const notesHtml = v.notes ? `<div class="memory-notes">"${v.notes}"</div>` : '';
-        const editLabel = currentLang === 'fr' ? 'Modifier' : 'Edit memory';
-        const deleteLabel = currentLang === 'fr' ? 'Supprimer cette visite' : 'Delete this visit';
-        const publicLabel = currentLang === 'fr' ? 'Publique' : 'Public';
+        const editLabel = t4(currentLang, 'Modifier', 'Edit memory', "Editar", "수정");
+        const deleteLabel = t4(currentLang, 'Supprimer cette visite', 'Delete this visit', "Eliminar esta visita", "이 방문 기록 삭제");
+        const publicLabel = t4(currentLang, 'Publique', 'Public', "Pública", "공개");
         const photoHtml = v.photo ? `<img src="${v.photo}" style="width:100%; max-height:160px; object-fit:cover; border-radius:8px; margin-top:10px; display:block;">` : '';
         const publicBadgeHtml = v.isPublic ? `<span style="display:inline-block; margin-left:8px; font-size:9.5px; font-weight:700; color:#10b981; background:#10b98118; padding:2px 8px; border-radius:100px; vertical-align:middle;">${publicLabel}</span>` : '';
 
@@ -12175,7 +11988,7 @@ window.renderVisitsList = function(visits) {
             <div class="delete-memory-btn" data-idx="${v.__idx}" title="${deleteLabel}" style="position:absolute; top:10px; right:10px; width:22px; height:22px; border-radius:50%; background:#f1f5f9; color:#94a3b8; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; line-height:1; font-weight:700;">&times;</div>
             <div class="memory-card-header">
                 <div class="stars" style="pointer-events:none;">${starsHtml}</div>
-                <div class="memory-date">${formattedDate || (currentLang === 'fr' ? 'Date inconnue' : 'Unknown date')}${publicBadgeHtml}</div>
+                <div class="memory-date">${formattedDate || (t4(currentLang, 'Date inconnue', 'Unknown date', "Fecha desconocida", "알 수 없는 날짜"))}${publicBadgeHtml}</div>
             </div>
             ${dimensionRow(t('foodQualityRating'), v.ratingFood)}
             ${dimensionRow(t('valueForMoneyRating'), v.ratingValue)}
@@ -12203,11 +12016,11 @@ function ensureDeleteVisitModal() {
     modal.style.zIndex = '10500';
     modal.innerHTML = `
         <div class="modal-content" style="max-width:380px; text-align:center;">
-            <h3 style="margin-bottom:10px; color:#212832;" id="delete-visit-title">${currentLang === 'fr' ? 'Supprimer cette visite ?' : 'Delete this visit?'}</h3>
-            <p style="font-size:13px; color:#64748b; margin-bottom:20px;" id="delete-visit-desc">${currentLang === 'fr' ? 'Cette action est définitive et ne peut pas être annulée.' : 'This action is permanent and cannot be undone.'}</p>
+            <h3 style="margin-bottom:10px; color:#212832;" id="delete-visit-title">${t4(currentLang, 'Supprimer cette visite ?', 'Delete this visit?', "¿Eliminar esta visita?", "이 방문 기록을 삭제하시겠습니까?")}</h3>
+            <p style="font-size:13px; color:#64748b; margin-bottom:20px;" id="delete-visit-desc">${t4(currentLang, 'Cette action est définitive et ne peut pas être annulée.', 'This action is permanent and cannot be undone.', "Esta acción es permanente y no se puede deshacer.", "이 작업은 되돌릴 수 없습니다.")}</p>
             <div style="display:flex; gap:10px;">
-                <button class="gen-btn ghost" style="flex:1; justify-content:center;" id="delete-visit-cancel">${currentLang === 'fr' ? 'Annuler' : 'Cancel'}</button>
-                <button class="gen-btn" style="background:#ef4444; border-color:#ef4444; flex:1; justify-content:center;" id="delete-visit-confirm">${currentLang === 'fr' ? 'Supprimer' : 'Delete'}</button>
+                <button class="gen-btn ghost" style="flex:1; justify-content:center;" id="delete-visit-cancel">${t4(currentLang, 'Annuler', 'Cancel', "Cancelar", "취소")}</button>
+                <button class="gen-btn" style="background:#ef4444; border-color:#ef4444; flex:1; justify-content:center;" id="delete-visit-confirm">${t4(currentLang, 'Supprimer', 'Delete', "Eliminar", "삭제")}</button>
             </div>
         </div>`;
     document.body.appendChild(modal);
@@ -12221,8 +12034,8 @@ window.confirmDeleteVisit = function(idx) {
     const modal = ensureDeleteVisitModal();
     const titleEl = document.getElementById('delete-visit-title');
     const descEl = document.getElementById('delete-visit-desc');
-    if (titleEl) titleEl.textContent = currentLang === 'fr' ? 'Supprimer cette visite ?' : 'Delete this visit?';
-    if (descEl) descEl.textContent = currentLang === 'fr' ? 'Cette action est définitive et ne peut pas être annulée.' : 'This action is permanent and cannot be undone.';
+    if (titleEl) titleEl.textContent = t4(currentLang, 'Supprimer cette visite ?', 'Delete this visit?', "¿Eliminar esta visita?", "이 방문 기록을 삭제하시겠습니까?");
+    if (descEl) descEl.textContent = t4(currentLang, 'Cette action est définitive et ne peut pas être annulée.', 'This action is permanent and cannot be undone.', "Esta acción es permanente y no se puede deshacer.", "이 작업은 되돌릴 수 없습니다.");
     const confirmBtn = document.getElementById('delete-visit-confirm');
     confirmBtn.onclick = () => { window.deleteVisit(idx); modal.classList.add('hidden'); };
     modal.classList.remove('hidden');
@@ -12350,7 +12163,7 @@ window.loadLocationReviews = async function(locationId) {
                 <div style="display:flex; align-items:center; gap:10px;">
                     ${avatarHtml}
                     <div style="flex:1;">
-                        <div style="font-size:12.5px; font-weight:700; color:#212832;">${r.userName || (currentLang === 'fr' ? 'ARMY' : 'ARMY')}</div>
+                        <div style="font-size:12.5px; font-weight:700; color:#212832;">${r.userName || (t4(currentLang, 'ARMY', 'ARMY', "ARMY", "ARMY"))}</div>
                         <div class="stars" style="pointer-events:none; margin-top:2px;">${starsHtml}</div>
                         ${reviewDimensionRow(t('foodQualityRating'), r.ratingFood)}
                         ${reviewDimensionRow(t('valueForMoneyRating'), r.ratingValue)}
@@ -12415,9 +12228,7 @@ window.postQuickReview = async function() {
             locationName: quickReviewLoc ? quickReviewLoc.name : null, category: quickReviewLoc ? quickReviewLoc.category : null
         });
         if (publishResult && !publishResult.success) {
-            alert(currentLang === 'fr'
-                ? "Votre visite a bien été enregistrée, mais la publication de l'avis public a échoué (problème de connexion ou de configuration). Réessayez plus tard."
-                : "Your visit was saved, but publishing the public review failed (connection or configuration issue). Please try again later.");
+            alert(t4(currentLang, "Votre visite a bien été enregistrée, mais la publication de l'avis public a échoué (problème de connexion ou de configuration). Réessayez plus tard.", "Your visit was saved, but publishing the public review failed (connection or configuration issue). Please try again later.", "Tu visita se guardó correctamente, pero no se pudo publicar la reseña pública (problema de conexión o configuración). Inténtalo de nuevo más tarde.", "방문 기록은 저장되었지만, 공개 후기 게시에 실패했습니다 (연결 또는 설정 문제). 나중에 다시 시도해주세요."));
         }
     }
 
@@ -12817,7 +12628,7 @@ window.openLocModal = function(id, postContext, navCtx) {
                 }
                 btn.classList.remove('hidden');
                 btn.onclick = async () => {
-                    const msg = currentLang === 'fr' ? 'Supprimer définitivement cette publication ?' : 'Permanently delete this post?';
+                    const msg = t4(currentLang, 'Supprimer définitivement cette publication ?', 'Permanently delete this post?', "¿Eliminar esta publicación de forma permanente?", "이 게시물을 영구적으로 삭제하시겠습니까?");
                     if (!confirm(msg)) return;
                     const result = postContext.photoId
                         ? await window.adminDeleteProfilePhoto(postContext.uid, postContext.photoId)
@@ -12826,7 +12637,7 @@ window.openLocModal = function(id, postContext, navCtx) {
                         window.closeLocModal();
                         window.location.reload();
                     } else {
-                        alert(currentLang === 'fr' ? 'Suppression impossible.' : 'Could not delete this post.');
+                        alert(t4(currentLang, 'Suppression impossible.', 'Could not delete this post.', "No se pudo eliminar esta publicación.", "게시물을 삭제할 수 없습니다."));
                     }
                 };
             });
@@ -12855,25 +12666,25 @@ window.openLocModal = function(id, postContext, navCtx) {
             const visitLines = [];
             if (postContext.date) {
                 const d = new Date(postContext.date + 'T00:00:00');
-                const dateLabel = isNaN(d) ? postContext.date : d.toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' });
-                visitLines.push(`<b>${currentLang === 'fr' ? 'Visité le' : 'Visited on'}:</b> ${escapeHtml(dateLabel)}`);
+                const dateLabel = isNaN(d) ? postContext.date : d.toLocaleDateString(localeFor(currentLang, 'en-US'), { day: 'numeric', month: 'short', year: 'numeric' });
+                visitLines.push(`<b>${t4(currentLang, 'Visité le', 'Visited on', "Visitado el", "방문일")}:</b> ${escapeHtml(dateLabel)}`);
             }
             const names = (Array.isArray(postContext.taggedFriends) ? postContext.taggedFriends : [])
                 .map(f => (f && typeof f === 'object') ? f.username : '').filter(Boolean);
             if (names.length) {
-                visitLines.push(`<b>${currentLang === 'fr' ? 'Avec' : 'With'}:</b> ${names.map(escapeHtml).join(', ')}`);
+                visitLines.push(`<b>${t4(currentLang, 'Avec', 'With', "Con", "함께한 사람")}:</b> ${names.map(escapeHtml).join(', ')}`);
             }
             modalMetaBox.innerHTML = visitLines.join('<br>');
             modalMetaBox.classList.toggle('hidden', visitLines.length === 0);
         } else {
             modalMetaBox.classList.remove('hidden');
             modalMetaBox.innerHTML = `
-                <b>${currentLang === 'fr' ? 'Groupe' : 'Group'}:</b> ${loc.group}<br>
-                <b>${currentLang === 'fr' ? 'Membre(s)' : 'Members'}:</b> ${loc.member === "All" ? "All" : loc.member}<br>
-                <b>${currentLang === 'fr' ? 'Pays' : 'Country'}:</b> ${loc.country}<br>
-                <b>${currentLang === 'fr' ? 'Ville' : 'City'}:</b> ${loc.city}<br>
-                <b>${currentLang === 'fr' ? 'Adresse' : 'Address'}:</b> ${loc.address || '—'}<br>
-                <b>${currentLang === 'fr' ? 'Date' : 'Date'}:</b> ${loc.year || '—'}
+                <b>${t4(currentLang, 'Groupe', 'Group', "Grupo", "그룹")}:</b> ${loc.group}<br>
+                <b>${t4(currentLang, 'Membre(s)', 'Members', "Miembro(s)", "멤버")}:</b> ${loc.member === "All" ? "All" : loc.member}<br>
+                <b>${t4(currentLang, 'Pays', 'Country', "País", "국가")}:</b> ${loc.country}<br>
+                <b>${t4(currentLang, 'Ville', 'City', "Ciudad", "도시")}:</b> ${loc.city}<br>
+                <b>${t4(currentLang, 'Adresse', 'Address', "Dirección", "주소")}:</b> ${loc.address || '—'}<br>
+                <b>${t4(currentLang, 'Date', 'Date', "Fecha", "날짜")}:</b> ${loc.year || '—'}
             `;
         }
     }
@@ -13097,15 +12908,15 @@ function estimateTransitLeg(fromLoc, toLoc) {
     const isFr = currentLang === 'fr';
     let mode, minMinutes, maxMinutes;
     if (distKm < 1) {
-        mode = isFr ? 'À pied' : 'On foot';
+        mode = t4(currentLang, 'À pied', 'On foot', "A pie", "도보");
         minMinutes = Math.max(3, Math.round(distKm / 5.5 * 60));
         maxMinutes = Math.max(minMinutes + 5, Math.round(distKm / 3.5 * 60));
     } else if (distKm < 8) {
-        mode = isFr ? 'Métro / bus' : 'Subway / bus';
+        mode = t4(currentLang, 'Métro / bus', 'Subway / bus', "Metro / autobús", "지하철 / 버스");
         minMinutes = 12 + Math.round(distKm / 25 * 60);
         maxMinutes = 18 + Math.round(distKm / 15 * 60);
     } else {
-        mode = isFr ? 'Taxi ou métro' : 'Taxi or subway';
+        mode = t4(currentLang, 'Taxi ou métro', 'Taxi or subway', "Taxi o metro", "택시 또는 지하철");
         minMinutes = 15 + Math.round(distKm / 35 * 60);
         maxMinutes = 25 + Math.round(distKm / 20 * 60);
     }
@@ -13375,7 +13186,9 @@ window.generateItinerary = function() {
 
     const ITI_TXT_DICT = {
         en: { day: "Day", lunchBreak: "Lunch break (~1h)", mapBtn: "Open Route in Google Maps", cancel: "Cancel", export: "Export PDF", save: "Save Trip", notAllFit: "location(s) couldn't fit in this schedule (opening hours / time) and were left out — this is just an example itinerary, feel free to adjust it.", resultTitle: "Your new itinerary", criteria: "Criteria", addSelected: "Add selected places", addAll: "Add all", replace: "Replace my plan" },
-        fr: { day: "Jour", lunchBreak: "Pause déjeuner (~1h)", mapBtn: "Ouvrir l'itinéraire sur Google Maps", cancel: "Annuler", export: "Exporter en PDF", save: "Sauvegarder", notAllFit: "lieu(x) n'ont pas pu tenir dans ce planning (horaires d'ouverture / temps) et ont été laissés de côté — ceci reste un exemple d'itinéraire, libre à vous de l'ajuster.", resultTitle: "Votre nouvel itinéraire", criteria: "Critères", addSelected: "Ajouter les lieux sélectionnés", addAll: "Tout ajouter", replace: "Remplacer mon plan" }
+        fr: { day: "Jour", lunchBreak: "Pause déjeuner (~1h)", mapBtn: "Ouvrir l'itinéraire sur Google Maps", cancel: "Annuler", export: "Exporter en PDF", save: "Sauvegarder", notAllFit: "lieu(x) n'ont pas pu tenir dans ce planning (horaires d'ouverture / temps) et ont été laissés de côté — ceci reste un exemple d'itinéraire, libre à vous de l'ajuster.", resultTitle: "Votre nouvel itinéraire", criteria: "Critères", addSelected: "Ajouter les lieux sélectionnés", addAll: "Tout ajouter", replace: "Remplacer mon plan" },
+        es: { day: "Día", lunchBreak: "Pausa para comer (~1h)", mapBtn: "Abrir ruta en Google Maps", cancel: "Cancelar", export: "Exportar PDF", save: "Guardar viaje", notAllFit: "lugar(es) no cupieron en este horario (horario de apertura / tiempo) y se dejaron fuera — esto es solo un itinerario de ejemplo, siéntete libre de ajustarlo.", resultTitle: "Tu nuevo itinerario", criteria: "Criterios", addSelected: "Añadir lugares seleccionados", addAll: "Añadir todos", replace: "Reemplazar mi plan" },
+        ko: { day: "일차", lunchBreak: "점심 시간 (~1시간)", mapBtn: "구글 지도에서 경로 열기", cancel: "취소", export: "PDF로 내보내기", save: "여행 저장", notAllFit: "일부 장소가 일정에 포함되지 못했습니다 (운영시간/시간 제약) — 이것은 예시 일정이니 자유롭게 조정하세요.", resultTitle: "새로운 일정", criteria: "기준", addSelected: "선택한 장소 추가", addAll: "전체 추가", replace: "내 일정 교체" }
     };
     const txt = ITI_TXT_DICT[currentLang] || ITI_TXT_DICT.en;
     const resultTitleEl = document.getElementById('iti-result-title');
@@ -13395,9 +13208,9 @@ window.generateItinerary = function() {
     // à la place.
     const tripLocIdSet = (isTripsPage && currentTrip && Array.isArray(currentTrip.days))
         ? new Set(currentTrip.days.flat().map(String)) : new Set();
-    const dupLabel = currentLang === 'fr' ? 'Déjà dans votre voyage' : 'In your plan';
-    const selectDayLabel = currentLang === 'fr' ? 'Sélectionner le jour' : 'Select day';
-    const deselectDayLabel = currentLang === 'fr' ? 'Désélectionner le jour' : 'Deselect day';
+    const dupLabel = t4(currentLang, 'Déjà dans votre voyage', 'In your plan', "Ya está en tu viaje", "이미 여행에 포함됨");
+    const selectDayLabel = t4(currentLang, 'Sélectionner le jour', 'Select day', "Seleccionar el día", "일차 선택");
+    const deselectDayLabel = t4(currentLang, 'Désélectionner le jour', 'Deselect day', "Deseleccionar el día", "일차 선택 해제");
 
     dayPlans.forEach((items, i) => {
         const dayLocs = items.map(it => it.loc);
@@ -13601,8 +13414,8 @@ window.toggleItiDayAll = function(dayIdx, btn) {
     boxes.forEach(b => { b.checked = !allChecked; });
     const isFr = currentLang === 'fr';
     btn.textContent = allChecked
-        ? (isFr ? 'Sélectionner le jour' : 'Select day')
-        : (isFr ? 'Désélectionner le jour' : 'Deselect day');
+        ? (t4(currentLang, 'Sélectionner le jour', 'Select day', "Seleccionar el día", "일차 선택"))
+        : (t4(currentLang, 'Désélectionner le jour', 'Deselect day', "Deseleccionar el día", "일차 선택 해제"));
 };
 
 // BUG corrigé (demande répétée du 24/10/2026, référence auto_itinerary_final.html —
@@ -13616,13 +13429,11 @@ window.applyGeneratedItinerary = function(mode) {
     if (!currentGeneratedItinerary || !currentGeneratedItinerary.length) return;
 
     if (mode === 'selected' && !document.querySelector('.iti-loc-checkbox:checked')) {
-        alert(currentLang === 'fr' ? 'Sélectionnez au moins un lieu.' : 'Select at least one place.');
+        alert(t4(currentLang, 'Sélectionnez au moins un lieu.', 'Select at least one place.', "Selecciona al menos un lugar.", "최소 한 곳의 장소를 선택해주세요."));
         return;
     }
     if (mode === 'replace') {
-        const msg = currentLang === 'fr'
-            ? 'Remplacer tout votre plan actuel par ce nouvel itinéraire ?'
-            : 'Replace your entire current plan with this new itinerary?';
+        const msg = t4(currentLang, 'Remplacer tout votre plan actuel par ce nouvel itinéraire ?', 'Replace your entire current plan with this new itinerary?', "¿Reemplazar todo tu plan actual por este nuevo itinerario?", "현재 일정 전체를 이 새 일정으로 교체하시겠습니까?");
         if (!confirm(msg)) return;
     }
 
@@ -13700,7 +13511,7 @@ window.toggleItiCriteria = function() {
 function itiDaysLabel(days) {
     const n = parseInt(days, 10) || 0;
     if (!n) return '';
-    const word = currentLang === 'fr' ? (n > 1 ? 'jours' : 'jour') : (n > 1 ? 'days' : 'day');
+    const word = t4(currentLang, (n > 1 ? 'jours' : 'jour'), (n > 1 ? 'days' : 'day'), (n > 1 ? 'días' : 'día'), '일');
     return `${n} ${word}`;
 }
 window.updateItiCriteriaSummary = function() {
@@ -13717,13 +13528,13 @@ window.saveItineraryToTrips = async function() {
     const country = document.getElementById('iti-country').value;
     const daysCount = parseInt(document.getElementById('iti-days').value);
     const newTripId = 'trip-' + Date.now();
-    const tripName = `${country} Trip (${daysCount} ${currentLang === 'fr' ? 'Jours' : 'Days'})`;
+    const tripName = `${country} Trip (${daysCount} ${t4(currentLang, 'Jours', 'Days', "Días", "일")})`;
 
     let newTrip = {
         id: newTripId,
         name: tripName,
         dateType: 'duration',
-        duration: daysCount + (currentLang === 'fr' ? ' Jours' : ' Days'),
+        duration: daysCount + (t4(currentLang, ' Jours', ' Days', " Días", " 일")),
         days: []
     };
 
@@ -13772,7 +13583,7 @@ window.exportItineraryPDF = function() {
     const saveBtn = document.getElementById('save-trip-btn');
     if(!daysListEl) return;
     if(typeof html2pdf === 'undefined') {
-        alert(currentLang === 'fr' ? "L'export PDF n'a pas pu se charger. Vérifiez votre connexion et réessayez." : 'The PDF export library failed to load. Check your connection and try again.');
+        alert(t4(currentLang, "L'export PDF n'a pas pu se charger. Vérifiez votre connexion et réessayez.", 'The PDF export library failed to load. Check your connection and try again.', "No se pudo cargar la función de exportar a PDF. Comprueba tu conexión e inténtalo de nuevo.", "PDF 내보내기 기능을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도해주세요."));
         return;
     }
     if(btn) btn.style.display = 'none';
@@ -13797,7 +13608,7 @@ window.exportItineraryPDF = function() {
     // plus simple et le plus éprouvé de cette librairie (from(string) plutôt que
     // from(élémentDuDOMVivant)), sans aucune des sources de blocage ci-dessus.
     const isFr = currentLang === 'fr';
-    const title = isFr ? 'Mon itinéraire Screen To Street' : 'My Screen To Street itinerary';
+    const title = t4(currentLang, 'Mon itinéraire Screen To Street', 'My Screen To Street itinerary', "Mi itinerario de Screen To Street", "내 Screen To Street 일정");
     const exportHtml = `
         <div style="font-family:'Poppins',Arial,sans-serif; background:#fff; color:#212832; padding:6px; width:700px;">
             <div style="font-size:20px; font-weight:700; margin-bottom:4px;">${title}</div>
@@ -13810,7 +13621,7 @@ window.exportItineraryPDF = function() {
         .catch((err) => {
             console.error('Export PDF failed:', err);
             restore();
-            alert(currentLang === 'fr' ? "L'export PDF a échoué. Réessayez." : 'PDF export failed. Please try again.');
+            alert(t4(currentLang, "L'export PDF a échoué. Réessayez.", 'PDF export failed. Please try again.', "La exportación a PDF ha fallado. Inténtalo de nuevo.", "PDF 내보내기에 실패했습니다. 다시 시도해주세요."));
         });
 };
 
@@ -13917,7 +13728,7 @@ function ensureMyLocationHeadingListener() {
 
 window.locateMyPosition = function() {
     if (!map || !navigator.geolocation) {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? "La géolocalisation n'est pas disponible sur cet appareil." : 'Geolocation is not available on this device.');
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, "La géolocalisation n'est pas disponible sur cet appareil.", 'Geolocation is not available on this device.', "La geolocalización no está disponible en este dispositivo.", "이 기기에서는 위치 정보를 사용할 수 없습니다."));
         return;
     }
     ensureMyLocationHeadingListener();
@@ -13941,8 +13752,8 @@ window.locateMyPosition = function() {
             console.warn('Géolocalisation refusée/échouée :', err);
             const isFr = currentLang === 'fr';
             const msg = err.code === err.PERMISSION_DENIED
-                ? (isFr ? "Localisation refusée. Autorisez-la dans les réglages de votre navigateur pour voir votre position." : 'Location access denied. Enable it in your browser settings to see your position.')
-                : (isFr ? "Impossible d'obtenir votre position pour le moment." : "Couldn't get your position right now.");
+                ? (t4(currentLang, "Localisation refusée. Autorisez-la dans les réglages de votre navigateur pour voir votre position.", 'Location access denied. Enable it in your browser settings to see your position.', "Acceso a la ubicación denegado. Actívalo en los ajustes de tu navegador para ver tu posición.", "위치 접근이 거부되었습니다. 위치를 보려면 브라우저 설정에서 허용해주세요."))
+                : (t4(currentLang, "Impossible d'obtenir votre position pour le moment.", "Couldn't get your position right now.", "No se pudo obtener tu ubicación en este momento.", "지금은 위치를 가져올 수 없습니다."));
             if (typeof window.showSimpleToast === 'function') window.showSimpleToast(msg, { isError: true });
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -14066,8 +13877,8 @@ const MONTHLY_MISSIONS = {
     10: { // novembre (Date#getMonth() est 0-indexé : 10 = novembre)
         need: 3,
         pred: l => l.category === 'Cafe',
-        name: isFr => isFr ? 'Mission du mois' : 'Monthly Mission',
-        desc: isFr => isFr ? '3 cafés visités en novembre.' : '3 cafés visited in November.'
+        name: isFr => t4(currentLang, 'Mission du mois', 'Monthly Mission', "Misión del mes", "이달의 미션"),
+        desc: isFr => t4(currentLang, '3 cafés visités en novembre.', '3 cafés visited in November.', "3 cafeterías visitadas en noviembre.", "11월에 카페 3곳 방문하기.")
     }
 };
 function _challengeMemberList(member) {
@@ -14090,7 +13901,7 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
     const placesFor = pred => withPlaces ? allLocs.filter(pred).map(l => ({ id: String(l.id), name: l.name, group: l.group, lat: l.lat, lng: l.lng, visited: unlockedIds.has(String(l.id)), photo: l.img || '' })) : undefined;
     const push = (category, obj) => challenges.push(Object.assign({ category }, obj));
 
-    push('lieux', { id: 'first', name: isFr ? 'Premier pas' : 'First step', desc: isFr ? 'Visiter ton tout premier lieu.' : 'Visit your very first place.', need: 1, done: Math.min(1, unlockedIds.size), icon: 'pin', places: placesFor(() => true) });
+    push('lieux', { id: 'first', name: t4(currentLang, 'Premier pas', 'First step', "Primer paso", "첫 걸음"), desc: t4(currentLang, 'Visiter ton tout premier lieu.', 'Visit your very first place.', "Visita tu primer lugar.", "첫 번째 장소 방문하기."), need: 1, done: Math.min(1, unlockedIds.size), icon: 'pin', places: placesFor(() => true) });
     const catCounts = {};
     allLocs.forEach(l => { if (l.category) catCounts[l.category] = (catCounts[l.category] || 0) + 1; });
     const topCats = Object.keys(catCounts).filter(cat => catCounts[cat] >= 3).sort((a, b) => catCounts[b] - catCounts[a]).slice(0, 5);
@@ -14099,7 +13910,7 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
         push('lieux', {
             id: 'cat-' + cat.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
             name: cat,
-            desc: (isFr ? `Visiter ${target} lieux de l'émission ` : `Visit ${target} places from `) + cat + '.',
+            desc: t4(currentLang, `Visiter ${target} lieux de l'émission `, `Visit ${target} places from `, `Visitar ${target} lugares de la serie `, `${target}개 장소 방문 — 프로그램: `) + cat + '.',
             need: target,
             done: Math.min(doneCountFor(l => l.category === cat), target),
             icon: CATEGORY_ICON[cat] || 'pin',
@@ -14111,31 +13922,31 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
     const foodiePred = l => l.category === 'Restaurant' || l.category === 'Restaurants';
     if (allLocs.some(foodiePred)) {
         const target = Math.min(3, allLocs.filter(foodiePred).length);
-        push('lieux', { id: 'foodie', name: 'Foodie', desc: isFr ? `Visiter ${target} restaurants visités par des idols.` : `Visit ${target} restaurants idols have visited.`, need: target, done: Math.min(doneCountFor(foodiePred), target), icon: 'cup', places: placesFor(foodiePred) });
+        push('lieux', { id: 'foodie', name: 'Foodie', desc: t4(currentLang, `Visiter ${target} restaurants visités par des idols.`, `Visit ${target} restaurants idols have visited.`, `Visitar ${target} restaurantes que han visitado los idols.`, `아이돌이 방문한 레스토랑 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(foodiePred), target), icon: 'cup', places: placesFor(foodiePred) });
     }
     const cafePred = l => l.category === 'Cafe';
     if (allLocs.some(cafePred)) {
         const target = Math.min(5, allLocs.filter(cafePred).length);
-        push('lieux', { id: 'cafe-hopper', name: 'Café Hopper', desc: isFr ? `Visiter ${target} cafés de la carte.` : `Visit ${target} cafés on the map.`, need: target, done: Math.min(doneCountFor(cafePred), target), icon: 'cup', places: placesFor(cafePred) });
+        push('lieux', { id: 'cafe-hopper', name: 'Café Hopper', desc: t4(currentLang, `Visiter ${target} cafés de la carte.`, `Visit ${target} cafés on the map.`, `Visitar ${target} cafeterías del mapa.`, `지도에 있는 카페 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(cafePred), target), icon: 'cup', places: placesFor(cafePred) });
     }
     const shoppingPred = l => l.category === 'Fashion' || l.category === 'Pop-up Store';
     if (allLocs.some(shoppingPred)) {
         const target = Math.min(3, allLocs.filter(shoppingPred).length);
-        push('lieux', { id: 'shopping-spree', name: 'Shopping Spree', desc: isFr ? `Visiter ${target} boutiques ou rues commerçantes.` : `Visit ${target} shops or shopping streets.`, need: target, done: Math.min(doneCountFor(shoppingPred), target), icon: 'bag', places: placesFor(shoppingPred) });
+        push('lieux', { id: 'shopping-spree', name: 'Shopping Spree', desc: t4(currentLang, `Visiter ${target} boutiques ou rues commerçantes.`, `Visit ${target} shops or shopping streets.`, `Visitar ${target} tiendas o calles comerciales.`, `상점이나 쇼핑거리 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(shoppingPred), target), icon: 'bag', places: placesFor(shoppingPred) });
     }
     const varietyPred = l => l.category === 'Run BTS';
     if (allLocs.some(varietyPred)) {
         const target = Math.min(3, allLocs.filter(varietyPred).length);
-        push('lieux', { id: 'variety-show', name: 'Variety Show', desc: isFr ? `Visiter ${target} lieux de tournage d'émissions (Run BTS, Going Seventeen…).` : `Visit ${target} variety-show filming locations (Run BTS, Going Seventeen…).`, need: target, done: Math.min(doneCountFor(varietyPred), target), icon: 'cam', places: placesFor(varietyPred) });
+        push('lieux', { id: 'variety-show', name: 'Variety Show', desc: t4(currentLang, `Visiter ${target} lieux de tournage d'émissions (Run BTS, Going Seventeen…).`, `Visit ${target} variety-show filming locations (Run BTS, Going Seventeen…).`, `Visitar ${target} lugares de rodaje de programas (Run BTS, Going Seventeen…).`, `예능 프로그램 촬영 장소 ${target}곳 방문하기 (달려라 방탄, 고잉 세븐틴 등).`), need: target, done: Math.min(doneCountFor(varietyPred), target), icon: 'cam', places: placesFor(varietyPred) });
     }
     const albumPred = l => l.category === 'Photoshoot Location';
     if (allLocs.some(albumPred)) {
         const target = Math.min(2, allLocs.filter(albumPred).length);
-        push('lieux', { id: 'album-cover', name: 'Album Cover', desc: isFr ? `Visiter ${target} lieux de pochettes ou de photos d'album.` : `Visit ${target} album cover or photoshoot locations.`, need: target, done: Math.min(doneCountFor(albumPred), target), icon: 'cam', places: placesFor(albumPred) });
+        push('lieux', { id: 'album-cover', name: 'Album Cover', desc: t4(currentLang, `Visiter ${target} lieux de pochettes ou de photos d'album.`, `Visit ${target} album cover or photoshoot locations.`, `Visitar ${target} lugares de portadas o fotos de álbum.`, `앨범 커버나 화보 촬영지 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(albumPred), target), icon: 'cam', places: placesFor(albumPred) });
     }
     const agencyPred = l => AGENCY_NAME_RE.test(l.name || '');
     if (allLocs.some(agencyPred)) {
-        push('lieux', { id: 'agency-tour', name: 'Agency Tour', desc: isFr ? "Visiter 3 bâtiments d'agences (HYBE, YG, JYP, SM)." : 'Visit 3 agency buildings (HYBE, YG, JYP, SM).', need: 3, done: Math.min(doneCountFor(agencyPred), 3), icon: 'tower', places: placesFor(agencyPred) });
+        push('lieux', { id: 'agency-tour', name: 'Agency Tour', desc: t4(currentLang, "Visiter 3 bâtiments d'agences (HYBE, YG, JYP, SM).", 'Visit 3 agency buildings (HYBE, YG, JYP, SM).', "Visita 3 sedes de agencias (HYBE, YG, JYP, SM).", "3개 기획사 건물 방문하기 (HYBE, YG, JYP, SM)."), need: 3, done: Math.min(doneCountFor(agencyPred), 3), icon: 'tower', places: placesFor(agencyPred) });
     }
 
     // ----- Artistes -----
@@ -14149,8 +13960,8 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
         const target = Math.min(5, groupCounts[g]);
         push('artistes', {
             id: 'group-' + g.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-            name: (isFr ? 'Fan de ' : 'Fan of ') + g,
-            desc: (isFr ? `Visiter ${target} lieux liés à ` : `Visit ${target} places linked to `) + g + '.',
+            name: (t4(currentLang, 'Fan de ', 'Fan of ', "Fan de ", " 팬")) + g,
+            desc: t4(currentLang, `Visiter ${target} lieux liés à `, `Visit ${target} places linked to `, `Visitar ${target} lugares relacionados con `, `${target}개 장소 방문 — 그룹: `) + g + '.',
             need: target,
             done: Math.min(doneCountFor(l => l.group === g), target),
             icon: 'heart',
@@ -14167,12 +13978,12 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
     if (biasMember) {
         const target = Math.min(3, memberLocs[biasMember].length);
         const biasPred = l => memberLocs[biasMember].indexOf(l) !== -1;
-        push('artistes', { id: 'bias-hunter', name: 'Bias Hunter', desc: isFr ? `Visiter ${target} lieux liés à ${biasMember}.` : `Visit ${target} places linked to ${biasMember}.`, need: target, done: Math.min(doneCountFor(biasPred), target), icon: 'heart', places: placesFor(biasPred) });
+        push('artistes', { id: 'bias-hunter', name: 'Bias Hunter', desc: t4(currentLang, `Visiter ${target} lieux liés à ${biasMember}.`, `Visit ${target} places linked to ${biasMember}.`, `Visitar ${target} lugares relacionados con ${biasMember}.`, `${biasMember}와(과) 관련된 장소 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(biasPred), target), icon: 'heart', places: placesFor(biasPred) });
     }
     const distinctGroups = new Set(allLocs.map(l => l.group).filter(Boolean));
     if (distinctGroups.size >= 3) {
         const visitedGroups = new Set(allLocs.filter(l => unlockedIds.has(String(l.id))).map(l => l.group).filter(Boolean));
-        push('artistes', { id: 'multi-stan', name: 'Multi-stan', desc: isFr ? 'Visiter des lieux de 3 groupes différents.' : 'Visit places from 3 different groups.', need: 3, done: Math.min(visitedGroups.size, 3), icon: 'crown', places: placesFor(() => true) });
+        push('artistes', { id: 'multi-stan', name: 'Multi-stan', desc: t4(currentLang, 'Visiter des lieux de 3 groupes différents.', 'Visit places from 3 different groups.', "Visita lugares de 3 grupos diferentes.", "서로 다른 그룹의 장소 3곳 방문하기."), need: 3, done: Math.min(visitedGroups.size, 3), icon: 'crown', places: placesFor(() => true) });
     }
 
     // ----- Voyage -----
@@ -14182,7 +13993,7 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
         const visitedCityCounts = {};
         allLocs.filter(l => unlockedIds.has(String(l.id)) && l.city).forEach(l => { visitedCityCounts[l.city] = (visitedCityCounts[l.city] || 0) + 1; });
         const bestCityDone = Math.max(0, ...Object.values(visitedCityCounts));
-        push('voyage', { id: 'city-explorer', name: 'City Explorer', desc: isFr ? '5 lieux dans une même ville.' : '5 places in the same city.', need: 5, done: Math.min(bestCityDone, 5), icon: 'pin', places: placesFor(() => true) });
+        push('voyage', { id: 'city-explorer', name: 'City Explorer', desc: t4(currentLang, '5 lieux dans une même ville.', '5 places in the same city.', "5 lugares en la misma ciudad.", "같은 도시에서 5곳 방문하기."), need: 5, done: Math.min(bestCityDone, 5), icon: 'pin', places: placesFor(() => true) });
     }
     // "Seoul Master" (même principe pour Busan/Tokyo/Paris…) : une entrée par ville qui
     // compte au moins 10 lieux au total sur la carte, pas une liste de villes figée à la
@@ -14190,18 +14001,18 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
     // qu'elle atteint ce seuil.
     Object.keys(cityCounts).filter(city => cityCounts[city] >= 10).forEach(city => {
         const target = Math.min(10, cityCounts[city]);
-        push('voyage', { id: 'master-' + city.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: city + ' Master', desc: isFr ? `${target} lieux à ${city}.` : `${target} places in ${city}.`, need: target, done: Math.min(doneCountFor(l => l.city === city), target), icon: 'crown', places: placesFor(l => l.city === city) });
+        push('voyage', { id: 'master-' + city.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name: city + ' Master', desc: t4(currentLang, `${target} lieux à ${city}.`, `${target} places in ${city}.`, `${target} lugares en ${city}.`, `${city}에서 ${target}곳 방문하기.`), need: target, done: Math.min(doneCountFor(l => l.city === city), target), icon: 'crown', places: placesFor(l => l.city === city) });
     });
     const offBeatenPred = l => l.city && CAPITAL_CITIES.indexOf(l.city) === -1;
     if (allLocs.some(offBeatenPred)) {
         const target = Math.min(3, allLocs.filter(offBeatenPred).length);
-        push('voyage', { id: 'off-beaten-path', name: 'Off the Beaten Path', desc: isFr ? `Visiter ${target} lieux hors des capitales (Gangneung, Wanju…).` : `Visit ${target} places off the beaten path, outside capital cities.`, need: target, done: Math.min(doneCountFor(offBeatenPred), target), icon: 'plane', places: placesFor(offBeatenPred) });
+        push('voyage', { id: 'off-beaten-path', name: 'Off the Beaten Path', desc: t4(currentLang, `Visiter ${target} lieux hors des capitales (Gangneung, Wanju…).`, `Visit ${target} places off the beaten path, outside capital cities.`, `Visitar ${target} lugares fuera de las capitales (Gangneung, Wanju…).`, `수도 밖 숨은 장소 ${target}곳 방문하기 (강릉, 완주 등).`), need: target, done: Math.min(doneCountFor(offBeatenPred), target), icon: 'plane', places: placesFor(offBeatenPred) });
     }
     const countries = new Set(allLocs.map(l => l.country).filter(Boolean));
     if (countries.size >= 3) {
         const target = Math.min(5, countries.size);
         const doneCountries = new Set(allLocs.filter(l => unlockedIds.has(String(l.id))).map(l => l.country).filter(Boolean)).size;
-        push('voyage', { id: 'globe', name: isFr ? 'Globe-trotteur' : 'Globetrotter', desc: isFr ? `Visiter des lieux dans ${target} pays différents.` : `Visit places in ${target} different countries.`, need: target, done: Math.min(doneCountries, target), icon: 'crown', places: placesFor(() => true) });
+        push('voyage', { id: 'globe', name: t4(currentLang, 'Globe-trotteur', 'Globetrotter', "Trotamundos", "글로브트로터"), desc: t4(currentLang, `Visiter des lieux dans ${target} pays différents.`, `Visit places in ${target} different countries.`, `Visitar lugares en ${target} países diferentes.`, `서로 다른 국가 ${target}곳에서 장소 방문하기.`), need: target, done: Math.min(doneCountries, target), icon: 'crown', places: placesFor(() => true) });
     }
 
     // ----- Défis qui ont besoin de plus que la seule liste des lieux débloqués (dates de
@@ -14219,7 +14030,7 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
         });
         const bestDay = Object.values(dayGroups).reduce((best, arr) => arr.length > best.length ? arr : best, []);
         push('voyage', {
-            id: 'day-tripper', name: 'Day Tripper', desc: isFr ? '4 lieux visités le même jour.' : '4 places visited on the same day.', need: 4, done: Math.min(bestDay.length, 4), icon: 'plane',
+            id: 'day-tripper', name: 'Day Tripper', desc: t4(currentLang, '4 lieux visités le même jour.', '4 places visited on the same day.', "4 lugares visitados el mismo día.", "하루에 4곳 방문하기."), need: 4, done: Math.min(bestDay.length, 4), icon: 'plane',
             places: withPlaces ? bestDay.map(idStr => byIdLoc[idStr]).filter(Boolean).map(l => ({ id: String(l.id), name: l.name, group: l.group, lat: l.lat, lng: l.lng, visited: true, photo: l.img || '' })) : undefined
         });
 
@@ -14246,19 +14057,19 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
             if (cities.size > bestTripCities) bestTripCities = cities.size;
             if (trip.owned && (trip.memberCount || 0) > bestOwnedMemberCount) bestOwnedMemberCount = trip.memberCount;
         });
-        push('voyage', { id: 'trip-completed', name: 'Trip Completed', desc: isFr ? 'Un trip du planning entièrement visité.' : 'A planned trip, fully visited.', need: 1, done: tripCompletedDone, icon: 'plane' });
-        push('voyage', { id: 'road-trip', name: 'Road Trip', desc: isFr ? "3 villes différentes au cours d'un même trip." : '3 different cities in the same trip.', need: 3, done: Math.min(bestTripCities, 3), icon: 'plane' });
-        push('communaute', { id: 'squad-goals', name: 'Squad Goals', desc: isFr ? 'Un trip partagé avec 3 amis.' : 'A trip shared with 3 friends.', need: 3, done: Math.min(bestOwnedMemberCount, 3), icon: 'heart' });
+        push('voyage', { id: 'trip-completed', name: 'Trip Completed', desc: t4(currentLang, 'Un trip du planning entièrement visité.', 'A planned trip, fully visited.', "Un viaje planificado, visitado por completo.", "계획한 여행지를 전부 방문하기."), need: 1, done: tripCompletedDone, icon: 'plane' });
+        push('voyage', { id: 'road-trip', name: 'Road Trip', desc: t4(currentLang, "3 villes différentes au cours d'un même trip.", '3 different cities in the same trip.', "3 ciudades diferentes en un mismo viaje.", "한 번의 여행에서 서로 다른 도시 3곳 방문하기."), need: 3, done: Math.min(bestTripCities, 3), icon: 'plane' });
+        push('communaute', { id: 'squad-goals', name: 'Squad Goals', desc: t4(currentLang, 'Un trip partagé avec 3 amis.', 'A trip shared with 3 friends.', "Un viaje compartido con 3 amigos.", "친구 3명과 여행 공유하기."), need: 3, done: Math.min(bestOwnedMemberCount, 3), icon: 'heart' });
     }
     if (extra && extra.feedPosts) {
         const recreateDone = extra.feedPosts.filter(p => p.standalone && p.locationId && unlockedIds.has(String(p.locationId))).length;
-        push('communaute', { id: 'recreate-the-shot', name: 'Recreate the Shot', desc: isFr ? "3 photos recréées publiées sur des lieux visités, comme Mei." : "3 recreated photos posted on places you've visited, like Mei.", need: 3, done: Math.min(recreateDone, 3), icon: 'cam' });
+        push('communaute', { id: 'recreate-the-shot', name: 'Recreate the Shot', desc: t4(currentLang, "3 photos recréées publiées sur des lieux visités, comme Mei.", "3 recreated photos posted on places you've visited, like Mei.", "3 fotos recreadas publicadas en lugares que has visitado, como Mei.", "메이처럼 방문한 장소에서 재현 사진 3장 게시하기."), need: 3, done: Math.min(recreateDone, 3), icon: 'cam' });
         const likesTotal = extra.feedPosts.reduce((sum, p) => sum + (p.likeCount || 0), 0);
-        push('communaute', { id: 'helpful-fan', name: 'Helpful Fan', desc: isFr ? '10 likes reçus sur tes photos ou tes avis.' : '10 likes received on your photos or reviews.', need: 10, done: Math.min(likesTotal, 10), icon: 'heart' });
+        push('communaute', { id: 'helpful-fan', name: 'Helpful Fan', desc: t4(currentLang, '10 likes reçus sur tes photos ou tes avis.', '10 likes received on your photos or reviews.', "10 likes recibidos en tus fotos o reseñas.", "사진이나 후기에서 좋아요 10개 받기."), need: 10, done: Math.min(likesTotal, 10), icon: 'heart' });
     }
     if (extra && Array.isArray(extra.reviewIds)) {
         const reviewDone = extra.reviewIds.filter(id => unlockedIds.has(String(id))).length;
-        push('communaute', { id: 'reviewer', name: 'Reviewer', desc: isFr ? '5 avis laissés sur des lieux visités.' : '5 reviews left on places you’ve visited.', need: 5, done: Math.min(reviewDone, 5), icon: 'star' });
+        push('communaute', { id: 'reviewer', name: 'Reviewer', desc: t4(currentLang, '5 avis laissés sur des lieux visités.', '5 reviews left on places you’ve visited.', "5 reseñas dejadas en lugares que has visitado.", "방문한 장소에 후기 5개 남기기."), need: 5, done: Math.min(reviewDone, 5), icon: 'star' });
     }
     if (extra && extra.badgesMap && extra.friendsBadges) {
         const myDayMap = {};
@@ -14270,7 +14081,7 @@ function buildRealChallenges(allLocs, unlockedIds, isFr, withPlaces, extra) {
             const friendMs = _challengeUnlockedAtMillis(friendBadges[idStr]);
             return myDayMap[idStr] && friendMs && _challengeDayKey(friendMs) === myDayMap[idStr];
         })) ? 1 : 0;
-        push('communaute', { id: 'travel-buddies', name: 'Travel Buddies', desc: isFr ? 'Un lieu visité le même jour qu’un ami.' : 'A place visited on the same day as a friend.', need: 1, done: buddyDone, icon: 'heart' });
+        push('communaute', { id: 'travel-buddies', name: 'Travel Buddies', desc: t4(currentLang, 'Un lieu visité le même jour qu’un ami.', 'A place visited on the same day as a friend.', "Un lugar visitado el mismo día que un amigo.", "친구와 같은 날 같은 장소 방문하기."), need: 1, done: buddyDone, icon: 'heart' });
     }
 
     return challenges;
@@ -14576,7 +14387,7 @@ window.openFilteredListModal = function(type) {
     content.innerHTML = '';
     
     if (type === 'locations') {
-        title.textContent = currentLang === 'fr' ? "Lieux filtrés" : "Filtered Locations";
+        title.textContent = t4(currentLang, "Lieux filtrés", "Filtered Locations", "Lugares filtrados", "필터링된 장소");
         // Sur mobile (demande du 13/09/2026), un tap sur un lieu de cette liste (ouverte
         // depuis le KPI "LOCATIONS" en haut à gauche de la carte) recentre juste la carte
         // sur son point, sans ouvrir la fiche détail — même choix que la recherche de la
@@ -14595,11 +14406,11 @@ window.openFilteredListModal = function(type) {
             `;
         });
     } else if (type === 'countries') {
-        title.textContent = currentLang === 'fr' ? "Pays filtrés" : "Filtered Countries";
+        title.textContent = t4(currentLang, "Pays filtrés", "Filtered Countries", "Países filtrados", "필터링된 국가");
         const countries = [...new Set(currentFilteredLocations.map(l => l.country))].sort();
         countries.forEach(c => {
             const count = currentFilteredLocations.filter(l => l.country === c).length;
-            const textLoc = count > 1 ? (currentLang === 'fr' ? "lieux" : "locations") : (currentLang === 'fr' ? "lieu" : "location");
+            const textLoc = count > 1 ? (t4(currentLang, "lieux", "locations", "lugares", "장소")) : (t4(currentLang, "lieu", "location", "lugar", "장소"));
             content.innerHTML += `
                 <div style="padding: 12px; background: #faf9fc; border-radius: 8px; border: 1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition: 0.2s;" onmouseover="this.style.borderColor='#D42759'" onmouseout="this.style.borderColor='#e2e8f0'" onclick="window.flyMapToCountry('${c.replace(/'/g, "\\'")}');">
                     <div style="font-weight: 700; color: #D42759; font-size:15px;">${c}</div>
@@ -14678,8 +14489,8 @@ window.refreshTripInvitesSidebar = async function() {
                     // Distingue 'permission-denied' du reste (demande du 13/09/2026), même
                     // schéma que friends.html — voir acceptTripInvite() dans firebase-init.js.
                     const msg = result.error === 'permission-denied'
-                        ? (currentLang === 'fr' ? "Erreur serveur — réessayez dans un instant, ou contactez l'administrateur si ça persiste." : 'Server error — please try again in a moment, or contact the site admin if it persists.')
-                        : (currentLang === 'fr' ? "Échec de l'acceptation. Réessayez." : 'Failed to accept. Please try again.');
+                        ? (t4(currentLang, "Erreur serveur — réessayez dans un instant, ou contactez l'administrateur si ça persiste.", 'Server error — please try again in a moment, or contact the site admin if it persists.', "Error del servidor — inténtalo de nuevo en un momento, o contacta al administrador si persiste.", "서버 오류 — 잠시 후 다시 시도하거나, 계속되면 사이트 관리자에게 문의해주세요."))
+                        : (t4(currentLang, "Échec de l'acceptation. Réessayez.", 'Failed to accept. Please try again.', "No se pudo aceptar. Inténtalo de nuevo.", "수락에 실패했습니다. 다시 시도해주세요."));
                     window.showSimpleToast(msg, { isError: true });
                 }
                 return;
@@ -14790,7 +14601,7 @@ function ensureShareTripModal() {
             </button>
             <div style="position:relative;">
                 <div class="share-trip-invite-row" style="display:flex; gap:8px; margin-top:6px;">
-                    <input id="share-trip-invite-input" autocomplete="off" placeholder="${currentLang === 'fr' ? 'Leur pseudo' : 'Their username'}" style="flex:1; min-width:0; border:1.5px solid #cbd5e1; border-radius:100px; padding:10px 14px; font-size:12px; font-family:'Poppins',sans-serif;">
+                    <input id="share-trip-invite-input" autocomplete="off" placeholder="${t4(currentLang, 'Leur pseudo', 'Their username', "Su nombre de usuario", "상대방의 사용자 이름")}" style="flex:1; min-width:0; border:1.5px solid #cbd5e1; border-radius:100px; padding:10px 14px; font-size:12px; font-family:'Poppins',sans-serif;">
                     <button id="share-trip-invite-btn" style="background:#D42759; color:#fff; border:none; border-radius:100px; padding:10px 18px; font-size:12px; font-weight:700; font-family:'Poppins',sans-serif; cursor:pointer;" data-i18n="shareTripInvite">Invite</button>
                 </div>
                 <div id="share-trip-suggestions" class="hidden" style="position:fixed; background:#fff; border:1px solid #cbd5e1; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,.12); max-height:180px; overflow-y:auto; z-index:10600;"></div>
@@ -14827,13 +14638,13 @@ window.openShareTripModal = async function(tripId, event) {
             try {
                 await navigator.clipboard.writeText(url);
                 if (labelEl) {
-                    labelEl.textContent = currentLang === 'fr' ? 'Lien copié !' : 'Link copied!';
+                    labelEl.textContent = t4(currentLang, 'Lien copié !', 'Link copied!', "¡Enlace copiado!", "링크가 복사되었습니다!");
                     setTimeout(() => { labelEl.textContent = defaultLabel; }, 1800);
                 }
             } catch (e) {
                 const errorEl = document.getElementById('share-trip-error');
                 if (errorEl) {
-                    errorEl.textContent = currentLang === 'fr' ? "Impossible de copier le lien" : "Could not copy the link";
+                    errorEl.textContent = t4(currentLang, "Impossible de copier le lien", "Could not copy the link", "No se pudo copiar el enlace", "링크를 복사할 수 없습니다");
                     errorEl.classList.remove('hidden');
                 }
             }
@@ -14919,12 +14730,12 @@ window.openShareTripModal = async function(tripId, event) {
             // (demande du 06/09/2026).
             if (errorEl) {
                 errorEl.textContent = result.error === 'not-found'
-                    ? (currentLang === 'fr' ? `Aucun compte trouvé pour le pseudo « ${username} ».` : `No account found for the username "${username}".`)
+                    ? t4(currentLang, `Aucun compte trouvé pour le pseudo « ${username} ».`, `No account found for the username "${username}".`, `No se encontró ninguna cuenta con el nombre de usuario "${username}".`, `"${username}" 사용자를 찾을 수 없습니다.`)
                     : result.error === 'already-invited' || result.error === 'already-member'
-                    ? (currentLang === 'fr' ? "Cette personne fait déjà partie du voyage ou a déjà été invitée." : 'This person is already in the trip or already invited.')
+                    ? (t4(currentLang, "Cette personne fait déjà partie du voyage ou a déjà été invitée.", 'This person is already in the trip or already invited.', "Esta persona ya forma parte del viaje o ya fue invitada.", "이 사람은 이미 여행에 참여 중이거나 초대된 상태입니다."))
                     : result.error === 'self'
-                    ? (currentLang === 'fr' ? "Vous ne pouvez pas vous inviter vous-même." : "You can't invite yourself.")
-                    : (currentLang === 'fr' ? "Échec de l'invitation. Réessayez." : 'Failed to send the invite. Please try again.');
+                    ? (t4(currentLang, "Vous ne pouvez pas vous inviter vous-même.", "You can't invite yourself.", "No puedes invitarte a ti mismo/a.", "자기 자신을 초대할 수 없습니다."))
+                    : (t4(currentLang, "Échec de l'invitation. Réessayez.", 'Failed to send the invite. Please try again.', "No se pudo enviar la invitación. Inténtalo de nuevo.", "초대를 보내지 못했습니다. 다시 시도해주세요."));
                 errorEl.classList.remove('hidden');
             }
             return;
@@ -14932,7 +14743,7 @@ window.openShareTripModal = async function(tripId, event) {
         input.value = '';
         if (suggestionsBox) { suggestionsBox.classList.add('hidden'); suggestionsBox.innerHTML = ''; }
         if (typeof window.showSimpleToast === 'function') {
-            window.showSimpleToast(currentLang === 'fr' ? `Invitation envoyée à ${username}.` : `Invite sent to ${username}.`);
+            window.showSimpleToast(t4(currentLang, `Invitation envoyée à ${username}.`, `Invite sent to ${username}.`, `Invitación enviada a ${username}.`, `${username}님에게 초대를 보냈습니다.`));
         }
         window.renderShareTripBuddies(tripId);
     };
@@ -14941,11 +14752,11 @@ window.openShareTripModal = async function(tripId, event) {
 window.renderShareTripBuddies = async function(tripId) {
     const container = document.getElementById('share-trip-buddies');
     if (!container) return;
-    container.innerHTML = `<div style="text-align:center; padding:10px 0; font-size:11px; color:#94a3b8;">${currentLang === 'fr' ? 'Chargement…' : 'Loading…'}</div>`;
+    container.innerHTML = `<div style="text-align:center; padding:10px 0; font-size:11px; color:#94a3b8;">${t4(currentLang, 'Chargement…', 'Loading…', "Cargando…", "불러오는 중…")}</div>`;
 
     const ownerInitial = (localStorage.getItem('userFirstName') || localStorage.getItem('userName') || 'U').trim().charAt(0).toUpperCase();
-    const ownerName = (localStorage.getItem('userFirstName') || localStorage.getItem('userName') || (currentLang === 'fr' ? 'Vous' : 'You')).trim();
-    const creatorLabel = currentLang === 'fr' ? 'Créateur du voyage' : 'Trip creator';
+    const ownerName = (localStorage.getItem('userFirstName') || localStorage.getItem('userName') || (t4(currentLang, 'Vous', 'You', "Tú", "나"))).trim();
+    const creatorLabel = t4(currentLang, 'Créateur du voyage', 'Trip creator', "Creador del viaje", "여행 생성자");
 
     let members = {};
     let memberNames = {};
@@ -14971,8 +14782,8 @@ window.renderShareTripBuddies = async function(tripId) {
     // Libellé de rôle explicite (pas seulement un title au survol, invisible sur mobile
     // et pas assez clair d'après le retour utilisateur) : "Editor — can add/edit places"
     // vs "Viewer — can only see the itinerary", affiché en permanence sous le nom.
-    const editorLabel = currentLang === 'fr' ? 'Éditeur — peut modifier le voyage' : 'Editor — can edit the trip';
-    const viewerLabel = currentLang === 'fr' ? 'Lecteur — peut seulement consulter' : 'Viewer — can only view';
+    const editorLabel = t4(currentLang, 'Éditeur — peut modifier le voyage', 'Editor — can edit the trip', "Editor — puede modificar el viaje", "편집자 — 여행을 수정할 수 있음");
+    const viewerLabel = t4(currentLang, 'Lecteur — peut seulement consulter', 'Viewer — can only view', "Lector — solo puede consultar", "열람자 — 보기만 가능");
     Object.keys(members).forEach(uid => {
         const role = members[uid];
         const name = memberNames[uid] || uid;
@@ -14984,12 +14795,12 @@ window.renderShareTripBuddies = async function(tripId) {
                 <div style="font-size:12px; font-weight:700; color:#212832;">${name}</div>
                 <div style="font-size:9.5px; color:#94a3b8;">${role === 'edit' ? editorLabel : viewerLabel}</div>
             </div>
-            <div class="share-role-toggle" data-uid="${uid}" data-role="${role}" title="${currentLang === 'fr' ? 'Cliquer pour basculer entre éditeur et lecteur' : 'Click to switch between editor and viewer'}" style="width:28px; height:28px; border-radius:50%; background:${role === 'edit' ? '#FCE7F0' : '#f1f5f9'}; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">${role === 'edit' ? editIconSvg : viewIconSvg}</div>
-            <div class="share-remove-btn" data-uid="${uid}" title="${currentLang === 'fr' ? 'Retirer' : 'Remove'}" style="width:20px; height:20px; border-radius:50%; color:#cbd5e1; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; flex-shrink:0;">&times;</div>
+            <div class="share-role-toggle" data-uid="${uid}" data-role="${role}" title="${t4(currentLang, 'Cliquer pour basculer entre éditeur et lecteur', 'Click to switch between editor and viewer', "Haz clic para alternar entre editor y lector", "클릭하여 편집자와 열람자 권한을 전환하세요")}" style="width:28px; height:28px; border-radius:50%; background:${role === 'edit' ? '#FCE7F0' : '#f1f5f9'}; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;">${role === 'edit' ? editIconSvg : viewIconSvg}</div>
+            <div class="share-remove-btn" data-uid="${uid}" title="${t4(currentLang, 'Retirer', 'Remove', "Quitar", "제거")}" style="width:20px; height:20px; border-radius:50%; color:#cbd5e1; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; flex-shrink:0;">&times;</div>
         </div>`;
     });
 
-    const pendingLabel = currentLang === 'fr' ? 'Invitation en attente' : 'Invite pending';
+    const pendingLabel = t4(currentLang, 'Invitation en attente', 'Invite pending', "Invitación pendiente", "초대 대기 중");
     pendingInvites.forEach(inv => {
         const initial = (inv.toUsername || '?').trim().charAt(0).toUpperCase();
         rowsHtml += `
@@ -14999,7 +14810,7 @@ window.renderShareTripBuddies = async function(tripId) {
                 <div style="font-size:12px; font-weight:700; color:#212832;">${escapeHtml(inv.toUsername || '')}</div>
                 <div style="font-size:9.5px; color:#94a3b8;">${pendingLabel}</div>
             </div>
-            <div class="share-cancel-invite-btn" data-invite-id="${inv.id}" title="${currentLang === 'fr' ? 'Annuler' : 'Cancel'}" style="width:20px; height:20px; border-radius:50%; color:#cbd5e1; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; flex-shrink:0;">&times;</div>
+            <div class="share-cancel-invite-btn" data-invite-id="${inv.id}" title="${t4(currentLang, 'Annuler', 'Cancel', "Cancelar", "취소")}" style="width:20px; height:20px; border-radius:50%; color:#cbd5e1; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; font-weight:700; flex-shrink:0;">&times;</div>
         </div>`;
     });
 
@@ -15099,10 +14910,8 @@ window.initTrips = function() {
         // Le bouton "+ New trip" de la sidebar est caché par défaut sur mobile (tiroir
         // fermé) : on duplique donc un bouton directement dans l'état vide, au premier
         // plan, pour qu'il reste cliquable sans devoir d'abord ouvrir le menu.
-        document.getElementById('empty-state').innerHTML = (currentLang === 'fr'
-            ? "Vous n'avez pas encore de voyage.<br>Cliquez sur le bouton « New trip » pour en créer un !"
-            : "You haven't created any trips yet.<br>Click the 'New trip' button to create one!")
-            + `<br><button class="gen-btn empty-state-new-trip-btn" onclick="openNewTripModal()">+ ${currentLang === 'fr' ? 'Nouveau voyage' : 'New trip'}</button>`;
+        document.getElementById('empty-state').innerHTML = (t4(currentLang, "Vous n'avez pas encore de voyage.<br>Cliquez sur le bouton « New trip » pour en créer un !", "You haven't created any trips yet.<br>Click the 'New trip' button to create one!", "Todavía no tienes ningún viaje.<br>¡Haz clic en el botón «New trip» para crear uno!", "아직 만든 여행이 없어요.<br>'New trip' 버튼을 눌러 하나 만들어보세요!"))
+            + `<br><button class="gen-btn empty-state-new-trip-btn" onclick="openNewTripModal()">+ ${t4(currentLang, 'Nouveau voyage', 'New trip', "Nuevo viaje", "새 여행")}</button>`;
         document.getElementById('empty-state').classList.remove('hidden');
         document.getElementById('trip-detail-content').style.display = 'none';
         document.getElementById('sidebar-title').textContent = `MY TRIPS (0)`;
@@ -15199,7 +15008,7 @@ window.renderTripsSidebar = function() {
 
         pill.innerHTML = `
             <div class="trip-pill-name">${t.name}</div>
-            <div class="share-trip-btn" title="${currentLang === 'fr' ? 'Partager' : 'Share'}" onclick="openShareTripModal('${t.id}', event)">
+            <div class="share-trip-btn" title="${t4(currentLang, 'Partager', 'Share', "Compartir", "공유")}" onclick="openShareTripModal('${t.id}', event)">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
             </div>
             <div class="del-trip-btn" onclick="openDeleteModal('${t.id}', event)" title="Delete trip">✕</div>
@@ -15237,14 +15046,14 @@ window.renderTripsSidebar = function() {
     // méta habituelles, pas de glisser-déposer ni de suppression (ce n'est pas notre
     // voyage) — un bouton "Quitter" remplace le bouton "Supprimer".
     sharedTripsCache.forEach(t => {
-        const roleLabel = t._myRole === 'edit' ? (currentLang === 'fr' ? 'Peut modifier' : 'Can edit') : (currentLang === 'fr' ? 'Lecture seule' : 'View only');
+        const roleLabel = t._myRole === 'edit' ? (t4(currentLang, 'Peut modifier', 'Can edit', "Puede editar", "수정 가능")) : (t4(currentLang, 'Lecture seule', 'View only', "Solo lectura", "보기 전용"));
         const pill = document.createElement('div');
         pill.className = `trip-pill trip-pill-shared ${!activeTripAccess.isOwner && currentTrip && currentTrip.id === t._sharedTripId ? 'active' : ''}`;
         pill.onclick = () => window.openSharedTrip(t._sharedTripId);
         pill.innerHTML = `
-            <div class="trip-pill-name">${escapeHtml(t.name || (currentLang === 'fr' ? 'Voyage partagé' : 'Shared trip'))}</div>
-            <div class="del-trip-btn" onclick="leaveSharedTrip('${t._sharedTripId}', event)" title="${currentLang === 'fr' ? 'Quitter ce voyage' : 'Leave this trip'}">✕</div>
-            <div class="trip-pill-meta">${currentLang === 'fr' ? 'Partagé par' : 'Shared by'} ${escapeHtml(t.ownerName || 'ARMY')} &middot; ${roleLabel}</div>
+            <div class="trip-pill-name">${escapeHtml(t.name || (t4(currentLang, 'Voyage partagé', 'Shared trip', "Viaje compartido", "공유된 여행")))}</div>
+            <div class="del-trip-btn" onclick="leaveSharedTrip('${t._sharedTripId}', event)" title="${t4(currentLang, 'Quitter ce voyage', 'Leave this trip', "Salir de este viaje", "이 여행 나가기")}">✕</div>
+            <div class="trip-pill-meta">${t4(currentLang, 'Partagé par', 'Shared by', "Compartido por", "공유한 사람")} ${escapeHtml(t.ownerName || 'ARMY')} &middot; ${roleLabel}</div>
         `;
         listContainer.appendChild(pill);
     });
@@ -15289,7 +15098,7 @@ window.populateEditTripFilters = function() {
     let baseLocs = celebLocations.filter(loc => unlockedGroups.includes(loc.group));
 
     if(groupSel.options.length <= 1) {
-        groupSel.innerHTML = `<option value="">${currentLang === 'fr' ? 'Tous les Groupes' : 'All Groups'}</option>`;
+        groupSel.innerHTML = `<option value="">${t4(currentLang, 'Tous les Groupes', 'All Groups', "Todos los Grupos", "모든 그룹")}</option>`;
         const groups = [...new Set(baseLocs.map(l => l.group))].sort();
         groups.forEach(g => groupSel.innerHTML += `<option value="${g}">${g}</option>`);
     }
@@ -15300,7 +15109,7 @@ window.populateEditTripFilters = function() {
     if(groupSel.value) locs = locs.filter(l => l.group === groupSel.value);
 
     const currentMember = currentTrip.member || "All";
-    memberSel.innerHTML = `<option value="All">${currentLang === 'fr' ? 'Tous les membres' : 'All Members'}</option>`;
+    memberSel.innerHTML = `<option value="All">${t4(currentLang, 'Tous les membres', 'All Members', "Todos los Miembros", "모든 멤버")}</option>`;
     if(groupSel.value && filterData[groupSel.value]) {
         filterData[groupSel.value].members.forEach(m => memberSel.innerHTML += `<option value="${m}">${m}</option>`);
     } else {
@@ -15310,7 +15119,7 @@ window.populateEditTripFilters = function() {
     memberSel.value = currentMember;
 
     const currentCountry = currentTrip.country || "";
-    countrySel.innerHTML = `<option value="">${currentLang === 'fr' ? 'Tous les pays' : 'All Countries'}</option>`;
+    countrySel.innerHTML = `<option value="">${t4(currentLang, 'Tous les pays', 'All Countries', "Todos los Países", "모든 국가")}</option>`;
     const countries = [...new Set(locs.map(l => l.country))].sort();
     countries.forEach(c => countrySel.innerHTML += `<option value="${c}">${c}</option>`);
     if(countries.includes(currentCountry)) countrySel.value = currentCountry;
@@ -15318,7 +15127,7 @@ window.populateEditTripFilters = function() {
     const currentCity = currentTrip.city || "";
     let cityLocs = locs;
     if(countrySel.value) cityLocs = locs.filter(l => l.country === countrySel.value);
-    citySel.innerHTML = `<option value="">${currentLang === 'fr' ? 'Toutes les villes' : 'All Cities'}</option>`;
+    citySel.innerHTML = `<option value="">${t4(currentLang, 'Toutes les villes', 'All Cities', "Todas las Ciudades", "모든 도시")}</option>`;
     const cities = [...new Set(cityLocs.map(l => l.city))].filter(Boolean).sort();
     cities.forEach(c => citySel.innerHTML += `<option value="${c}">${c}</option>`);
     if(cities.includes(currentCity)) citySel.value = currentCity;
@@ -15348,10 +15157,10 @@ function recoLabelText() {
                 .map(l => l.country))].filter(Boolean);
         }
         if (tripCountries.length === 1) {
-            return isFr ? `RECOMMANDÉ EN ${tripCountries[0].toUpperCase()}` : `RECOMMENDED IN ${tripCountries[0].toUpperCase()}`;
+            return t4(currentLang, `RECOMMANDÉ EN ${tripCountries[0].toUpperCase()}`, `RECOMMENDED IN ${tripCountries[0].toUpperCase()}`, `RECOMENDADO EN ${tripCountries[0].toUpperCase()}`, `${tripCountries[0].toUpperCase()} 추천`);
         }
     }
-    return isFr ? "RECOMMANDÉ POUR CE VOYAGE" : "RECOMMENDED FOR THIS TRIP";
+    return t4(currentLang, "RECOMMANDÉ POUR CE VOYAGE", "RECOMMENDED FOR THIS TRIP", "RECOMENDADO PARA ESTE VIAJE", "이 여행 추천");
 }
 
 // Date d'UN jour donné du voyage ("Thu 12 Nov", demande du 18/10/2026,
@@ -15369,7 +15178,7 @@ function tripDayDateLabel(dayIndex) {
     const d = new Date(currentTrip.startDate + 'T00:00:00');
     if (isNaN(d.getTime())) return '';
     d.setDate(d.getDate() + dayIndex);
-    const locale = currentLang === 'fr' ? 'fr-FR' : 'en-US';
+    const locale = localeFor(currentLang, 'en-US');
     const wd = d.toLocaleDateString(locale, { weekday: 'short' }).replace('.', '');
     const mo = d.toLocaleDateString(locale, { month: 'short' }).replace('.', '');
     return `${wd} ${d.getDate()} ${mo}`;
@@ -15460,8 +15269,8 @@ function dayEndpointRowHTML(dayIndex, role, label, dayColor, timeMinutes) {
     const timeLabel = timeMinutes != null ? formatClockMin(timeMinutes) : '';
     const editable = currentTrip.sameStartEnd === false;
     const placeholder = role === 'start'
-        ? (currentLang === 'fr' ? 'Définir le départ' : 'Set start location')
-        : (currentLang === 'fr' ? "Définir l'arrivée" : 'Set end location');
+        ? (t4(currentLang, 'Définir le départ', 'Set start location', "Definir el punto de salida", "출발지 설정"))
+        : (t4(currentLang, "Définir l'arrivée", 'Set end location', "Definir el punto de llegada", "도착지 설정"));
     return `
         <div class="day-endpoint${editable ? ' day-endpoint-editable' : ''}" data-role="${role}"${editable ? ` onclick="window.openDayEndpointEditor(event, ${dayIndex}, '${role}')"` : ''}>
             <span class="day-endpoint-badge" style="background:${badgeColor};">${escapeHtml(initial)}</span>
@@ -15507,7 +15316,7 @@ async function runPlaceSearch(query, input) {
         const results = await res.json();
         if (!input || input.value.trim() !== query) return; // la personne a continué à taper entre-temps
         if (!Array.isArray(results) || results.length === 0) {
-            resultsEl.innerHTML = `<div class="place-search-empty">${currentLang === 'fr' ? 'Aucun résultat' : 'No results'}</div>`;
+            resultsEl.innerHTML = `<div class="place-search-empty">${t4(currentLang, 'Aucun résultat', 'No results', "Sin resultados", "결과 없음")}</div>`;
             return;
         }
         resultsEl.innerHTML = results.map((r, i) => `<div class="place-search-option" data-idx="${i}">${escapeHtml(r.display_name)}</div>`).join('');
@@ -15541,9 +15350,9 @@ window.openPlaceSearchPopup = function(evt, { title, currentValue, onSave }) {
     const popup = ensurePlaceSearchPopupEl();
     popup.innerHTML = `
         <div class="place-search-title">${escapeHtml(title)}</div>
-        <input type="text" id="place-search-input" value="${currentValue ? escapeHtml(currentValue) : ''}" placeholder="${currentLang === 'fr' ? 'Rechercher un lieu...' : 'Search a place...'}" autocomplete="off">
+        <input type="text" id="place-search-input" value="${currentValue ? escapeHtml(currentValue) : ''}" placeholder="${t4(currentLang, 'Rechercher un lieu...', 'Search a place...', "Buscar un lugar...", "장소 검색...")}" autocomplete="off">
         <div id="place-search-results"></div>
-        <button type="button" id="place-search-save-btn">${currentLang === 'fr' ? 'Enregistrer' : 'Save'}</button>
+        <button type="button" id="place-search-save-btn">${t4(currentLang, 'Enregistrer', 'Save', "Guardar", "저장")}</button>
     `;
     // BUG corrigé (demande du 23/10/2026, "je ne peux pas sélectionner le lieu") : .place-
     // search-popup est en `position: fixed` (voir trips.html) — positionné donc par rapport
@@ -15590,7 +15399,7 @@ window.openPlaceSearchPopup = function(evt, { title, currentValue, onSave }) {
             : await geocodeAddress(query);
         if (!result) {
             btn.disabled = false; btn.textContent = originalLabel;
-            alert(currentLang === 'fr' ? "Lieu introuvable — vérifiez l'orthographe et réessayez." : "Couldn't find that place — check the spelling and try again.");
+            alert(t4(currentLang, "Lieu introuvable — vérifiez l'orthographe et réessayez.", "Couldn't find that place — check the spelling and try again.", "No se encontró ese lugar — comprueba la ortografía e inténtalo de nuevo.", "해당 장소를 찾을 수 없습니다 — 철자를 확인하고 다시 시도해주세요."));
             return;
         }
         popup.classList.add('hidden');
@@ -15610,7 +15419,7 @@ window.openDayEndpointEditor = function(evt, dayIndex, role) {
     const endpoints = tripDayEndpoints(dayIndex);
     const currentLabel = role === 'start' ? endpoints.startLabel : endpoints.endLabel;
     window.openPlaceSearchPopup(evt, {
-        title: role === 'start' ? (currentLang === 'fr' ? 'Lieu de départ' : 'Start location') : (currentLang === 'fr' ? "Lieu d'arrivée" : 'End location'),
+        title: role === 'start' ? (t4(currentLang, 'Lieu de départ', 'Start location', "Punto de salida", "출발지")) : (t4(currentLang, "Lieu d'arrivée", 'End location', "Punto de llegada", "도착지")),
         currentValue: currentLabel,
         onSave: (picked) => {
             if (!currentTrip.dayStartEnd) currentTrip.dayStartEnd = [];
@@ -15692,7 +15501,7 @@ let seSessionToken = null;
 async function seGoogleSearch(query, biasCenter) {
     const { AutocompleteSuggestion, AutocompleteSessionToken } = await google.maps.importLibrary("places");
     if (!seSessionToken) seSessionToken = new AutocompleteSessionToken();
-    const req = { input: query, sessionToken: seSessionToken, language: currentLang === 'fr' ? 'fr' : 'en' };
+    const req = { input: query, sessionToken: seSessionToken, language: ({ fr: 'fr', es: 'es', ko: 'ko' }[currentLang] || 'en') };
     if (biasCenter) req.locationBias = { center: biasCenter, radius: 30000 };
     const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
     return (suggestions || []).filter(s => s.placePrediction).slice(0, 5).map(s => {
@@ -15809,30 +15618,30 @@ function seSuggestionsHTML() {
         const recent = (currentTrip.recentPlaces || []).slice(0, 3);
         let html = `<button type="button" class="se-si" data-se-use-current>
             <span class="se-si-ic se-si-ic-loc">${SE_IC.loc}</span>
-            <span class="se-si-t"><b>${currentLang === 'fr' ? 'Utiliser ma position actuelle' : 'Use my current location'}</b><small>${currentLang === 'fr' ? 'Géolocalisation du navigateur' : "Uses your browser's location"}</small></span>
+            <span class="se-si-t"><b>${t4(currentLang, 'Utiliser ma position actuelle', 'Use my current location', "Usar mi ubicación actual", "내 현재 위치 사용")}</b><small>${t4(currentLang, 'Géolocalisation du navigateur', "Uses your browser's location", "Usa la ubicación de tu navegador", "브라우저 위치 정보 사용")}</small></span>
         </button>`;
         if (stay && stay.name) {
-            html += `<div class="se-sgh">${currentLang === 'fr' ? 'VOTRE HÉBERGEMENT' : 'YOUR STAY'}</div>` + seRowHTML({ id: 'stay', name: stay.name, address: stay.address, type: 'stay', lat: stay.lat, lng: stay.lng }, '');
+            html += `<div class="se-sgh">${t4(currentLang, 'VOTRE HÉBERGEMENT', 'YOUR STAY', "TU ALOJAMIENTO", "숙소")}</div>` + seRowHTML({ id: 'stay', name: stay.name, address: stay.address, type: 'stay', lat: stay.lat, lng: stay.lng }, '');
         }
         if (recent.length) {
-            html += `<div class="se-sgh">${currentLang === 'fr' ? 'RÉCENTS' : 'RECENT'}</div>` + recent.map((p, i) => seRowHTML({ id: 'recent-' + i, name: p.name, address: p.address, type: 'recent', lat: p.lat, lng: p.lng }, '')).join('');
+            html += `<div class="se-sgh">${t4(currentLang, 'RÉCENTS', 'RECENT', "RECIENTES", "최근")}</div>` + recent.map((p, i) => seRowHTML({ id: 'recent-' + i, name: p.name, address: p.address, type: 'recent', lat: p.lat, lng: p.lng }, '')).join('');
         }
         return html;
     }
-    if (st.loading) return `<div class="se-ld"><span class="se-spin"></span>${currentLang === 'fr' ? 'Recherche de lieux…' : 'Searching places…'}</div>`;
-    if (st.error) return `<div class="se-empty">${currentLang === 'fr' ? "Impossible de contacter le service de recherche pour l'instant — vérifiez l'adresse puis réessayez." : "Couldn't reach the search service right now — check the address and try again."}</div>`;
-    if (!st.results || !st.results.length) return `<div class="se-empty">${currentLang === 'fr' ? 'Aucun lieu trouvé.' : 'No place found.'}</div>`;
+    if (st.loading) return `<div class="se-ld"><span class="se-spin"></span>${t4(currentLang, 'Recherche de lieux…', 'Searching places…', "Buscando lugares…", "장소 검색 중…")}</div>`;
+    if (st.error) return `<div class="se-empty">${t4(currentLang, "Impossible de contacter le service de recherche pour l'instant — vérifiez l'adresse puis réessayez.", "Couldn't reach the search service right now — check the address and try again.", "No se pudo contactar con el servicio de búsqueda en este momento — comprueba la dirección e inténtalo de nuevo.", "지금은 검색 서비스에 연결할 수 없습니다 — 주소를 확인하고 다시 시도해주세요.")}</div>`;
+    if (!st.results || !st.results.length) return `<div class="se-empty">${t4(currentLang, 'Aucun lieu trouvé.', 'No place found.', "No se encontró ningún lugar.", "장소를 찾을 수 없습니다.")}</div>`;
     seState.pool = {};
     st.results.forEach(p => { seState.pool[p.id] = p; });
-    return st.results.map(p => seRowHTML(p, st.query)).join('') + (st.source === 'google' ? `<div class="se-pw">${currentLang === 'fr' ? 'propulsé par' : 'powered by'} <b>Google</b></div>` : '');
+    return st.results.map(p => seRowHTML(p, st.query)).join('') + (st.source === 'google' ? `<div class="se-pw">${t4(currentLang, 'propulsé par', 'powered by', "con la tecnología de", "제공")} <b>Google</b></div>` : '');
 }
 
 function seRender() {
     const el = ensureSeOverlayEl();
     const st = seState;
     const title = st.role === 'start'
-        ? (currentLang === 'fr' ? 'Où partez-vous ?' : 'Where do you start?')
-        : (currentLang === 'fr' ? 'Où finissez-vous la journée ?' : 'Where do you end the day?');
+        ? (t4(currentLang, 'Où partez-vous ?', 'Where do you start?', "¿Desde dónde sales?", "어디서 출발하시나요?"))
+        : (t4(currentLang, 'Où finissez-vous la journée ?', 'Where do you end the day?', "¿Dónde terminas el día?", "하루를 어디서 마무리하시나요?"));
     el.innerHTML = `
         <div class="se-full">
             <div class="se-fh">
@@ -15841,7 +15650,7 @@ function seRender() {
             </div>
             <div class="se-sbox">
                 <span class="se-sbox-ic">${SE_IC.srch}</span>
-                <input type="text" id="se-search-input" placeholder="${currentLang === 'fr' ? 'Adresse, hôtel, gare…' : 'Address, hotel, station…'}" value="${escapeHtml(st.query || '')}" autocomplete="off">
+                <input type="text" id="se-search-input" placeholder="${t4(currentLang, 'Adresse, hôtel, gare…', 'Address, hotel, station…', "Dirección, hotel, estación…", "주소, 호텔, 역…")}" value="${escapeHtml(st.query || '')}" autocomplete="off">
                 <button type="button" class="se-sbox-clr" data-se-clear>${SE_IC.xc}</button>
             </div>
             <div class="se-fsc"><div id="se-suggestions">${seSuggestionsHTML()}</div></div>
@@ -15876,7 +15685,7 @@ async function seRunSearch(query) {
 // visible plutôt qu'un échec silencieux si l'accès est refusé.
 async function seUseCurrentLocation() {
     if (!navigator.geolocation) {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? "La géolocalisation n'est pas disponible sur cet appareil." : 'Geolocation is not available on this device.', { isError: true });
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, "La géolocalisation n'est pas disponible sur cet appareil.", 'Geolocation is not available on this device.', "La geolocalización no está disponible en este dispositivo.", "이 기기에서는 위치 정보를 사용할 수 없습니다."), { isError: true });
         return;
     }
     navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -15894,9 +15703,9 @@ async function seUseCurrentLocation() {
                 if (res.ok) { const data = await res.json(); address = data && data.display_name || ''; }
             }
         } catch (e) { console.warn('Géocodage inverse échoué :', e); }
-        seSavePlace({ name: currentLang === 'fr' ? 'Position actuelle' : 'Current location', address: address || '', lat, lng });
+        seSavePlace({ name: t4(currentLang, 'Position actuelle', 'Current location', "Ubicación actual", "현재 위치"), address: address || '', lat, lng });
     }, () => {
-        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(currentLang === 'fr' ? "Accès à la position refusé — autorisez la géolocalisation ou choisissez une adresse." : 'Location access denied — allow geolocation or pick an address instead.', { isError: true });
+        if (typeof window.showSimpleToast === 'function') window.showSimpleToast(t4(currentLang, "Accès à la position refusé — autorisez la géolocalisation ou choisissez une adresse.", 'Location access denied — allow geolocation or pick an address instead.', "Acceso a la ubicación denegado — permite la geolocalización o elige una dirección.", "위치 접근이 거부되었습니다 — 위치 정보를 허용하거나 주소를 직접 선택해주세요."), { isError: true });
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
@@ -15923,7 +15732,7 @@ function seSavePlace(place) {
     window.saveTrip();
     window.renderTrip();
     if (typeof window.showSimpleToast === 'function') {
-        const roleLabel = role === 'start' ? (currentLang === 'fr' ? 'Départ' : 'Start') : (currentLang === 'fr' ? 'Arrivée' : 'End');
+        const roleLabel = role === 'start' ? (t4(currentLang, 'Départ', 'Start', "Salida", "출발")) : (t4(currentLang, 'Arrivée', 'End', "Llegada", "도착"));
         window.showSimpleToast(`${roleLabel} · ${place.name} ✓`);
     }
 }
@@ -16001,7 +15810,9 @@ window.openSeSearch = function(evt, role) {
 // reste réellement À L'INTÉRIEUR de la ligne (pause déjeuner, avertissement horaire).
 const TRIPS_TXT_DICT = {
     en: { lunchBreak: "Lunch break (~1h)" },
-    fr: { lunchBreak: "Pause déjeuner (~1h)" }
+    fr: { lunchBreak: "Pause déjeuner (~1h)" },
+    es: { lunchBreak: "Pausa para comer (~1h)" },
+    ko: { lunchBreak: "점심 시간 (~1시간)" }
 };
 function renderDayLocExtrasHTML(it, dayColor) {
     const txt = TRIPS_TXT_DICT[currentLang] || TRIPS_TXT_DICT.en;
@@ -16074,7 +15885,7 @@ window.refreshDayTimelines = function() {
                 durRowEl.className = 'day-loc-duration-row';
                 rowEl.appendChild(durRowEl);
             }
-            durRowEl.innerHTML = `<button type="button" class="day-loc-duration-chip" data-locid="${escapeHtml(String(it.loc.id))}" data-arrival="${it.arrival}" data-visit="${it.visitMinutes}" onclick="event.stopPropagation(); window.openTimeAtSheet(this);">${TIME_AT_CLOCK_ICON}<span>${formatDurationMin(it.visitMinutes)}</span></button><span class="day-loc-duration-until">${currentLang === 'fr' ? 'jusqu’à' : 'until'} ${formatClockMin(it.departure)}</span>`;
+            durRowEl.innerHTML = `<button type="button" class="day-loc-duration-chip" data-locid="${escapeHtml(String(it.loc.id))}" data-arrival="${it.arrival}" data-visit="${it.visitMinutes}" onclick="event.stopPropagation(); window.openTimeAtSheet(this);">${TIME_AT_CLOCK_ICON}<span>${formatDurationMin(it.visitMinutes)}</span></button><span class="day-loc-duration-until">${t4(currentLang, 'jusqu’à', 'until', "hasta", "까지")} ${formatClockMin(it.departure)}</span>`;
             if (idx > 0 && it.leg) {
                 const mins = Math.round((it.leg.minMinutes + it.leg.maxMinutes) / 2);
                 rowEl.insertAdjacentElement('beforebegin', elFromHTML(`<div class="day-loc-leg">${transitIconFor(it.leg)} ${transitLegLabel(it.leg, mins)}</div>`));
@@ -16132,8 +15943,8 @@ window.openTimeAtSheet = function(btn) {
     timeAtOpenArrival = Number(btn.dataset.arrival) || 0;
     const visitMinutes = Number(btn.dataset.visit) || 45;
     const isFr = currentLang === 'fr';
-    document.getElementById('time-at-title').textContent = `${isFr ? 'Temps à' : 'Time at'} ${loc.name}`;
-    document.getElementById('time-at-subtitle').textContent = `${loc.category || ''} · ${isFr ? 'arrivée' : 'arrive'} ${formatClockMin(timeAtOpenArrival)}`;
+    document.getElementById('time-at-title').textContent = `${t4(currentLang, 'Temps à', 'Time at', "Tiempo en", "소요 시간")} ${loc.name}`;
+    document.getElementById('time-at-subtitle').textContent = `${loc.category || ''} · ${t4(currentLang, 'arrivée', 'arrive', "llegada", "도착")} ${formatClockMin(timeAtOpenArrival)}`;
     const slider = document.getElementById('time-at-slider');
     slider.value = Math.max(15, Math.min(240, visitMinutes));
     window.onTimeAtSliderInput(slider.value);
@@ -16155,9 +15966,9 @@ window.onTimeAtSliderInput = function(val) {
     bubble.textContent = formatDurationMin(mins);
     bubble.style.left = `calc(9px + (100% - 18px) * ${pct / 100})`;
     const isFr = currentLang === 'fr';
-    document.getElementById('time-at-arrive-label').innerHTML = `${isFr ? 'Arrivée' : 'Arrive'} <b id="time-at-arrive">${formatClockMin(timeAtOpenArrival)}</b>`;
-    document.getElementById('time-at-leave-label').innerHTML = `${isFr ? 'Départ' : 'Leave'} <b id="time-at-leave">${formatClockMin(timeAtOpenArrival + mins)}</b>`;
-    document.getElementById('time-at-save-btn').textContent = `${isFr ? 'Enregistrer' : 'Save'} · ${formatDurationMin(mins)}`;
+    document.getElementById('time-at-arrive-label').innerHTML = `${t4(currentLang, 'Arrivée', 'Arrive', "Llegada", "도착")} <b id="time-at-arrive">${formatClockMin(timeAtOpenArrival)}</b>`;
+    document.getElementById('time-at-leave-label').innerHTML = `${t4(currentLang, 'Départ', 'Leave', "Salida", "출발")} <b id="time-at-leave">${formatClockMin(timeAtOpenArrival + mins)}</b>`;
+    document.getElementById('time-at-save-btn').textContent = `${t4(currentLang, 'Enregistrer', 'Save', "Guardar", "저장")} · ${formatDurationMin(mins)}`;
 };
 // Recalcule toute la journée (departure/pause déjeuner/retour hébergement) après Save — en
 // relançant simplement window.refreshDayTimelines() : elle relit déjà currentTrip.
@@ -16277,8 +16088,8 @@ window.openTripRoleMenu = function(evt, avatarEl, uid, name, role) {
     menu.classList.remove('open');
     if (wasOpenForThis) return; // reclic sur le même avatar : referme plutôt que rouvrir
     menu.dataset.uid = uid;
-    const editorLabel = currentLang === 'fr' ? 'Éditeur' : 'Editor';
-    const viewerLabel = currentLang === 'fr' ? 'Lecteur' : 'Viewer';
+    const editorLabel = t4(currentLang, 'Éditeur', 'Editor', "Editor", "편집자");
+    const viewerLabel = t4(currentLang, 'Lecteur', 'Viewer', "Lector", "열람자");
     menu.innerHTML = `
         <div class="trip-role-menu-name">${escapeHtml(name)}</div>
         <div class="trip-role-menu-pills">
@@ -16397,20 +16208,20 @@ function ensureChangeCoverModal() {
     modal.innerHTML = `
         <div class="modal-content" style="max-width:420px;">
             <span class="close-btn" onclick="document.getElementById('change-cover-modal').classList.add('hidden')">&times;</span>
-            <div style="font-size:15px; font-weight:700; color:#212832; margin-bottom:14px; text-align:center;">${isFr ? 'Changer la couverture' : 'Change cover'}</div>
+            <div style="font-size:15px; font-weight:700; color:#212832; margin-bottom:14px; text-align:center;">${t4(currentLang, 'Changer la couverture', 'Change cover', "Cambiar portada", "커버 변경")}</div>
             <div id="cover-modal-preview" class="cover-modal-preview"></div>
             <div class="cover-modal-tabs">
-                <div class="cover-modal-tab active" data-tab="upload">${isFr ? 'Importer une photo' : 'Upload photo'}</div>
-                <div class="cover-modal-tab" data-tab="gradient">${isFr ? 'Choisir un dégradé' : 'Choose gradient'}</div>
+                <div class="cover-modal-tab active" data-tab="upload">${t4(currentLang, 'Importer une photo', 'Upload photo', "Subir foto", "사진 업로드")}</div>
+                <div class="cover-modal-tab" data-tab="gradient">${t4(currentLang, 'Choisir un dégradé', 'Choose gradient', "Elegir degradado", "그라데이션 선택")}</div>
             </div>
             <div id="cover-modal-upload-panel" class="cover-modal-panel">
-                <button type="button" id="cover-modal-upload-btn" class="cover-modal-upload-btn">${isFr ? 'Choisir un fichier' : 'Choose a file'}</button>
+                <button type="button" id="cover-modal-upload-btn" class="cover-modal-upload-btn">${t4(currentLang, 'Choisir un fichier', 'Choose a file', "Elegir un archivo", "파일 선택")}</button>
                 <input type="file" id="cover-modal-file-input" accept="image/*,.heic,.heif" class="hidden">
             </div>
             <div id="cover-modal-gradient-panel" class="cover-modal-panel hidden">
                 <div class="cover-gradient-grid">${swatchesHtml}</div>
             </div>
-            <button type="button" class="stp-cal-apply-btn" style="width:100%; margin-top:16px;" onclick="applyChangeCover()">${isFr ? 'Appliquer' : 'Apply'}</button>
+            <button type="button" class="stp-cal-apply-btn" style="width:100%; margin-top:16px;" onclick="applyChangeCover()">${t4(currentLang, 'Appliquer', 'Apply', "Aplicar", "적용")}</button>
         </div>`;
     document.body.appendChild(modal);
 
@@ -16434,9 +16245,7 @@ function ensureChangeCoverModal() {
             updateCoverModalPreview();
         } catch (err) {
             console.warn('Import de la photo de couverture échoué :', err);
-            alert(currentLang === 'fr'
-                ? "Impossible d'importer cette photo. Essayez un autre fichier (format JPEG/PNG)."
-                : "Couldn't import this photo. Try a different file (JPEG/PNG format).");
+            alert(t4(currentLang, "Impossible d'importer cette photo. Essayez un autre fichier (format JPEG/PNG).", "Couldn't import this photo. Try a different file (JPEG/PNG format).", "No se pudo importar esta foto. Prueba con otro archivo (formato JPEG/PNG).", "이 사진을 가져올 수 없습니다. 다른 파일(JPEG/PNG 형식)로 시도해주세요."));
         }
         e.target.value = '';
     });
@@ -16525,7 +16334,7 @@ window.renderTrip = function() {
     // createSharedTrip (voir plus haut), le champ peut être absent côté Firestore — assigner
     // `undefined` à .value le convertit en la chaîne littérale "undefined" affichée dans la
     // bannière (bug rapporté le 07/09/2026), d'où ce filet de sécurité.
-    document.getElementById('edit-trip-name').value = currentTrip.name || (currentLang === 'fr' ? 'Voyage partagé' : 'Shared trip');
+    document.getElementById('edit-trip-name').value = currentTrip.name || (t4(currentLang, 'Voyage partagé', 'Shared trip', "Viaje compartido", "공유된 여행"));
     if (typeof window.renderTripBuddiesAvatars === 'function') window.renderTripBuddiesAvatars();
     if (typeof window.renderTripCoverPreview === 'function') window.renderTripCoverPreview();
 
@@ -16550,10 +16359,12 @@ window.renderTrip = function() {
     const heroMetaMobile = document.getElementById('trip-hero-meta-mobile');
     if (heroMetaMobile) {
         const dayCount = currentTrip.days.length;
-        const countryLabel = currentTrip.country || (currentLang === 'fr' ? 'Plusieurs destinations' : 'Multiple destinations');
-        const dayLabel = currentLang === 'fr'
-            ? `${dayCount} jour${dayCount > 1 ? 's' : ''}`
-            : `${dayCount} day${dayCount !== 1 ? 's' : ''}`;
+        const countryLabel = currentTrip.country || (t4(currentLang, 'Plusieurs destinations', 'Multiple destinations', "Varios destinos", "여러 목적지"));
+        const dayLabel = t4(currentLang,
+            `${dayCount} jour${dayCount > 1 ? 's' : ''}`,
+            `${dayCount} day${dayCount !== 1 ? 's' : ''}`,
+            `${dayCount} día${dayCount !== 1 ? 's' : ''}`,
+            `${dayCount}일`);
         heroMetaMobile.textContent = `${countryLabel} · ${dayLabel}`;
     }
 
@@ -16566,7 +16377,7 @@ window.renderTrip = function() {
     // absent ou true garde l'ancien comportement (un seul hébergement pour tout le voyage,
     // voyages créés avant cette fonctionnalité).
     const sameStartEnd = currentTrip.sameStartEnd !== false;
-    const notSetLabel = currentLang === 'fr' ? 'Non défini' : 'Not set';
+    const notSetLabel = t4(currentLang, 'Non défini', 'Not set', "Sin definir", "설정 안 됨");
     const startNameEl = document.getElementById('se-start-name');
     if (startNameEl) startNameEl.textContent = currentTrip.homeBaseLabel || notSetLabel;
     const startAddrEl = document.getElementById('se-start-addr');
@@ -16652,7 +16463,7 @@ window.renderTrip = function() {
     unassignedLocs.forEach(loc => {
         locList.appendChild(window.createLocRow(loc));
     });
-    document.getElementById('saved-locs-label').textContent = currentLang === 'fr' ? `Lieux non assignés (${unassignedLocs.length})` : `UNASSIGNED LOCATIONS (${unassignedLocs.length})`;
+    document.getElementById('saved-locs-label').textContent = t4(currentLang, `Lieux non assignés (${unassignedLocs.length})`, `UNASSIGNED LOCATIONS (${unassignedLocs.length})`, `Lugares sin asignar (${unassignedLocs.length})`, `미지정 장소 (${unassignedLocs.length})`);
 
     const box = document.getElementById('itinerary-box');
     const addBtn = box.querySelector('.add-day-btn');
@@ -16722,7 +16533,7 @@ window.renderTrip = function() {
                     // que isClosed ailleurs dans ce fichier (ex: ligne ~10255).
                     const isClosed = (loc.name || '').startsWith('[CLOSED] ');
                     const displayName = isClosed ? loc.name.slice(9) : loc.name;
-                    const closedBadgeHtml = isClosed ? `<span class="loc-closed-badge">${currentLang === 'fr' ? 'FERMÉ' : 'CLOSED'}</span>` : '';
+                    const closedBadgeHtml = isClosed ? `<span class="loc-closed-badge">${t4(currentLang, 'FERMÉ', 'CLOSED', "CERRADO", "종료")}</span>` : '';
                     recoList.innerHTML += `
                         <div class="loc-row" style="cursor:pointer;" onclick="openTripLocDetail(event, ${locIdLit(loc.id)})">
                             ${thumbHtml}
@@ -16796,10 +16607,12 @@ function renderDateRangeCalendar(prefix) {
         st = _calState[prefix] = { viewMonth: ref.getMonth(), viewYear: ref.getFullYear(), start: curStart, end: curEnd };
     }
 
-    const monthNames = currentLang === 'fr'
-        ? ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre']
-        : ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const dayLabels = currentLang === 'fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S'];
+    const monthNames = t4(currentLang,
+        ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],
+        ['January','February','March','April','May','June','July','August','September','October','November','December'],
+        ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'],
+        ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']);
+    const dayLabels = t4(currentLang, ['L','M','M','J','V','S','D'], ['M','T','W','T','F','S','S'], ['L','M','X','J','V','S','D'], ['월','화','수','목','금','토','일']);
 
     function buildMonthGrid(year, month) {
         const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // lundi = 0
@@ -16834,9 +16647,9 @@ function renderDateRangeCalendar(prefix) {
 // depuis renderDateRangeCalendar() (calendrier ouvert) que directement à l'ouverture de la
 // fiche voyage/modale de création (calendrier encore replié, jamais rendu).
 function formatDateBoxLabel(iso) {
-    if (!iso) return currentLang === 'fr' ? 'Choisir' : 'Select date';
+    if (!iso) return t4(currentLang, 'Choisir', 'Select date', "Elegir", "선택");
     const d = new Date(iso + 'T00:00:00');
-    return d.toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString(localeFor(currentLang, 'en-US'), { day: 'numeric', month: 'short', year: 'numeric' });
 }
 function updateDateBoxes(prefix) {
     const [startId, endId] = _calInputIds(prefix);
@@ -17019,9 +16832,11 @@ function renderFlexibleMonthGrid(prefix) {
     // Abrégés sur 3 lettres (demande du 12/09/2026, "n'affiche pas le nom des mois en
     // entier") : ces tuiles doivent rester compactes dans une grille à plusieurs colonnes,
     // un nom complet ("September 2026") forçait certaines tuiles à passer à la ligne.
-    const monthNames = currentLang === 'fr'
-        ? ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc']
-        : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const monthNames = t4(currentLang,
+        ['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'],
+        ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+        ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']);
     const today = new Date();
     let html = '';
     for (let i = 0; i < 12; i++) {
@@ -17669,7 +17484,7 @@ window.updateCreateTripOptions = function() {
     let locs = baseLocs;
     if(group) locs = locs.filter(l => l.group === group);
 
-    memberSelect.innerHTML = `<option value="All">${currentLang === 'fr' ? 'Tous les membres (Optionnel)' : 'All Members (Optional)'}</option>`;
+    memberSelect.innerHTML = `<option value="All">${t4(currentLang, 'Tous les membres (Optionnel)', 'All Members (Optional)', "Todos los Miembros (Opcional)", "모든 멤버 (선택 사항)")}</option>`;
     if(group && filterData[group]) {
         filterData[group].members.forEach(m => memberSelect.innerHTML += `<option value="${m}">${m}</option>`);
     } else {
@@ -17678,7 +17493,7 @@ window.updateCreateTripOptions = function() {
     }
 
     const currentCountry = countrySelect.value;
-    countrySelect.innerHTML = `<option value="">${currentLang === 'fr' ? 'Sélectionner le Pays' : 'Select Country'}</option>`;
+    countrySelect.innerHTML = `<option value="">${t4(currentLang, 'Sélectionner le Pays', 'Select Country', "Seleccionar País", "국가 선택")}</option>`;
     const countries = [...new Set(locs.map(l => l.country))].sort();
     countries.forEach(c => countrySelect.innerHTML += `<option value="${c}">${c}</option>`);
     if(countries.includes(currentCountry)) countrySelect.value = currentCountry;
@@ -17687,7 +17502,7 @@ window.updateCreateTripOptions = function() {
     let cityLocs = locs;
     if(countrySelect.value) cityLocs = locs.filter(l => l.country === countrySelect.value);
     
-    citySelect.innerHTML = `<option value="">${currentLang === 'fr' ? 'Sélectionner la Ville (Optionnel)' : 'Select City (Optional)'}</option>`;
+    citySelect.innerHTML = `<option value="">${t4(currentLang, 'Sélectionner la Ville (Optionnel)', 'Select City (Optional)', "Seleccionar Ciudad (Opcional)", "도시 선택 (선택 사항)")}</option>`;
     const cities = [...new Set(cityLocs.map(l => l.city))].filter(Boolean).sort();
     cities.forEach(c => citySelect.innerHTML += `<option value="${c}">${c}</option>`);
     if(cities.includes(currentCity)) citySelect.value = currentCity;
@@ -17782,12 +17597,54 @@ async function ntSearchHotelSuggestions(query) {
         ntRender('hotel');
     } catch (e) { /* raffinement optionnel : échec silencieux, la saisie manuelle reste géocodée à la création */ }
 }
-const ntT = (fr, en) => currentLang === 'fr' ? fr : en;
+// Même principe que QA_T_TABLE/qaT() ci-dessus : ntT reste un helper à 2 arguments,
+// une paire absente de la table retombe sur l'anglais (jamais une régression).
+const NT_T_TABLE = {
+    'Aucun ami pour le moment.|No friends yet.': { es: 'Aún no tienes amigos.', ko: '아직 친구가 없습니다.' },
+    'Catégories|Categories': { es: 'Categorías', ko: '카테고리' },
+    'Choisir un groupe|Choose a group': { es: 'Elegir un grupo', ko: '그룹 선택' },
+    'Choisir un pays|Choose a country': { es: 'Elegir un país', ko: '국가 선택' },
+    'Choisir une date|Select date': { es: 'Elegir fecha', ko: '날짜 선택' },
+    'Choisissez un groupe et un pays.|Pick a group and a country.': { es: 'Elige un grupo y un país.', ko: '그룹과 국가를 선택하세요.' },
+    'Compagnons de voyage|Travel buddies': { es: 'Compañeros de viaje', ko: '여행 동반자' },
+    'Créer le voyage|Create trip': { es: 'Crear viaje', ko: '여행 만들기' },
+    'Dates flexibles|Flexible dates': { es: 'Fechas flexibles', ko: '유동적인 날짜' },
+    'Dates précises|Specific dates': { es: 'Fechas concretas', ko: '정확한 날짜' },
+    'Dates|Dates': { es: 'Fechas', ko: '날짜' },
+    'DÉPART|DEPARTURE': { es: 'SALIDA', ko: '출발' },
+    'Groupe|Group': { es: 'Grupo', ko: '그룹' },
+    'Hébergement|Stay': { es: 'Alojamiento', ko: '숙소' },
+    'Hôtel ou quartier|Hotel or neighborhood': { es: 'Hotel o barrio', ko: '호텔 또는 지역' },
+    'Inviter des amis|Invite friends': { es: 'Invitar amigos', ko: '친구 초대' },
+    'Membres|Members': { es: 'Miembros', ko: '멤버' },
+    'Nom du voyage|Trip name': { es: 'Nombre del viaje', ko: '여행 이름' },
+    'Nouveau voyage|New trip': { es: 'Nuevo viaje', ko: '새 여행' },
+    'Où allez-vous ?|Where are you going?': { es: '¿A dónde vas?', ko: '어디로 가시나요?' },
+    'Pays|Country': { es: 'País', ko: '국가' },
+    'Quand ?|When?': { es: '¿Cuándo?', ko: '언제?' },
+    'Qui suivez-vous ?|Who are you following?': { es: '¿A quién sigues?', ko: '누구를 팔로우하고 있나요?' },
+    'RETOUR|RETURN': { es: 'REGRESO', ko: '귀국' },
+    'Rechercher parmi vos amis…|Search your friends…': { es: 'Buscar entre tus amigos…', ko: '친구 검색…' },
+    'Rechercher…|Search…': { es: 'Buscar…', ko: '검색…' },
+    'Terminé|Done': { es: 'Hecho', ko: '완료' },
+    'Tous les membres|All members': { es: 'Todos los miembros', ko: '모든 멤버' },
+    'Tous les types de lieux|All location types': { es: 'Todos los tipos de lugares', ko: '모든 장소 유형' },
+    'Toutes les villes|All cities': { es: 'Todas las ciudades', ko: '모든 도시' },
+    'Ville|City': { es: 'Ciudad', ko: '도시' },
+    'en|in': { es: 'en', ko: '' },
+    'ex. Japon 2027|e.g. Japan 2027': { es: 'ej. Japón 2027', ko: '예: 일본 2027' },
+    'facultatif|optional': { es: 'opcional', ko: '선택 사항' },
+    'invité(s)|invited': { es: 'invitado(s)', ko: '초대됨' }
+};
+const ntT = (fr, en) => {
+    const hit = NT_T_TABLE[fr + '|' + en];
+    return t4(currentLang, fr, en, hit ? hit.es : en, hit ? hit.ko : en);
+};
 const ntRowHtml = (ic, lab, val, pick, right) => `<button type="button" class="qaf-row" data-ntpick="${pick}"><span class="qaf-ri">${ic}</span><span class="qaf-rt"><small>${lab}</small>${val}</span>${right || ''}<span class="qaf-chev">${QA_IC.ch}</span></button>`;
 const ntPh = txt => `<span class="qaf-ph">${escapeHtml(txt)}</span>`;
 function ntFmtDate(iso) {
     if (!iso) return '';
-    return new Date(iso + 'T12:00').toLocaleDateString(currentLang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' });
+    return new Date(iso + 'T12:00').toLocaleDateString(localeFor(currentLang, 'en-GB'), { day: 'numeric', month: 'short' });
 }
 function ntWhenTxt() {
     const flexTab = document.querySelector('#add-trip-modal .date-tab[data-tab="create-flexible"]');
@@ -18141,9 +17998,7 @@ window.createNewTripAdvanced = async function() {
     // vide (c'était le cas avant, et donnait l'impression que "ça n'enregistre rien").
     if (!group || !country) {
         if (errorEl) {
-            errorEl.textContent = currentLang === 'fr'
-                ? 'Choisissez un groupe et un pays pour générer un itinéraire.'
-                : 'Choose a group and a country to generate an itinerary.';
+            errorEl.textContent = t4(currentLang, 'Choisissez un groupe et un pays pour générer un itinéraire.', 'Choose a group and a country to generate an itinerary.', "Elige un grupo y un país para generar un itinerario.", "일정을 생성하려면 그룹과 국가를 선택하세요.");
             errorEl.classList.remove('hidden');
         }
         return;
@@ -18206,9 +18061,7 @@ window.createNewTripAdvanced = async function() {
             homeBase = await geocodeAddress(hotelQuery);
         }
         if (!homeBase && errorEl) {
-            errorEl.textContent = currentLang === 'fr'
-                ? "Adresse de l'hôtel introuvable — le voyage sera créé sans point de départ fixe."
-                : "Couldn't find that address — the trip will be created without a fixed starting point.";
+            errorEl.textContent = t4(currentLang, "Adresse de l'hôtel introuvable — le voyage sera créé sans point de départ fixe.", "Couldn't find that address — the trip will be created without a fixed starting point.", "No se encontró esa dirección — el viaje se creará sin un punto de partida fijo.", "해당 주소를 찾을 수 없습니다 — 고정 출발지 없이 여행이 생성됩니다.");
             errorEl.classList.remove('hidden');
         }
     }
@@ -18306,12 +18159,14 @@ window.createNewTripAdvanced = async function() {
                 if (inviteResult && inviteResult.error) failed.push(username);
             }
             if (failed.length > 0 && typeof window.showSimpleToast === 'function') {
-                const msg = isFr
-                    ? `Échec de l'invitation pour : ${failed.join(', ')}. Vérifiez les pseudos.`
-                    : `Failed to invite: ${failed.join(', ')}. Check the usernames.`;
+                const msg = t4(currentLang,
+                    `Échec de l'invitation pour : ${failed.join(', ')}. Vérifiez les pseudos.`,
+                    `Failed to invite: ${failed.join(', ')}. Check the usernames.`,
+                    `No se pudo invitar a: ${failed.join(', ')}. Comprueba los nombres de usuario.`,
+                    `초대 실패: ${failed.join(', ')}. 사용자 이름을 확인해주세요.`);
                 window.showSimpleToast(msg, { isError: true });
             } else if (failed.length < createTripPendingInvitees.length && typeof window.showSimpleToast === 'function') {
-                window.showSimpleToast(isFr ? 'Invitations envoyées.' : 'Invites sent.');
+                window.showSimpleToast(t4(currentLang, 'Invitations envoyées.', 'Invites sent.', "Invitaciones enviadas.", "초대를 보냈습니다."));
             }
         }
         createTripPendingInvitees = [];
