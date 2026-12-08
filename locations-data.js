@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-07T10:22:48.581Z.
+// Généré le 2026-12-08T03:07:57.237Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -10754,14 +10754,14 @@ window.STATIC_LOCATIONS = [
     "city": "Budapest",
     "category": "MV Location",
     "year": "2023",
-    "episode": "\"Standing Next to You\" music video (Jungkook, GOLDEN) — filmed here",
+    "episode": "\"Standing Next to You\" music video (Jungkook, GOLDEN)",
     "episodeLink": "https://en.wikipedia.org/wiki/Standing_Next_to_You",
     "address": "Hengermalom út 60, Budapest 1117, Hungary",
-    "lat": 47.4744,
-    "lng": 19.0396,
+    "lat": 47.4632375,
+    "lng": 19.0555571,
     "img": "images/admin-upload-198-photo.jpg",
     "fullDescription": {
-      "en": "<p>The Kelenföld Power Plant (Kelenföldi Erőmű) is a staggering monument to Europe's industrial past. Located in South Buda along the banks of the Danube, the plant first opened in 1914, but its crown jewel—the breathtaking Art Deco control room—was added in the late 1920s. Designed by architects Kálmán Reichl and Virgil Borbíró, the control room features a mesmerizing, geometric glass ceiling that bathes the dials and machinery in natural light. While much of the plant has been decommissioned and left to beautifully decay, its dramatic, atmospheric interior halls have made it a highly sought-after filming location for Hollywood blockbusters and international music videos.</p><p>In late 2023, Jungkook traveled to Budapest to film the music video for \"Standing Next to You,\" the retro-funk lead single of his debut solo album, GOLDEN. The cavernous, gritty halls of the Kelenföld Power Plant served as the perfect contrasting backdrop for his sleek, Michael Jackson-inspired choreography. The video brilliantly utilizes the vast industrial spaces, with Jungkook and his dancers performing in front of massive turbines, under the iconic Art Deco glass ceiling of the control room, and through the shadowy, concrete corridors. The location's raw, weathered elegance perfectly amplifies the cinematic and mature scale of Jungkook's solo debut.</p>"
+      "en": "<p>The Kelenföld Power Plant (Kelenföldi Erőmű) is a staggering monument to Europe's industrial past. Located in South Buda along the banks of the Danube, the plant first opened in 1914, but its crown jewel—the breathtaking Art Deco control room—was added in the late 1920s. Designed by architects Kálmán Reichl and Virgil Borbíró, the control room features a mesmerizing, geometric glass ceiling that bathes the dials and machinery in natural light. While much of the plant has been decommissioned and left to beautifully decay, its dramatic, atmospheric interior halls have made it a highly sought-after filming location for Hollywood blockbusters and international music videos.</p><!--stss:footsteps--><p>In late 2023, Jungkook traveled to Budapest to film the music video for \"Standing Next to You,\" the retro-funk lead single of his debut solo album, GOLDEN. The cavernous, gritty halls of the Kelenföld Power Plant served as the perfect contrasting backdrop for his sleek, Michael Jackson-inspired choreography. The video brilliantly utilizes the vast industrial spaces, with Jungkook and his dancers performing in front of massive turbines, under the iconic Art Deco glass ceiling of the control room, and through the shadowy, concrete corridors. The location's raw, weathered elegance perfectly amplifies the cinematic and mature scale of Jungkook's solo debut.</p>"
     },
     "practicalInfo": [
       {
@@ -10815,6 +10815,7 @@ window.STATIC_LOCATIONS = [
         }
       }
     ],
+    "episodeLabel": "MV",
     "pinterestUrls": [],
     "tiktokUrls": [],
     "pinterestUrl": "",
@@ -10831,7 +10832,8 @@ window.STATIC_LOCATIONS = [
     "officialLink": "https://fr.wikipedia.org/wiki/Centrale_%C3%A9lectrique_de_Kelenf%C3%B6ld",
     "recreatedPhotos": [
       "images/admin-upload-198-recreated-0.jpg"
-    ]
+    ],
+    "naverLink": ""
   },
   {
     "id": 199,
@@ -22224,7 +22226,7 @@ window.STATIC_LOCATIONS = [
     "name": "Seoul Forest: Dedicated Benches 2",
     "group": "BTS",
     "member": "RM, Jin, Suga, J-Hope, Jimin, V, Jungkook",
-    "country": "France",
+    "country": "South Korea",
     "city": "Seoul",
     "category": "Landmark",
     "address": "273, Ttukseom-ro, Seongdong-gu, Seoul",
@@ -22305,7 +22307,8 @@ window.STATIC_LOCATIONS = [
           "en": "Listen to iconic group tracks such as \"Spring Day\", \"Mikrokosmos\", or \"Yet To Come\" to enhance your visit with emotional and uplifting music."
         }
       }
-    ]
+    ],
+    "naverLink": ""
   },
   {
     "id": "new-manual-1791723252556-5mit2g",
@@ -22931,7 +22934,7 @@ window.STATIC_LOCATIONS = [
     "name": "Seoul Forest: Dedicated Bench 4",
     "group": "BTS",
     "member": "Jungkook",
-    "country": "France",
+    "country": "South Korea",
     "city": "Seoul",
     "category": "Landmark",
     "year": "2018",
@@ -23004,7 +23007,8 @@ window.STATIC_LOCATIONS = [
     "instagramUrl": "",
     "storyImage": "images/admin-upload-new-manual-1791920967362-j76lyk-story.jpg",
     "imgCredit": "Screentostreet",
-    "officialLink": "https://parks.seoul.go.kr/index.do"
+    "officialLink": "https://parks.seoul.go.kr/index.do",
+    "naverLink": ""
   },
   {
     "id": "new-manual-1791921471760-27y6ty",
@@ -29843,7 +29847,7 @@ window.STATIC_LOCATIONS = [
   },
   {
     "id": "new-manual-1796588829191-maf5ad",
-    "name": "Damrak (Damrak 70)",
+    "name": "Damrak",
     "group": "BTS",
     "member": "V",
     "country": "Netherlands",
@@ -29937,6 +29941,200 @@ window.STATIC_LOCATIONS = [
     "imgCredit": "M.M.Minderhoud / CC BY-SA 3.0",
     "officialLink": "https://fr.wikipedia.org/wiki/Damrak",
     "tweetUrl": "https://x.com/BTS_twt/status/1051440589273743365"
+  },
+  {
+    "id": "new-manual-1796653866314-jx6yit",
+    "name": "Rokin Canal",
+    "group": "BTS",
+    "member": "V",
+    "country": "Netherlands",
+    "city": "Amsterdam",
+    "category": "Landmark",
+    "year": "2018",
+    "address": "Oude Turfmarkt 153, 1012 GC Amsterdam, Netherlands.",
+    "lat": 52.3677117,
+    "lng": 4.8938422,
+    "img": "images/admin-upload-new-manual-1796653866314-jx6yit-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "tweetUrl": "https://x.com/BTS_twt/status/1051468808739844096",
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Pinpoint the Exact Quay"
+        },
+        "text": {
+          "en": "Navigate directly to Oude Turfmarkt 153 along the eastern side of the Rokin canal to line up the exact waterfront perspective and historic building backdrops from Taehyung's photos."
+        }
+      },
+      {
+        "title": {
+          "en": "Combine with the Damrak"
+        },
+        "text": {
+          "en": "Because Oude Turfmarkt is only about a 10-minute walk straight south from Damrak 70 (passing right through Dam Square), you can easily recreate both of Taehyung's famous Amsterdam street-walk photo spots in a single stroll."
+        }
+      },
+      {
+        "title": {
+          "en": "Shoot at Golden Hour"
+        },
+        "text": {
+          "en": "Visit in the late afternoon when the sunlight reflects off the canal water and illuminates the classic brick facades across the Rokin, giving your photos that warm, nostalgic tone."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Running south from Dam Square toward Muntplein, the Rokin is one of Amsterdam’s most historic waterways and grand central avenues. Like the Damrak to the north, it was originally part of the Amstel River before its northern half was filled in during the 1930s, leaving the southern stretch—bordered by Oude Turfmarkt—as an open, picturesque canal. Lined with stately 17th- and 19th-century Dutch facades, historic university buildings, and moored canal boats, this waterfront captures the classic, postcard-worthy charm of central Amsterdam.</p><!--stss:footsteps--><p>The Rokin canal is one of the most iconic backdrops from V (Taehyung)’s personal travel photography in the Dutch capital. During his visits to Amsterdam—most notably in October 2018 for the Love Yourself World Tour, as well as later trips—Taehyung strolled along the canal quays and posed near Oude Turfmarkt 153. Blending his artistic, film-inspired aesthetic with Amsterdam's tranquil waterside architecture, these candid snapshots quickly turned this specific stretch of the Rokin into a must-visit \"BTS spot\" for ARMYs exploring the city.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Metro Line 52 (North-South Line) to Rokin station and walk about 3 minutes south along the canal. Alternatively, take Tram 4, 14, or 24 to the Spui or Rokin stops, or walk approximately 12 minutes south from Amsterdam Centraal Station."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "As a public canal-side street, it is open 24/7 and completely free to visit."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The sidewalks along Oude Turfmarkt and the Rokin are generally flat and accessible for wheelchair users, though visitors should be mindful of traditional Dutch brick paving and occasional narrow sections near the unrailed canal edge."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "imgCredit": "Jim Evans / CC BY-SA 4.0",
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796653866314-jx6yit-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.737,
+            "y": 0.76,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "officialLink": "https://en.wikipedia.org/wiki/Rokin"
+  },
+  {
+    "id": "new-manual-1796678771830-0az3w6",
+    "name": "Restaurant Girafe",
+    "group": "BTS",
+    "member": "V",
+    "country": "France",
+    "city": "Paris",
+    "category": "Restaurant",
+    "year": "2026",
+    "address": "1 Place du Trocadéro et du 11 Novembre, 75016 Paris, France (Cité de l'Architecture et du Patrimoine).",
+    "lat": 48.8630186,
+    "lng": 2.2885764,
+    "img": "images/admin-upload-new-manual-1796678771830-0az3w6-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Book Weeks in Advance"
+        },
+        "text": {
+          "en": "Girafe is notoriously difficult to get into, especially for the outdoor terrace facing the Eiffel Tower. Reservations open online roughly 30 days ahead—book as early as possible and explicitly request terrace seating if you want the iconic view."
+        }
+      },
+      {
+        "title": {
+          "en": "Dress the Part"
+        },
+        "text": {
+          "en": "As a premier Paris Fashion Week haunt, Girafe enforces an upscale, chic dress code. Smart, polished evening attire is expected (channeling a bit of Taehyung's classic Parisian elegance fits right in)."
+        }
+      },
+      {
+        "title": {
+          "en": "Time Your Dinner for the Sparkle"
+        },
+        "text": {
+          "en": "Reserve a dinner table around sunset so you can watch the Eiffel Tower light up directly across the Seine and catch its hourly five-minute sparkle right from your seat."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Housed inside the Cité de l'Architecture et du Patrimoine at Place du Trocadéro, Restaurant Girafe is one of Paris's most glamorous and sought-after dining destinations. Designed by renowned French architect Joseph Dirand, the interior channels 1930s Art Deco elegance with cream-colored banquettes, a sleek marble bar, and tropical palms. While the menu celebrates refined, classic French seafood—from shellfish platters and ceviche to Dover sole—the restaurant's true showstopper is its sweeping outdoor terrace, which offers an unobstructed, front-row view of the Eiffel Tower.</p><!--stss:footsteps--><p>On June 28, 2026, V (Taehyung) attended an exclusive private dinner hosted by Celine at Restaurant Girafe to celebrate the luxury house's menswear collection following its Paris Fashion Week runway show. As Celine's global ambassador, Taehyung made a whirlwind stop in the French capital right in the middle of the ARIRANG World Tour—flying in directly after performing in Madrid before heading off to Brussels for his July 1 and 2 concerts.<br><br>Dressed head-to-toe in Celine, he turned heads in a black shirt with white graphic patterns, a black coat draped effortlessly over his shoulders, and a black leather beret. Accompanied by his personal team and the fashion house's guests, he shared a snapshot from the evening on his social media, cementing Girafe as one of his most stylish Parisian stops.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Paris Métro Line 6 or Line 9 directly to Trocadéro station. Exit toward Place du Trocadéro; the restaurant entrance is located right on the plaza within the Palais de Chaillot wing (about a 2-minute walk)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily for lunch (12:00 PM – 2:30 PM, extended slightly on weekends) and dinner (7:00 PM – 11:00 PM). No admission fee; as a high-end Parisian seafood restaurant, expect main courses to range from €35 to €80+."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Located within the historic Palais de Chaillot complex, the restaurant is accessible via step-free entryways and elevators. Because the terrace and dining room can be tightly arranged during peak dinner service, notifying the host stand when booking is recommended for wheelchair users."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1796678771830-0az3w6-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.8385,
+            "y": 0.6996,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "officialLink": "https://girafe-restaurant.com/?utm_source=Yext&utm_medium=GMB&y_source=1_MjU3NjI3ODUtNzE1LWxvY2F0aW9uLndlYnNpdGU%3D",
+    "instagramUrl": "https://www.instagram.com/p/DaLW_phCCfO/?img_index=1"
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
