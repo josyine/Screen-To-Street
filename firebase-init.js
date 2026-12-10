@@ -12,6 +12,7 @@ import {
     onAuthStateChanged,
     GoogleAuthProvider,
     signInWithPopup,
+    signInWithCredential,
     signInWithEmailAndPassword,
     sendPasswordResetEmail,
     signOut,
@@ -123,10 +124,42 @@ async function resolveLoginEmail(value) {
 // leur propre module (map.html, legal.html...) puissent proposer un formulaire de
 // connexion sans dupliquer toute la logique Firebase.
 window.firebaseSignInEmail = async (emailOrUsername, password) => signInWithEmailAndPassword(auth, await resolveLoginEmail(emailOrUsername), password);
-window.firebaseSignInGoogle = () => signInWithPopup(auth, googleProvider);
+
+// BUG corrigé (demande du 10/12/2026, "fais fonctionner la connexion Google dans l'app
+// App Store") : Google refuse explicitement signInWithPopup()/signInWithRedirect() depuis
+// une WebView embarquée (message exact : "disallowed_useragent") — exactement le contexte
+// dans lequel tourne le site une fois empaqueté avec Capacitor (voir ios-app/README.md).
+// Sur le vrai site web (screentostreet.app), `window.Capacitor` n'existe pas : le chemin
+// ci-dessous ne change donc RIEN pour les visiteurs normaux, qui continuent d'utiliser la
+// popup habituelle. Dans l'app iOS, `@capacitor-firebase/authentication` ouvre la connexion
+// Google NATIVEMENT (hors WebView, via l'app Google/Safari du téléphone) puis on "rejoue"
+// le jeton obtenu dans le SDK Firebase JS classique via signInWithCredential — tout le
+// reste du code (onAuthStateChanged, auth.currentUser, etc.) continue de fonctionner sans
+// aucun changement, exactement comme avec signInWithPopup().
+function isNativeApp() {
+    return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+}
+async function signInWithGoogleNative() {
+    const { FirebaseAuthentication } = window.Capacitor.Plugins;
+    const result = await FirebaseAuthentication.signInWithGoogle();
+    const idToken = result.credential && result.credential.idToken;
+    const accessToken = result.credential && result.credential.accessToken;
+    if (!idToken) throw Object.assign(new Error('no-id-token'), { code: 'auth/no-id-token' });
+    const credential = GoogleAuthProvider.credential(idToken, accessToken);
+    return signInWithCredential(auth, credential);
+}
+window.firebaseSignInGoogle = () => isNativeApp() ? signInWithGoogleNative() : signInWithPopup(auth, googleProvider);
 window.firebaseSendPasswordReset = async (emailOrUsername) => sendPasswordResetEmail(auth, await resolveLoginEmail(emailOrUsername));
 // Vraie déconnexion Firebase (ferme la session), pas juste un nettoyage du localStorage.
-window.firebaseSignOut = () => signOut(auth);
+// Dans l'app, on ferme aussi la session Google NATIVE (sinon la prochaine tentative de
+// connexion peut ré-utiliser silencieusement le compte Google déjà choisi, sans jamais
+// redemander lequel utiliser).
+window.firebaseSignOut = async () => {
+    if (isNativeApp() && window.Capacitor.Plugins.FirebaseAuthentication) {
+        try { await window.Capacitor.Plugins.FirebaseAuthentication.signOut(); } catch (e) { /* on continue même si ça échoue */ }
+    }
+    return signOut(auth);
+};
 
 // Suppression définitive du compte : le document Firestore ET le compte
 // d'authentification Firebase lui-même. Si Firebase exige une reconnexion récente
@@ -219,11 +252,23 @@ window.firebaseDeleteAccount = async function (password) {
 // utilisateur direct requis pour que la popup Google ne soit pas bloquée par le
 // navigateur) : ré-authentifie puis relance la suppression, sans repasser par
 // firebaseDeleteAccount ni par un quelconque await intermédiaire avant l'appel popup.
+// Même correctif que window.firebaseSignInGoogle ci-dessus (popup impossible dans la
+// WebView de l'app iOS) : dans l'app, on redemande une connexion Google native et on
+// l'utilise comme preuve de ré-authentification récente, au lieu de reauthenticateWithPopup.
 window.firebaseReauthenticateGoogleAndDelete = async function () {
     const user = auth.currentUser;
     if (!user) throw Object.assign(new Error('not-authenticated'), { code: 'not-authenticated' });
 
-    await reauthenticateWithPopup(user, googleProvider);
+    if (isNativeApp()) {
+        const { FirebaseAuthentication } = window.Capacitor.Plugins;
+        const result = await FirebaseAuthentication.signInWithGoogle();
+        const idToken = result.credential && result.credential.idToken;
+        const accessToken = result.credential && result.credential.accessToken;
+        if (!idToken) throw Object.assign(new Error('no-id-token'), { code: 'auth/no-id-token' });
+        await reauthenticateWithCredential(user, GoogleAuthProvider.credential(idToken, accessToken));
+    } else {
+        await reauthenticateWithPopup(user, googleProvider);
+    }
     await cleanupFirestoreBeforeAccountDeletion(user.uid);
     try { await deleteDoc(doc(db, 'users', user.uid)); } catch (e) { /* on continue même si le document n'existe pas/plus */ }
     await deleteUser(user);
