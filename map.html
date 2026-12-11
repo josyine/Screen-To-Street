@@ -110,6 +110,9 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
      posé sur le <link> équivalent (style.css/welcome-style.css) de toutes les autres
      pages du site. -->
 <link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<!-- Daily games (demande du 11/12/2026) : fichier CSS dédié, voir games.js — chargé
+     seulement sur cette page (le bouton "jeu" n'existe que sur la carte). -->
+<link rel="stylesheet" href="games.min.css?v=20261211">
 <style>
   /* ==========================================
      STYLES DES MODALES ET TIROIRS DE LA CARTE
@@ -2366,7 +2369,11 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
      visited" de CETTE carte — remplace l'approximation SVG ci-dessus pour ce usage
      (demande du 17/10/2026). Doit précéder script.js. -->
 <script defer src="country-borders.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261211"></script>
+<script defer src="script.min.js?v=20261211-2"></script>
+<!-- Daily games (demande du 11/12/2026) : doit suivre script.js, dont il réutilise
+     celebLocations/t()/currentLang/openDetailsPanel/getMyTripsList/syncTrips (portée
+     globale partagée entre scripts classiques, voir games.js pour le détail). -->
+<script defer src="games.min.js?v=20261211"></script>
 <script defer src="tour-mode.min.js?v=20261205"></script>
 <script defer src="itinerary.min.js?v=20261205"></script>
 <!-- Tiroir "lieu" mobile (demande du 19/11/2026) — doit suivre script.js (utilise

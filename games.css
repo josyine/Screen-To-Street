@@ -1,0 +1,196 @@
+/* ==========================================
+   DAILY GAMES — "3 mini-jeux quotidiens" (demande du 11/12/2026)
+   ==========================================
+   Styles isolés dans ce fichier dédié (voir games.js pour la logique) pour ne pas
+   grossir style.css/script.js, comme demandé. Charte reprise du site : magenta
+   #D42759, encre #2E3644, lavande #EEE9F7, rose #F9D7E5, police Poppins (héritée du
+   body, pas redéfinie ici). Maquette de référence : carte_3_jeux.html (fournie par
+   l'utilisatrice) — classes/couleurs/tailles reprises fidèlement, structure DOM et
+   mécanique adaptées à ce site (pas de copier-coller direct du code de la maquette). */
+
+:root {
+    --dg-mag: #D42759;
+    --dg-ink: #2E3644;
+    --dg-lav: #EEE9F7;
+    --dg-pink: #F9D7E5;
+    --dg-mute: #8A8FA0;
+}
+
+/* ---------- Bouton déclencheur (pile FAB bas-droite, voir map.html) ---------- */
+/* Contrairement au bouton framboise de référence (.badges-fab-btn, masqué sur
+   ordinateur), CE bouton reste visible sur ordinateur ET mobile puisque le hub doit
+   être accessible des deux côtés (demande explicite, fenêtre centrée sur ordinateur).
+   Même style que les icônes blanches du site (.header-icon-btn/.nav-btn) plutôt que le
+   dégradé coloré de la maquette : fond blanc, ombre, icône encre #2E3644 — demande
+   explicite du 11/12/2026, "même taille et même style [que le bouton framboise
+   existant]" fait référence à la TAILLE/À LA FORME du bouton framboise, pas à sa
+   couleur (qui, elle, reste réservée à la pastille). */
+.games-fab-btn {
+    position: absolute; right: 3px; z-index: 2000;
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; background: #fff; color: var(--dg-ink);
+    border: none; cursor: pointer; box-shadow: 0 8px 18px rgba(46,54,68,.18); transition: transform .15s;
+    /* Juste au-dessus de .badges-fab-btn (bottom:168px, hauteur 40px) sur ordinateur —
+       seul bouton de cette pile visible là-bas, voir la note ci-dessus. */
+    bottom: 222px;
+}
+.games-fab-btn:active { transform: scale(.92); }
+.games-fab-btn:hover { transform: translateY(-2px); }
+.games-fab-btn .dg-dot {
+    position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--dg-mag); border: 2px solid #fff;
+}
+.games-fab-btn .dg-tip {
+    position: absolute; right: 50px; top: 50%; transform: translateY(-50%);
+    background: var(--dg-ink); color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap;
+    padding: 6px 11px; border-radius: 12px; pointer-events: none;
+}
+.games-fab-btn .dg-tip:after {
+    content: ""; position: absolute; right: -5px; top: 50%; margin-top: -5px;
+    border: 5px solid transparent; border-right: 0; border-left-color: var(--dg-ink);
+}
+@media (max-width: 760px) {
+    .games-fab-btn { bottom: 184px; right: 14px; width: 38px; height: 38px; }
+}
+
+/* ---------- Conteneur hub/jeu : bottom sheet mobile, fenêtre centrée ordinateur ---------- */
+.dg-scrim {
+    position: fixed; inset: 0; background: rgba(15,18,24,.45); z-index: 4000;
+    opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.dg-scrim.on { opacity: 1; pointer-events: auto; }
+
+.dg-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 4001;
+    max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 26px 26px 0 0;
+    padding: 10px 18px 26px; box-shadow: 0 -10px 30px rgba(46,54,68,.18);
+    transform: translateY(105%); transition: transform .3s; font-family: 'Poppins', sans-serif;
+}
+.dg-sheet.open { transform: none; }
+@media (min-width: 761px) {
+    .dg-sheet {
+        left: 50%; right: auto; bottom: auto; top: 50%; width: 420px; max-height: 80vh;
+        border-radius: 22px; transform: translate(-50%, -46%); opacity: 0; pointer-events: none;
+        transition: transform .25s, opacity .25s;
+    }
+    .dg-sheet.open { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; }
+}
+
+.dg-grab { width: 40px; height: 5px; border-radius: 3px; background: #DAD5E4; margin: 0 auto 12px; }
+@media (min-width: 761px) { .dg-grab { display: none; } }
+
+.dg-close-x {
+    position: absolute; top: 14px; right: 16px; width: 28px; height: 28px; border-radius: 50%;
+    border: none; background: var(--dg-lav); color: var(--dg-ink); cursor: pointer;
+    display: none; align-items: center; justify-content: center;
+}
+@media (min-width: 761px) { .dg-close-x { display: flex; } }
+
+/* ---------- En-tête / hub ---------- */
+.dg-sh { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 26px; }
+.dg-k { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--dg-mag); text-transform: uppercase; }
+.dg-sh h3 { font-size: 19px; font-weight: 800; color: var(--dg-ink); margin: 2px 0 0; }
+.dg-streak {
+    font-size: 12px; font-weight: 700; background: #FFF1E6; color: #E5701E; border-radius: 12px;
+    padding: 4px 10px; display: flex; align-items: center; gap: 4px; white-space: nowrap; flex: none;
+}
+.dg-prog { font-size: 11.5px; color: var(--dg-mute); margin: 10px 0 4px; }
+
+.dg-row {
+    display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px;
+    cursor: pointer; margin-top: 6px; background: #FBF9FE; border: none; width: 100%; text-align: left;
+    font-family: 'Poppins', sans-serif;
+}
+.dg-row:hover { background: var(--dg-lav); }
+.dg-row .dg-e {
+    width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center;
+    justify-content: center; flex: none;
+}
+.dg-row .dg-m { flex: 1; min-width: 0; }
+.dg-row .dg-m b { font-size: 14px; display: block; color: var(--dg-ink); }
+.dg-row .dg-m span { font-size: 11.5px; color: var(--dg-mute); }
+.dg-stt {
+    font-size: 11.5px; font-weight: 700; border-radius: 12px; padding: 6px 12px;
+    background: var(--dg-mag); color: #fff; white-space: nowrap; flex: none;
+}
+.dg-stt.done { background: #E7F8F0; color: #1E9E6A; display: flex; align-items: center; gap: 4px; }
+
+.dg-big {
+    width: 100%; border: 0; border-radius: 24px; background: var(--dg-mag); color: #fff;
+    font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14.5px; padding: 14px;
+    margin-top: 12px; cursor: pointer;
+}
+.dg-big.sec { background: var(--dg-lav); color: var(--dg-ink); margin-top: 8px; }
+.dg-big:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- Panneau de jeu (plein le dg-sheet) ---------- */
+.dg-gh { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-right: 26px; }
+.dg-gh .dg-back {
+    border: none; background: var(--dg-lav); color: var(--dg-ink); width: 32px; height: 32px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+}
+.dg-gh .dg-t { flex: 1; min-width: 0; }
+.dg-gh .dg-t b { font-size: 16px; display: block; color: var(--dg-ink); }
+.dg-gh .dg-t span { font-size: 11.5px; color: var(--dg-mute); }
+
+.dg-photo {
+    height: 190px; border-radius: 18px; background-size: cover; background-position: center;
+    margin: 4px 0 10px; position: relative;
+}
+.dg-photo .dg-lbl {
+    position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.6); color: #fff;
+    font-size: 11px; padding: 4px 9px; border-radius: 10px;
+}
+.dg-p { font-size: 13px; color: #5d6373; line-height: 1.5; }
+
+.dg-mini { width: 100%; height: 260px; border-radius: 18px; background: #EFEDF3; position: relative; overflow: hidden; }
+.dg-mini .leaflet-container { border-radius: 18px; font-family: 'Poppins', sans-serif; }
+
+.dg-minicard {
+    display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(46,54,68,.16); padding: 8px; margin-top: 10px;
+}
+.dg-minicard .dg-th { width: 54px; height: 54px; border-radius: 12px; background-size: cover; background-position: center; flex: none; }
+.dg-minicard .dg-m { flex: 1; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--dg-ink); }
+.dg-minicard button {
+    border: 0; border-radius: 16px; background: var(--dg-mag); color: #fff; font-family: 'Poppins', sans-serif;
+    font-weight: 700; font-size: 12.5px; padding: 9px 13px; cursor: pointer; flex: none;
+}
+.dg-minicard button:disabled { background: #D8D3E2; cursor: not-allowed; }
+
+.dg-score { display: flex; gap: 10px; margin: 10px 0 4px; }
+.dg-score div { flex: 1; background: #F6F3FB; border-radius: 14px; padding: 10px; text-align: center; }
+.dg-score b { display: block; font-size: 20px; color: var(--dg-mag); }
+.dg-score span { font-size: 11px; color: var(--dg-mute); }
+
+.dg-ans { display: flex; gap: 10px; align-items: center; background: #FBF9FE; border-radius: 14px; padding: 10px; margin-top: 8px; cursor: pointer; }
+.dg-ans .dg-th { width: 48px; height: 48px; border-radius: 12px; background-size: cover; background-position: center; flex: none; }
+.dg-ans b { font-size: 13.5px; display: block; color: var(--dg-ink); }
+.dg-ans span { font-size: 11.5px; color: var(--dg-mute); line-height: 1.4; display: block; }
+
+.dg-bigscore { text-align: center; margin: 8px 0; }
+.dg-bigscore b { font-size: 34px; color: var(--dg-mag); display: block; }
+.dg-bigscore span { font-size: 12px; color: var(--dg-mute); }
+
+.dg-hint { font-size: 12px; color: var(--dg-mute); margin: 8px 0; }
+
+.dg-vs { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.dg-vsb {
+    border: 0; border-radius: 18px; padding: 16px; font-family: 'Poppins', sans-serif; text-align: left;
+    cursor: pointer; background: linear-gradient(135deg, #F6F0FD, #FCEEF4); color: var(--dg-ink); width: 100%;
+}
+.dg-vsb b { display: block; font-size: 15px; }
+.dg-vsb span { font-size: 11.5px; color: var(--dg-mute); }
+.dg-vsb.ok { background: #E7F8F0; }
+.dg-vsb.ko { background: #FDECEF; }
+.dg-vsb:disabled { cursor: default; }
+.dg-orr { text-align: center; font-weight: 800; color: var(--dg-mag); font-size: 13px; margin: 2px 0; }
+
+.dg-toast {
+    position: fixed; left: 50%; bottom: 100px; transform: translateX(-50%) translateY(10px);
+    background: var(--dg-ink); color: #fff; font-size: 12.5px; padding: 9px 16px; border-radius: 20px;
+    opacity: 0; transition: .25s; z-index: 4010; white-space: nowrap; pointer-events: none;
+}
+.dg-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.dg-empty { font-size: 13px; color: var(--dg-mute); text-align: center; padding: 30px 10px; line-height: 1.6; }
