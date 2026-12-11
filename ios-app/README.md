@@ -9,7 +9,8 @@ préparé depuis ce bac à sable (sans Mac, sans Xcode, sans compte développeur
 - **`package.json` / `node_modules`** (racine du dépôt) — Capacitor (`@capacitor/core`,
   `@capacitor/ios`, `@capacitor/cli`) + deux plugins natifs utiles pour la suite
   (`@capacitor/share`, `@capacitor/push-notifications`, pas encore branchés dans le code du
-  site — voir "Pistes pour la suite" plus bas).
+  site — voir "Pistes pour la suite" plus bas) + `@capacitor-firebase/authentication`
+  (ajouté le 10/12/2026, voir section Google ci-dessous — DÉJÀ branché dans le code).
 - **`capacitor.config.json`** — `appId: "com.screentostreet.app"` (à CHANGER si tu veux un
   autre identifiant — c'est le tien à choisir, il doit juste rester identique à vie une fois
   publié), `appName: "Screen To Street"`, `webDir: "www"`.
@@ -30,37 +31,40 @@ préparé depuis ce bac à sable (sans Mac, sans Xcode, sans compte développeur
     endroits : admin, Mei's Pictures, avis, couverture de voyage, "Enregistrer dans les
     Photos" du menu de partage).
 
-## ⚠️ Le point le plus important avant de songer à publier : la connexion Google
+## ⚠️ Connexion Google : le code est corrigé, il reste 2 étapes qui ne se font que sur ta machine
 
-Le site utilise `signInWithPopup(auth, googleProvider)` (Firebase Auth, voir
-`window.firebaseSignInGoogle` dans `firebase-init.js`). **Google bloque explicitement la
-connexion OAuth depuis une WebView intégrée** (le message exact est
-`disallowed_useragent`) — c'est précisément le type de fenêtre qu'utilise une app empaquetée
-avec Capacitor. Autrement dit : **tel quel, le bouton "Se connecter avec Google" ne
-fonctionnera probablement pas dans l'app une fois publiée**, même si tout le reste
-fonctionne parfaitement.
+Le site utilisait `signInWithPopup(auth, googleProvider)` (Firebase Auth), qui ne peut PAS
+fonctionner dans une WebView embarquée comme celle de l'app Capacitor (Google refuse
+explicitement ce type de fenêtre — message exact : `disallowed_useragent`).
 
-Je n'ai pas corrigé ça ici — c'est un vrai changement d'architecture (pas un simple réglage)
-qui a besoin d'un vrai appareil pour être vérifié, et qui dépend d'accès que je n'ai pas
-(ta Console Firebase, pour ajouter une app iOS et récupérer `GoogleService-Info.plist`).
-Deux pistes, par ordre de préférence :
+**Corrigé le 10/12/2026** (`firebase-init.js`, voir `window.firebaseSignInGoogle`,
+`window.firebaseSignOut` et `window.firebaseReauthenticateGoogleAndDelete`) : le code
+détecte maintenant s'il tourne dans l'app (`window.Capacitor.isNativePlatform()`) ou sur le
+vrai site web. Sur le site web, RIEN ne change (toujours `signInWithPopup`). Dans l'app, il
+utilise le plugin `@capacitor-firebase/authentication` (déjà ajouté à `package.json`, déjà
+propagé dans `ios/App/Podfile` via `npx cap sync ios`) pour ouvrir la connexion Google
+NATIVEMENT (hors WebView), puis relie le résultat à la session Firebase Auth JS classique du
+site via `signInWithCredential` — le reste du code (`auth.currentUser`,
+`onAuthStateChanged`, etc.) continue de fonctionner sans aucun changement.
 
-1. **Le plugin officiel `@capacitor-firebase/authentication`** — fournit une vraie
-   connexion Google NATIVE (en dehors de la WebView), puis relie le résultat à la session
-   Firebase Auth JS classique du site (`signInWithCredential`) — le reste du code
-   (`auth.currentUser`, `onAuthStateChanged`, etc.) continue de fonctionner sans changement.
-   Demande : ajouter une app iOS dans ta Console Firebase (Paramètres du projet > Ajouter
-   une app > iOS, avec le Bundle ID `com.screentostreet.app`), télécharger le
-   `GoogleService-Info.plist` généré et l'ajouter au projet Xcode, puis quelques lignes de
-   configuration Xcode (schéma d'URL "reversed client ID").
-2. **`@capacitor/browser` + redirection par schéma d'URL personnalisé** — ouvre
-   l'authentification dans le vrai navigateur système (Safari), hors WebView, puis récupère
-   le résultat via un lien `screentostreet://...` déclaré dans l'app. Plus de code à écrire
-   à la main, mais ne dépend d'aucun plugin tiers.
+Vérifié ici (sans compte Google ni appareil réel, donc sans aller jusqu'au bout) : en
+simulant `window.Capacitor` dans un navigateur de test, le code appelle bien le plugin natif
+au lieu de la popup, construit bien un identifiant Firebase à partir du jeton renvoyé, et
+n'affecte en rien le chemin normal (sans `window.Capacitor`, qui reste 100% inchangé).
 
-Dans les deux cas : **teste la connexion Google en tout premier**, sur un vrai appareil ou
-le simulateur, avant de perdre du temps sur le reste (icônes, screenshots App Store...). Si
-ça ne marche pas, personne ne peut se connecter dans l'app.
+**2 étapes encore nécessaires, uniquement faisables sur ta machine/ton compte :**
+
+1. **Console Firebase** > Paramètres du projet > Ajouter une app > iOS, avec le Bundle ID
+   `com.screentostreet.app` — télécharge le `GoogleService-Info.plist` généré et ajoute-le
+   au projet Xcode (glisser-déposer dans `ios/App/App/` depuis Xcode, pas juste dans le
+   Finder — pour qu'il soit bien inclus dans le build).
+2. **Xcode** : ajoute le schéma d'URL "reversed client ID" (visible dans le
+   `GoogleService-Info.plist` téléchargé, clé `REVERSED_CLIENT_ID`) dans Info > URL Types du
+   target "App" — sans ça, Google ne peut pas "revenir" vers l'app après la connexion.
+
+**Teste la connexion Google en tout premier**, sur un vrai appareil ou le simulateur, avant
+de perdre du temps sur le reste (icônes, screenshots App Store...). Si ça ne marche pas,
+personne ne peut se connecter dans l'app.
 
 ## Prérequis (uniquement faisables sur TA machine)
 
