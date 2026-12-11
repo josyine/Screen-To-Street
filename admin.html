@@ -1220,8 +1220,19 @@ recomposée, sans texte ni légende.`;
                      carte une fois publié. Même mécanisme .sub-field-input, avec une
                      conversion en nombre (voir la boucle plus bas) plutôt qu'une simple
                      chaîne, Leaflet/les tris de distance attendant des nombres. -->
-                <div class="sub-meta-field"><label>Latitude</label><input type="text" inputmode="decimal" class="sub-field-input" data-field="lat" value="${sub.lat != null ? sub.lat : ''}" placeholder="e.g. 37.5665"></div>
-                <div class="sub-meta-field"><label>Longitude</label><input type="text" inputmode="decimal" class="sub-field-input" data-field="lng" value="${sub.lng != null ? sub.lng : ''}" placeholder="e.g. 126.9780"></div>
+                <div class="sub-meta-field"><label>Latitude</label><input type="text" inputmode="decimal" class="sub-field-input sub-lat-input" data-field="lat" value="${sub.lat != null ? sub.lat : ''}" placeholder="e.g. 37.5665"></div>
+                <div class="sub-meta-field"><label>Longitude</label><input type="text" inputmode="decimal" class="sub-field-input sub-lng-input" data-field="lng" value="${sub.lng != null ? sub.lng : ''}" placeholder="e.g. 126.9780"></div>
+                <!-- Bouton "Geocode" (demande du 11/12/2026, import en masse de lieux sans
+                     coordonnées depuis un CSV — voir admin-scripts/import-csv-locations.js) :
+                     réutilise EXACTEMENT geocodeAddress() de script.js (déjà chargé sur cette
+                     page), la même fonction qui géocode déjà les adresses d'hôtel dans My
+                     Trips — aucune nouvelle dépendance. Ne remplace jamais une valeur déjà
+                     saisie à la main sans confirmation : les deux champs doivent être vides
+                     pour que le résultat s'applique automatiquement.-->
+                <div class="sub-meta-field sub-meta-field-wide">
+                    <button type="button" class="btn-outline sub-geocode-btn" style="font-size:12px;">Geocode from address</button>
+                    <span class="sub-geocode-status" style="font-size:11px; color:#94a3b8; margin-left:8px;"></span>
+                </div>
                 <div class="sub-meta-field sub-meta-field-wide"><label>Year — select every year that applies</label>${yearCheckboxGroupHtml(sub.year)}</div>
             </div>
             <div class="sub-photo-preview">${photoPreviewHtml(sub.img)}</div>
@@ -1427,6 +1438,51 @@ recomposée, sans texte ni légende.`;
                 }
             });
         });
+
+        // Bouton "Geocode from address" (demande du 11/12/2026) — réutilise geocodeAddress()
+        // de script.js (déjà utilisée pour les suggestions d'adresse d'hôtel dans My Trips) :
+        // même appel Nominatim, rien de nouveau à maintenir. Ne remplace JAMAIS une valeur
+        // déjà saisie (à la main ou par une précédente soumission) sans confirmation : si les
+        // deux champs sont déjà remplis, on redemande confirmation avant d'écraser.
+        const geocodeBtn = card.querySelector('.sub-geocode-btn');
+        if (geocodeBtn) {
+            geocodeBtn.addEventListener('click', async () => {
+                const statusEl = card.querySelector('.sub-geocode-status');
+                const latInput = card.querySelector('.sub-lat-input');
+                const lngInput = card.querySelector('.sub-lng-input');
+                const address = (sub.address || '').trim();
+                if (!address) {
+                    if (statusEl) statusEl.textContent = 'Enter an address first.';
+                    return;
+                }
+                const hasExisting = latInput.value.trim() !== '' || lngInput.value.trim() !== '';
+                if (hasExisting && !confirm('This will overwrite the latitude/longitude already entered. Continue?')) {
+                    return;
+                }
+                if (typeof window.geocodeAddress !== 'function') {
+                    if (statusEl) statusEl.textContent = 'Geocoding unavailable (script.js not loaded).';
+                    return;
+                }
+                geocodeBtn.disabled = true;
+                if (statusEl) statusEl.textContent = 'Looking up…';
+                try {
+                    const result = await window.geocodeAddress(address);
+                    if (!result) {
+                        if (statusEl) statusEl.textContent = 'No match found for this address — enter coordinates manually.';
+                    } else {
+                        latInput.value = result.lat;
+                        lngInput.value = result.lng;
+                        latInput.dispatchEvent(new Event('change'));
+                        lngInput.dispatchEvent(new Event('change'));
+                        if (statusEl) statusEl.textContent = `Found: ${result.lat}, ${result.lng}`;
+                    }
+                } catch (e) {
+                    if (statusEl) statusEl.textContent = 'Geocoding failed — enter coordinates manually.';
+                } finally {
+                    geocodeBtn.disabled = false;
+                }
+            });
+        }
 
         // Cases à cocher "Year" (demande du 13/09/2026, "sélection multiple pour en
         // sélectionner plusieurs") — même principe que "Member" ci-dessus : `sub.year`
