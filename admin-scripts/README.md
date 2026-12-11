@@ -48,6 +48,46 @@ node migrate-location-content.js
 Safe to re-run: it writes with `{merge: true}`, so running it again after editing
 `locationContent.seed.json` just refreshes those fields.
 
+## Import en masse depuis un CSV (`import-csv-locations.js`)
+
+Ajouté le 11/12/2026 ("ajoute tous les lieux de BTS ci joint qui n'existent pas déjà dans
+mon site"). Prend un CSV de lieux (colonnes attendues : `Liste, Lieu, Catégorie, Ville,
+Adresse, Note, Fermé définitivement`) et soumet chaque lieu qui n'est pas déjà connu à la
+file `locationSubmissions` — exactement le même principe que `example-ai-submission.js`,
+en attente de relecture sur `/admin.html`, rien n'est publié directement.
+
+Utilise le SDK CLIENT (pas de compte de service nécessaire) : la règle Firestore sur
+`locationSubmissions` autorise déjà l'écriture publique (`create: if true`).
+
+Dédoublonnage en 3 passes :
+1. Même adresse exacte DANS le CSV lui-même (deux lignes du CSV décrivant le même lieu
+   physique, ex: citées dans deux listes différentes) — fusionnées en une seule soumission.
+2. Nom déjà connu (`normalizedNameKey`, voir `duplicate-check.js`).
+3. Adresse très proche (même ville + recouvrement fort des mots de l'adresse une fois les
+   particules administratives/génériques filtrées) d'un lieu déjà connu — le géocodage
+   (distance GPS, normalement la méthode la plus fiable) n'est pas utilisable depuis un
+   environnement serveur sans navigateur (Nominatim bloque ce type de trafic), donc ce
+   dédoublonnage par adresse en tient lieu, avec un seuil volontairement strict : en cas de
+   doute, la ligne est quand même soumise plutôt que perdue silencieusement (un doublon se
+   rejette sans dommage en relecture, un lieu jamais soumis ne serait lui jamais rattrapé).
+
+**lat/lng ne sont jamais devinés** : chaque soumission part sans coordonnées. Complète-les
+en relecture sur `/admin.html` (nouveau bouton "Geocode from address" à côté des champs
+Latitude/Longitude, ajouté le 11/12/2026 — réutilise `geocodeAddress()` de `script.js`).
+
+```
+cd admin-scripts
+npm install
+node import-csv-locations.js <chemin.csv> --dry-run   # aperçu, n'écrit rien
+node import-csv-locations.js <chemin.csv>              # écrit pour de vrai
+```
+
+Politique de contenu identique au reste du site (voir `example-ai-submission.js`) : jamais
+d'adresse, de date ou de détail inventé — le texte généré pour chaque lieu vient
+exclusivement des colonnes du CSV. Pour les lignes sans véritable source textuelle
+exploitable, le contenu généré reste volontairement sobre (constat factuel du lieu +
+mention du numéro d'épisode ou de la liste d'origine) plutôt que d'inventer un récit.
+
 ## Location submissions queue (`locationSubmissions` collection)
 
 See the comment block above `window.submitLocationForReview` in `firebase-init.js`
