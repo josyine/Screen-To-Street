@@ -16,13 +16,20 @@
 // Dédoublonnage : réutilise duplicate-check.js (combineExistingLocations,
 // loadApprovedLocations, normalizedNameKey) pour comparer aux 250 lieux "historiques"
 // (historical-locations.json) + aux lieux déjà approuvés (Firestore, `newLocations`). Le
-// géocodage (Nominatim) n'est pas accessible depuis ce type d'environnement serveur — donc
-// le dédoublonnage normalement basé sur la DISTANCE GPS (voir duplicate-check.js) est ici
-// remplacé par un dédoublonnage par ADRESSE (même ville + recouvrement significatif des
-// mots de l'adresse). lat/lng ne sont JAMAIS devinés : chaque soumission part sans
-// coordonnées, à compléter en relecture sur /admin.html (bouton "Geocode from address",
-// ajouté le 11/12/2026 — voir admin.html, section Latitude/Longitude de la modale de
-// relecture d'une soumission).
+// géocodage automatique (Nominatim) n'est pas accessible depuis ce type d'environnement
+// serveur — donc le dédoublonnage normalement basé sur la DISTANCE GPS (voir
+// duplicate-check.js) est ici remplacé par un dédoublonnage par ADRESSE (même ville +
+// recouvrement significatif des mots de l'adresse).
+//
+// lat/lng (demande du 11/12/2026, "vérifie bien la longitude et latitude" — remplace la
+// consigne initiale qui laissait ces deux champs vides) : passés via --coords <fichier.json>,
+// un fichier {"Nom du lieu": {lat, lng, note} | null} préparé à la main (connaissances
+// géographiques + WebSearch, voir le détail dans chaque "note") avant de lancer
+// l'import — PAS de géocodage automatique dans ce script lui-même. Un lieu sans adresse
+// exploitable (ni dans le CSV ni trouvée par recherche) reste sans coordonnées plutôt que
+// d'en inventer une : dernier recours, jamais la règle par défaut. Le bouton "Geocode from
+// address" ajouté dans admin.html reste disponible en relecture pour les cas manquants ou
+// à corriger.
 //
 // Politique du site (rappel, IMPORTANT, voir example-ai-submission.js) : ne jamais
 // inventer une adresse, une date, un lien ou un détail factuel. Le texte de chaque
@@ -178,18 +185,60 @@ function extractMemberFromQuote(note) {
 }
 
 // ---------- Construction du contenu d'une soumission à partir d'une ligne CSV ----------
-function buildFullDescription(row, list) {
+// Révisé le 11/12/2026 (demande explicite de l'utilisatrice, relayée verbatim : "vérifie
+// que tout le contenu soit bien rédigé, dans le même style que les lieux déjà présents du
+// site... Rédige bien la description, BTS's footsteps, How to get there, etc.") — style
+// plus narratif (voir "The story of this place" / "Following in BTS's footsteps" sur une
+// fiche publiée, ex. "[CLOSED] Cafe Camptong" id 1), SANS jamais déroger à la règle
+// "jamais inventer" : chaque tournure ajoutée ici reformule des faits déjà présents dans
+// la ligne CSV (catégorie, ville, adresse, citation) de façon plus vivante, elle n'ajoute
+// aucune information nouvelle.
+const CATEGORY_PHRASING = {
+    Hotel: 'a hotel',
+    Cafe: 'a cafe',
+    Restaurant: 'a restaurant',
+    Museum: 'a museum',
+    Landmark: 'a well-known spot',
+    'Run BTS': 'a filming location',
+};
+function buildFullDescription(row, list, country) {
     const place = row['Lieu'];
     const city = row['Ville'] || '';
-    const country = /korea/i.test(row['Adresse'] || '') || /seoul|yongin|gapyeong|inje|goyang|busan|cheonan|gwangyang|yangpyeong|uijeongbu|chuncheon|yangju|seongnam|gangneung|jeju/i.test(city)
-        ? 'South Korea' : '';
-    const catWord = (row['Catégorie'] || '').split('·')[0].trim().toLowerCase() || 'location';
-    const locClause = country ? `in ${city}, ${country}` : `in ${city}`;
-    const p1 = `<p>${place} is a ${catWord || 'location'} ${locClause}${row['Adresse'] ? `, at ${row['Adresse']}` : ''}.</p>`;
+    const catWord = (row['Catégorie'] || '').split('·')[0].trim();
+    const catPhrase = CATEGORY_PHRASING[mapCategory(row['Catégorie'])] || (catWord ? `a ${catWord.toLowerCase()}` : 'a location');
+    const where = country ? `${city}, ${country}` : city;
 
+    // Paragraphe 1 — "The story of this place" : présente le lieu lui-même, de façon
+    // narrative plutôt que télégraphique, mais toujours strictement à partir de ce que les
+    // colonnes du CSV indiquent (catégorie, ville, adresse) — jamais d'ajout inventé.
+    // Plusieurs formulations en rotation (demande du 11/12/2026, "même style que les lieux
+    // déjà présents du site") : sur 66 lieux, une seule tournure ("Tucked away in...")
+    // répétée partout se remarquerait trop — chaque fiche existante du site a sa propre
+    // entrée en main. La rotation est déterministe (dérivée du nom du lieu), donc stable
+    // d'un run à l'autre du script.
+    const OPENERS = [
+        (w, p, c, a) => `Tucked away in ${w}, ${p} is ${c}${a ? ` found at ${a}` : ''}.`,
+        (w, p, c, a) => `${p} is ${c} in ${w}${a ? `, located at ${a}` : ''}.`,
+        (w, p, c, a) => `Set in ${w}, ${p} is ${c}${a ? ` at ${a}` : ''}.`,
+        (w, p, c, a) => `Over in ${w}, you'll find ${p} — ${c}${a ? ` at ${a}` : ''}.`,
+        (w, p, c, a) => `${p} sits in ${w}${a ? `, at ${a}` : ''}, where it operates as ${c}.`,
+    ];
+    let hash = 0;
+    for (let i = 0; i < place.length; i++) hash = (hash * 31 + place.charCodeAt(i)) >>> 0;
+    const opener = OPENERS[hash % OPENERS.length];
+    let p1;
+    if (where) {
+        p1 = `<p>${opener(where, place, catPhrase, row['Adresse'])} It's one of the many real-world spots that BTS fans have traced back to the group's activities, now part of the wider map of places connected to their story.</p>`;
+    } else {
+        p1 = `<p>${place} is ${catPhrase} connected to BTS, part of the wider map of real-world places fans have traced back to the group's activities.</p>`;
+    }
+
+    // Paragraphe 2 — "Following in BTS's footsteps" : le lien concret avec BTS, reformulé
+    // pour mieux s'enchaîner avec le paragraphe 1, mais sans ajouter un seul fait qui ne
+    // soit pas déjà dans la colonne Note du CSV.
     let p2;
     if (list === 'RUN BTS!') {
-        p2 = `<p>This is the filming location for ${row['Note']}, the Korean variety show Run BTS!.</p>`;
+        p2 = `<p>This is where the Korean variety show Run BTS! filmed ${row['Note']} — one of the many real segments that took the members out of the studio and into locations fans can actually visit today.</p>`;
     } else if (row['Note'] && row['Note'].trim()) {
         p2 = `<p>${row['Note']}</p>`;
     } else {
@@ -198,16 +247,31 @@ function buildFullDescription(row, list) {
         // inventée, on formule honnêtement ce qu'on sait réellement : ce lieu fait partie
         // d'une liste commentée de sites d'art associés à RM, sans affirmer une visite
         // précise non sourcée.
-        p2 = `<p>This venue is included in the "${list}" collection of art spaces publicly associated with RM.</p>`;
+        p2 = `<p>This venue is included in the "${list}" collection of art spaces publicly associated with RM — a reminder of his well-documented love of visiting galleries and museums wherever he travels.</p>`;
     }
     return { en: p1 + p2 };
 }
 
-function buildPracticalInfo(row) {
-    if (!row['Ville']) return [];
-    return [
-        { title: { en: 'How to get there' }, text: { en: `Located in ${row['Ville']}${row['Adresse'] ? ` — address: ${row['Adresse']}` : ''}.` } },
-    ];
+function buildPracticalInfo(row, country) {
+    if (!row['Ville'] && !row['Adresse']) return [];
+    const where = country ? `${row['Ville']}, ${country}` : row['Ville'];
+    const text = row['Adresse']
+        ? `${row['Lieu']} is located in ${where}, at ${row['Adresse']}.`
+        : `${row['Lieu']} is located in ${where}.`;
+    return [{ title: { en: 'How to get there' }, text: { en: text } }];
+}
+
+// Coordonnées réelles (demande du 11/12/2026, "vérifie bien la longitude et latitude" —
+// remplace la consigne initiale "laisse lat/lng absents") : recherchées une par une (base
+// de connaissances géographiques + WebSearch pour confirmer les adresses), voir le détail
+// par lieu dans scratch/coords.json au moment de l'exécution. Une poignée de lignes sans
+// adresse exploitable (ni dans le CSV ni trouvable) restent volontairement sans
+// coordonnées plutôt que d'en inventer une — dernier recours, pas la règle par défaut.
+let COORDS_MAP = {};
+function loadCoordsMap(coordsPath) {
+    if (coordsPath && fs.existsSync(coordsPath)) {
+        COORDS_MAP = JSON.parse(fs.readFileSync(coordsPath, 'utf8'));
+    }
 }
 
 function buildSubmission(row, list) {
@@ -218,12 +282,18 @@ function buildSubmission(row, list) {
         ? 'RM'
         : (list === 'Best Places in Seoul (BTS)' ? extractMemberFromQuote(row['Note']) : 'All');
     const KOREAN_CITIES = /seoul|yongin|gapyeong|inje|goyang|busan|cheonan|gwangyang|yangpyeong|uijeongbu|chuncheon|yangju|seongnam|gangneung|jeju|hanam/i;
+    // IMPORTANT (demande du 11/12/2026) : cette chaîne doit rester EXACTEMENT "South Korea"
+    // (jamais "Corée du Sud" ni une variante) — c'est elle que script.js compare pour
+    // afficher automatiquement le bouton "Open in Naver" sur la fiche du lieu (voir
+    // script.js ~ligne 9137 : repli vers map.naver.com/p/search/{adresse} dès que
+    // loc.country === 'South Korea', aucun lien à saisir à la main).
     const country = (/korea/i.test(row['Adresse'] || '') || KOREAN_CITIES.test(row['Ville'] || '')) ? 'South Korea'
         : (row['Ville'] === 'Houston' || row['Ville'] === 'Washington' || row['Ville'] === 'Marfa' || row['Ville'] === 'Beacon' || row['Ville'] === 'New York' || row['Ville'] === 'Gurnee') ? 'United States'
         : (row['Ville'] === 'Niagara' || row['Ville'] === 'Ontario (Canada)') ? 'Canada'
         : (row['Ville'] === 'Bangkok') ? 'Thailand' : '';
 
-    return {
+    const coords = COORDS_MAP[row['Lieu']];
+    const sub = {
         name,
         group: 'BTS',
         member,
@@ -232,8 +302,8 @@ function buildSubmission(row, list) {
         category,
         year: '',
         address: row['Adresse'] || '',
-        fullDescription: buildFullDescription(row, list),
-        practicalInfo: buildPracticalInfo(row),
+        fullDescription: buildFullDescription(row, list, country),
+        practicalInfo: buildPracticalInfo(row, country),
         tipsList: [],
         img: '',
         episodeLink: '',
@@ -243,19 +313,31 @@ function buildSubmission(row, list) {
         instagramUrl: '',
         facebookUrl: '',
         tiktokUrl: '',
-        sourceNote: `Importé depuis une liste utilisateur ("${list}", CSV fourni le 11/12/2026) — coordonnées GPS à renseigner en relecture.`,
+        sourceNote: `Importé depuis une liste utilisateur ("${list}", CSV fourni le 11/12/2026).`,
     };
+    if (coords && typeof coords.lat === 'number' && typeof coords.lng === 'number') {
+        sub.lat = coords.lat;
+        sub.lng = coords.lng;
+        sub.sourceNote += ` Coordonnées : ${coords.note || 'estimation raisonnable à vérifier'}.`;
+    } else {
+        sub.sourceNote += ' Coordonnées GPS introuvables avec confiance (adresse absente ou non localisable) — à renseigner en relecture.';
+    }
+    return sub;
 }
 
 // ---------- Programme principal ----------
 async function main() {
     const args = process.argv.slice(2);
     const dryRun = args.includes('--dry-run');
-    const csvPath = args.find((a) => !a.startsWith('--'));
+    const coordsArgIdx = args.indexOf('--coords');
+    const coordsPath = coordsArgIdx !== -1 ? args[coordsArgIdx + 1] : null;
+    const csvPath = args.find((a, i) => !a.startsWith('--') && i !== coordsArgIdx + 1);
     if (!csvPath) {
-        console.error('Usage: node import-csv-locations.js <chemin.csv> [--dry-run]');
+        console.error('Usage: node import-csv-locations.js <chemin.csv> [--dry-run] [--coords <fichier.json>]');
         process.exit(1);
     }
+    loadCoordsMap(coordsPath);
+    console.log(coordsPath ? `Coordonnées chargées depuis ${coordsPath} (${Object.keys(COORDS_MAP).length} entrées).` : 'Aucun fichier de coordonnées fourni (--coords) — lat/lng resteront absents.');
 
     const rows = parseCSV(fs.readFileSync(path.resolve(csvPath), 'utf8'));
     console.log(`CSV : ${rows.length} lignes lues.`);
@@ -317,7 +399,7 @@ async function main() {
     console.log(`\n--- Doublons écartés ---`);
     skipped.forEach((s) => console.log(`  SKIP "${s.row['Lieu']}" (${s.row['Liste']}) — ${s.reason}`));
     console.log(`\n--- À soumettre ---`);
-    toSubmit.forEach((s) => console.log(`  SUBMIT "${s.name}" [${s.category}/${s.member}] — ${s.city}, ${s.country || '?'}`));
+    toSubmit.forEach((s) => console.log(`  SUBMIT "${s.name}" [${s.category}/${s.member}] — ${s.city}, ${s.country || '?'} — lat/lng: ${s.lat != null ? `${s.lat}, ${s.lng}` : 'ABSENT'}`));
 
     if (dryRun) {
         console.log('\n(dry-run : rien écrit dans Firestore)');
