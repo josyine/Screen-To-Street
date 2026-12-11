@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-10T04:27:16.173Z.
+// Généré le 2026-12-11T00:32:38.970Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -17327,6 +17327,104 @@ window.STATIC_LOCATIONS = [
     "fullDescription": {
       "en": "<p>Jardin des Tuileries is a historic public garden located between the Louvre Museum and Place de la Concorde in the 1st arrondissement of Paris. Created by Catherine de' Medici in 1564, it was redesigned in the classic French formal garden style by the renowned landscape architect André Le Nôtre in 1664. The park features manicured lawns, grand fountains, historic marble statues, and the iconic green metal chairs where Parisians love to rest. Today, it remains one of the most visited public spaces in Paris, offering magnificent, sweeping views down the Champs-Élysées toward the Arc de Triomphe.</p><!--stss:footsteps--><p>2019, RM: The Jardin des Tuileries holds distinctly different memories for the members of BTS, showcasing the park's versatility. In the fall of 2019, during his official extended break, RM walked through these historic gardens as part of his classic \"Namjooning\" itinerary. Because the Tuileries seamlessly connect the Louvre Museum to the Place de la Concorde, it was the perfect scenic strolling path for him to enjoy the open-air sculptures, the crisp autumn air, and the relaxed, artistic Parisian atmosphere.</p><p>2023, Jimin: On January 20, 2023, the gardens became the center of a massive pop culture moment when Jimin attended the Dior Men's Fall-Winter 2023-2024 show. Freshly announced as the global ambassador for Dior, his highly anticipated arrival turned the tranquil park into an absolute frenzy. Dior constructed a massive temporary structure directly within the Tuileries grounds for the event, and thousands of ARMYs packed the edges of the gardens to support his solo fashion debut.</p><p>2025, Jimin: Jimin's deep association with the brand brought him back to the Tuileries Garden on October 1, 2025, to attend the Christian Dior Womenswear Spring/Summer 2026 show. Continuing his reigning status as a global ambassador, his presence at the venue once again proved his massive artistic sensibility and his powerful influence in the intertwining worlds of high fashion and music.</p>"
     }
+  },
+  {
+    "id": "new-2Skw28XGD75H7LHLdHp9",
+    "name": "Busan Museum of Art",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Busan",
+    "category": "Museum",
+    "year": "2022",
+    "address": "58 APEC-ro, Haeundae-gu, Busan, 48060, South Korea (부산광역시 해운대구 APEC로 58).",
+    "lat": 35.1667,
+    "lng": 129.137,
+    "img": "images/admin-upload-new-2Skw28XGD75H7LHLdHp9-photo.jpg",
+    "addedAt": 1796916241938,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "officialLink": "https://www.busan.go.kr/moca",
+    "tweetUrls": [],
+    "imgCredit": "Bubbahotepblues / CC BY-SA 4.0",
+    "episodeLink": "https://www.hapskorea.com/bts-rm-visits-three-busan-museums/",
+    "naverLink": "",
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-2Skw28XGD75H7LHLdHp9-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.4661,
+            "y": 0.7371,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Don't Miss the Lee Ufan Space"
+        },
+        "text": {
+          "en": "Even though the Christian Boltanski: 4.4 exhibition has since concluded, the permanent Lee Ufan Space remains the heart of RM’s connection to this museum—RM is a longtime admirer of Lee Ufan’s work, making this tranquil annex an essential stop."
+        }
+      },
+      {
+        "title": {
+          "en": "Complete RM’s Busan Art Trail"
+        },
+        "text": {
+          "en": "Recreate his full Sunday itinerary by pairing the Busan Museum of Art with his other two stops from that day: Gukje Gallery (Kukje Gallery) in Suyeong-gu (located inside the trendy F1963 cultural complex) and Johyun Gallery overlooking Dalmaji Hill in Haeundae."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Current Exhibitions Before Going"
+        },
+        "text": {
+          "en": "Because public museums periodically rotate exhibitions and update gallery spaces, check the official Busan Museum of Art website ahead of your visit to see what is currently on display in the main building and the Lee Ufan Space."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Opened in 1998 in Busan’s modern Haeundae district, the Busan Museum of Art is the city’s premier public institution dedicated to modern and contemporary art. Surrounded by an open-air sculpture park, the sleek, airy complex features multiple exhibition halls alongside a dedicated children's art space. Just steps from the main building sits one of its greatest architectural jewels: the Lee Ufan Space, a minimalist gallery designed directly by the world-renowned Korean artist Lee Ufan to showcase his meditative paintings and stone-and-steel sculptures in quiet harmony with natural light.</p><!--stss:footsteps--><p>On Sunday, February 6, 2022, during a break from BTS’s group activities, RM embarked on a quintessential \"Namjooning\" art tour across Busan, visiting three of the city's top art venues in a single day: the Busan Museum of Art, Gukje Gallery in Suyeong-gu, and Johyun Gallery in Haeundae.<br><br>At the Busan Museum of Art, RM explored the Lee Ufan Space and toured Christian Boltanski: 4.4—Korea’s largest retrospective and the first posthumous exhibition of the late French contemporary master (who passed away in July 2021), which spanned the 3rd floor of the main museum and the 1st floor of the Lee Ufan Space. Embracing the moment, RM shared a \"certification shot\" from the exhibition and left a handwritten message in the museum's guest book, cementing the venue as a must-visit cultural stop for fans in Busan.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "ake Busan Metro Line 2 to BEXCO (Busan Museum of Art) Station and leave via Exit 5. The museum entrance and sculpture park are just a 3-to-5-minute walk from the station."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Tuesday to Sunday from 10:00 AM to 6:00 PM (closed on Mondays). General admission to the main museum is free, while the Lee Ufan Space and special exhibitions may carry a small entrance fee (usually around 3,000 KRW)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Both the main Busan Museum of Art building and the Lee Ufan Space are fully accessible for wheelchair users, featuring step-free entrances, wide gallery corridors, elevators serving all floors, and accessible restrooms."
+        }
+      }
+    ],
+    "pinterestUrl": "https://fr.pinterest.com/pin/771030398715100739/"
   },
   {
     "category": "MV Location",
