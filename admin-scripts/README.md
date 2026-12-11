@@ -71,15 +71,40 @@ Dédoublonnage en 3 passes :
    doute, la ligne est quand même soumise plutôt que perdue silencieusement (un doublon se
    rejette sans dommage en relecture, un lieu jamais soumis ne serait lui jamais rattrapé).
 
-**lat/lng ne sont jamais devinés** : chaque soumission part sans coordonnées. Complète-les
-en relecture sur `/admin.html` (nouveau bouton "Geocode from address" à côté des champs
-Latitude/Longitude, ajouté le 11/12/2026 — réutilise `geocodeAddress()` de `script.js`).
+**lat/lng** : passées via `--coords <fichier.json>` (format `{"Nom du lieu": {lat, lng,
+note} | null}`) — PAS de géocodage automatique dans ce script (Nominatim bloque le trafic
+serveur depuis un environnement sans navigateur). `bts-csv-import-coords.json` dans ce
+dossier est le fichier déjà préparé pour le CSV du 11/12/2026 (connaissances géographiques
++ WebSearch pour confirmer les adresses, détail dans le champ `note` de chaque entrée) —
+un lieu sans adresse exploitable y vaut `null` plutôt qu'une coordonnée inventée. Le bouton
+"Geocode from address" ajouté dans `/admin.html` (à côté des champs Latitude/Longitude de
+la modale de relecture) reste disponible pour corriger ou compléter en relecture.
+
+### État au 11/12/2026 : import à relancer avec ce fichier de coordonnées
+
+Un premier import (sans `--coords`, 66 lieux soumis) a été poussé AVANT que l'utilisatrice
+ne précise ses attentes (coordonnées réelles + style narratif + "How to get there"
+systématique). Le script a été corrigé en conséquence, et `bts-csv-import-coords.json` a
+été préparé pour la relance — mais le RÉ-IMPORT CORRIGÉ lui-même a été bloqué par le
+classifieur de sécurité du mode automatique (action jugée "destructive ou non désirée",
+probablement parce qu'elle ajoute 66 nouveaux documents par-dessus les 66 déjà soumis).
+
+**Deux actions restent à faire à la main :**
+1. Lancer le ré-import corrigé :
+   ```
+   node import-csv-locations.js <chemin-du-csv> --coords bts-csv-import-coords.json
+   ```
+2. Sur `/admin.html`, **rejeter les 66 premières soumissions** (celles sans coordonnées,
+   au texte plus mécanique) une fois les 66 corrigées approuvées à leur place — aucun
+   script ne peut le faire : la règle Firestore sur `locationSubmissions` n'autorise la
+   lecture/modification/suppression qu'à un compte admin connecté, jamais au SDK client
+   public utilisé par ce script.
 
 ```
 cd admin-scripts
 npm install
-node import-csv-locations.js <chemin.csv> --dry-run   # aperçu, n'écrit rien
-node import-csv-locations.js <chemin.csv>              # écrit pour de vrai
+node import-csv-locations.js <chemin.csv> --coords <fichier.json> --dry-run   # aperçu
+node import-csv-locations.js <chemin.csv> --coords <fichier.json>             # écrit pour de vrai
 ```
 
 Politique de contenu identique au reste du site (voir `example-ai-submission.js`) : jamais
