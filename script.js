@@ -1349,18 +1349,33 @@ function loadPinterestSdkOnce() {
 async function fetchPinterestEmbedRatio(pinterestUrl) {
     try {
         const r = await fetch(`https://www.pinterest.com/oembed.json?url=${encodeURIComponent(pinterestUrl)}`);
-        if (!r.ok) return null;
+        if (!r.ok) { console.warn('oEmbed Pinterest a répondu', r.status, 'pour', pinterestUrl); return null; }
         const data = await r.json();
         const h = data && Number(data.height), w = data && Number(data.width);
         return (h > 0 && w > 0) ? +((h / w) * 100).toFixed(2) : null;
     } catch (e) {
+        console.warn('Appel oEmbed Pinterest échoué :', e);
         return null;
     }
 }
 async function renderPinterestEmbedOnDetails(container, pinterestUrl) {
     const pinId = extractPinterestPinId(pinterestUrl);
     if (pinId) {
-        const ratio = (await fetchPinterestEmbedRatio(pinterestUrl)) || 129;
+        // BUG corrigé (demande du 11/12/2026, lieu "Korean Folk Village (한국민속촌)", "la
+        // section blanche du fond dépasse, zone vide") : l'épingle était enregistrée sous
+        // https://in.pinterest.com/pin/..., un sous-domaine RÉGIONAL (voir la note sur
+        // kr.pinterest.com/fr.pinterest.com dans extractPinterestUrlForEdit() ci-dessous —
+        // Pinterest génère couramment ces liens régionaux et le site les accepte à dessein).
+        // Mais l'API oEmbed PUBLIQUE de Pinterest ne reconnaît fiablement que le domaine
+        // canonique www.pinterest.com dans son paramètre `url` : passée telle quelle,
+        // l'URL régionale faisait échouer silencieusement fetchPinterestEmbedRatio()
+        // (repli sur le ratio générique 129%, pensé pour une épingle PORTRAIT) — pour une
+        // épingle PAYSAGE comme celle-ci, ce ratio beaucoup trop haut laissait un grand vide
+        // blanc sous le contenu réel. Reconstruit une URL canonique à partir du pinId déjà
+        // extrait juste au-dessus (fiable quel que soit le sous-domaine d'origine) avant
+        // d'interroger oEmbed, pour que le VRAI ratio de cette épingle soit utilisé.
+        const canonicalPinUrl = `https://www.pinterest.com/pin/${pinId}/`;
+        const ratio = (await fetchPinterestEmbedRatio(canonicalPinUrl)) || 129;
         container.innerHTML = `<div class="pinterest-embed-box" style="padding-bottom:${ratio}%"><iframe src="https://assets.pinterest.com/ext/embed.html?id=${encodeURIComponent(pinId)}" frameborder="0" scrolling="no"></iframe></div>`;
         return;
     }
