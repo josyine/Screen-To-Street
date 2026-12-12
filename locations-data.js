@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-11T16:59:04.627Z.
+// Généré le 2026-12-12T10:15:13.439Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -17518,6 +17518,135 @@ window.STATIC_LOCATIONS = [
     }
   },
   {
+    "id": "new-36o321h2dHN3Dk1aKyae",
+    "name": "Korean Folk Village (한국민속촌)",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Yongin",
+    "category": "Run BTS",
+    "year": "2021",
+    "address": "90 Minsokchon-ro, Giheung-gu, Yongin-si, Gyeonggi-do, 17075, South Korea (경기도 용인시 기흥구 민속촌로 90).",
+    "lat": 37.25973,
+    "lng": 127.12145,
+    "img": "images/admin-upload-new-36o321h2dHN3Dk1aKyae-photo.jpg",
+    "addedAt": 1797028325589,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Located in Yongin just south of Seoul, the Korean Folk Village is a sprawling open-air living museum dedicated to preserving the architecture, daily life, and traditions of the Joseon Dynasty. Spanning over 240 acres, the grounds feature hundreds of authentic traditional hanok houses relocated and restored from across the Korean peninsula—ranging from noblemen's estates and thatched-roof peasant cottages to a historic government office (Gwanna), artisan workshops, and a lively traditional marketplace. Beyond its historical accuracy, the village is a favorite filming set for Korean period dramas (sageuk) and variety shows.</p><!--stss:footsteps--><p>In August 2021, Run BTS! aired one of its most beloved multi-part arcs: Episodes 145 to 147, \"BTS Village in Joseon Dynasty.\" Filmed on location throughout the Korean Folk Village, the episodes plunged all seven members into a high-stakes hybrid game blending Mafia-style social deduction, a treasure hunt, and an escape room. Stepping into Joseon-era personas complete with special powers, secret item missions, and unique trades, the members raced across the village searching for hidden scrolls, solving cultural and linguistic riddles, and dodging police pursuits in a bid to recover a missing headstone and return to 2021.<br><br>In Episode 147’s memorable finale, the group finally uncovered the headstone hidden inside the clothes of a prisoner mannequin in the village jail cell. After piecing together their clues to narrow down the suspects, Jimin, J-Hope, RM, and Jungkook successfully lifted the stone to escape back to 2021. Jin and SUGA were unmasked as the two Thieves—clearing V as an innocent villager—and received a classic Joseon-era penalty: a smack with a traditional wooden paddle (gonjang), delivered by V and Jungkook respectively.</p>"
+    },
+    "tiktokUrl": "",
+    "ytId": "m2fNHCV-ly4",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Visit the Gwanna (Government Office & Jail)"
+        },
+        "text": {
+          "en": "Head straight to the historic magistrate's office to see the exact wooden prison cell where the members discovered the headstone on the mannequin, as well as the courtyard where traditional gonjang punishment stocks are displayed."
+        }
+      },
+      {
+        "title": {
+          "en": "Rent a Hanbok"
+        },
+        "text": {
+          "en": "To fully channel the \"BTS Village in Joseon Dynasty\" atmosphere, rent a traditional hanbok near the entrance and wander the dirt lanes, wooden bridges, and hanok courtyards for cinematic photos."
+        }
+      },
+      {
+        "title": {
+          "en": "Refuel at the Traditional Marketplace (Jangteo)"
+        },
+        "text": {
+          "en": "Exploring the massive village takes several hours. Take a break at the open-air market to enjoy classic Joseon-style comfort foods like pajeon (savory scallion pancakes), gukbap (rice soup), and traditional Korean snacks."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the Suin-Bundang Subway Line to Sanggal Station (Exit 3) and transfer to local bus #10-5 or #37 (about a 10-to-15-minute ride to the entrance). Alternatively, take Express Bus #5001-1 directly from Gangnam Station in Seoul, which takes roughly 50–60 minutes."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open daily from 10:00 AM to 6:30 PM (extended later on weekends and during summer nights; check seasonal hours before visiting). Standard adult admission is approximately 35,000 KRW, though discounted tickets are frequently available online."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The main thoroughfares are wide, though many paths consist of packed dirt, gravel, or traditional stone paving. Complimentary wheelchairs are available to borrow at the main entrance and accessible restrooms are located throughout the grounds, though entering the raised interiors of historic hanok buildings is restricted."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "https://in.pinterest.com/pin/151644712446031226/",
+    "naverLink": "https://naver.me/GuCFWWZV",
+    "officialLink": "http://www.koreanfolk.co.kr/",
+    "imgCredit": "AnbyG / CC BY-SA 4.0",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-36o321h2dHN3Dk1aKyae-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.138,
+            "y": 0.5995,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.2448,
+            "y": 0.5324,
+            "member": "J-Hope"
+          },
+          {
+            "x": 0.3646,
+            "y": 0.5746,
+            "member": "V"
+          },
+          {
+            "x": 0.474,
+            "y": 0.5821,
+            "member": "Suga"
+          },
+          {
+            "x": 0.5885,
+            "y": 0.5647,
+            "member": "Jin"
+          },
+          {
+            "x": 0.7344,
+            "y": 0.5921,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.862,
+            "y": 0.6493,
+            "member": "RM"
+          }
+        ],
+        "format": "landscape"
+      }
+    ]
+  },
+  {
     "id": "new-39ajySYbZ90ZfHYLzvEB",
     "name": "Place du Trocadéro",
     "group": "BTS",
@@ -18781,12 +18910,12 @@ window.STATIC_LOCATIONS = [
   },
   {
     "address": "38 Songjeong-ro 8beon-gil, Gwangsan-gu, Gwangju, South Korea",
-    "lng": 126.7912,
+    "lng": 126.79162,
     "group": "BTS",
     "year": "2016",
     "img": "images/admin-upload-new-7zHKyzha9CsirwlMgEGM-photo.jpg",
     "country": "South Korea",
-    "lat": 35.1378,
+    "lat": 35.1361,
     "member": "J-Hope",
     "id": "new-7zHKyzha9CsirwlMgEGM",
     "city": "Gwangju",
@@ -18798,9 +18927,6 @@ window.STATIC_LOCATIONS = [
     "episodeLink": "https://www.alamy.com/the-1913-songjeong-station-market-apr-20-2024-the-1913-songjeong-station-market-is-seen-in-the-city-of-gwangju-in-south-jeolla-province-about-330-km-205-miles-south-of-seoul-south-korea-the-market-aka-the-1913-songjeong-yeok-market-was-opened-in-1913-and-it-is-one-of-hot-places-for-the-locals-and-tourists-photo-by-lee-jae-wonaflo-image604240670.html",
     "facebookUrls": [],
     "youtubeUrls": [],
-    "fullDescription": {
-      "en": "<p>First established in 1913, this historic market in Gwangju underwent a brilliant revitalization to become one of the city's most vibrant destinations. Today, it beautifully balances its century-old heritage with a retro-modern aesthetic, seamlessly blending traditional street food stalls run by long-time vendors with hip, innovative shops opened by young entrepreneurs.</p><p>Located in the heart of Gwangju—the beloved hometown of BTS's J-Hope—this bustling street is celebrated as a cultural symbol of the city's dynamic spirit. For ARMYs traveling to explore the roots of the artist who so proudly shouts out Gwangju in the BTS track \"Ma City,\" this market is an absolute must-visit. It offers the perfect mix of nostalgic architecture, local flavors, and the warm, welcoming energy that defines J-Hope's hometown.</p>"
-    },
     "tweetUrls": [],
     "facebookUrl": "",
     "tweetUrl": "",
@@ -18865,7 +18991,11 @@ window.STATIC_LOCATIONS = [
     ],
     "recreatedPhotos": [
       "images/admin-upload-new-7zHKyzha9CsirwlMgEGM-recreated-0.jpg"
-    ]
+    ],
+    "naverLink": "",
+    "fullDescription": {
+      "en": "<p>First established in 1913, this historic market in Gwangju underwent a brilliant revitalization to become one of the city's most vibrant destinations. Today, it beautifully balances its century-old heritage with a retro-modern aesthetic, seamlessly blending traditional street food stalls run by long-time vendors with hip, innovative shops opened by young entrepreneurs.</p><!--stss:footsteps--><p>Located in the heart of Gwangju—the beloved hometown of BTS's J-Hope—this bustling street is celebrated as a cultural symbol of the city's dynamic spirit. For ARMYs traveling to explore the roots of the artist who so proudly shouts out Gwangju in the BTS track \"Ma City,\" this market is an absolute must-visit. It offers the perfect mix of nostalgic architecture, local flavors, and the warm, welcoming energy that defines J-Hope's hometown.</p>"
+    }
   },
   {
     "lat": 40.7794,
@@ -30235,6 +30365,103 @@ window.STATIC_LOCATIONS = [
     "instagramUrl": "https://www.instagram.com/p/DaLW_phCCfO/?img_index=1"
   },
   {
+    "id": "new-manual-1797026716050-wl8lf9",
+    "name": "Sinseondae Peak – Mount Dobongsan (도봉산 신선대)",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "category": "Landmark",
+    "year": "2022",
+    "address": "San 28, Dobong-dong, Dobong-gu, Seoul, South Korea (Bukhansan National Park – Dobongsan Area).",
+    "lat": 37.6989,
+    "lng": 127.0156,
+    "city": "Seoul",
+    "img": "images/admin-upload-new-manual-1797026716050-wl8lf9-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Capture the Summit Marker"
+        },
+        "text": {
+          "en": "The black stone pillar (신선대 정상 726m) is the exact landmark from RM’s Instagram post. On weekends, a short queue of hikers forms to snap a photo with the marker, so be patient and enjoy the sweeping views while you wait."
+        }
+      },
+      {
+        "title": {
+          "en": "Prepare for a Steep Scramble"
+        },
+        "text": {
+          "en": "The hike to Sinseondae takes roughly 2 to 2.5 hours one way from the trailhead. The final ascent to the peak involves steep granite rock faces equipped with metal railings and cables—sturdy hiking shoes with good grip, gloves, and plenty of water are essential."
+        }
+      },
+      {
+        "title": {
+          "en": "Start Early in the Morning"
+        },
+        "text": {
+          "en": "Dobongsan is extremely popular with local Seoul hikers, especially on autumn weekends. Starting your climb early helps you beat the crowds on the narrow summit cables and gives you crisp morning visibility over the city."
+        }
+      }
+    ],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Rising dramatically in the northern reaches of Bukhansan National Park, Mount Dobongsan is one of Seoul's most beloved and rugged hiking destinations. Known for its striking granite ridges, pine-covered slopes, and historic Buddhist temples tucked into the valleys, the mountain attracts seasoned hikers and weekend nature lovers alike. While the jagged Jaunbong Peak is technically the highest point, it is off-limits to climbers—making Sinseondae Peak, standing at 726 meters (2,382 feet), the highest summit accessible to hikers. From its rocky crest, visitors are rewarded with sweeping, 360-degree panoramic views over northern Seoul and the surrounding mountain ranges.</p><!--stss:footsteps--><p>On September 25, 2022, RM shared a triumphant \"Namjooning\" moment on his official Instagram (@rkive) after conquering the climb to Sinseondae Peak. His photo spotlighted the summit's iconic black stone marker—inscribed with 신선대 정상 726m (Sinseondae Summit 726m)—standing proudly against the sky. Known for his love of hiking and finding peace in nature, RM’s trek up Dobongsan inspired countless ARMYs to lace up their hiking boots and take on one of Seoul's most rewarding outdoor challenges.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 1 or Line 7 to Dobongsan Station and leave via Exit 1. Walk about 15 minutes west along the road lined with outdoor gear shops and restaurants to reach the Dobongsan Visitor Center trailhead, then follow the signs toward Madangbawi or Cheonchuksa Temple leading up to Sinseondae Peak."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Entry to Bukhansan National Park and the Dobongsan trails is completely free. Standard hiking hours generally run from 4:00 AM to 5:00 PM (with seasonal restrictions during winter and dry fire-hazard periods; check trail entry cutoff times before starting)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Because the route to Sinseondae Peak involves rocky mountain terrain, steep stone stairs, and iron-railed rock scrambles, it is not accessible for wheelchair users or visitors with limited mobility. However, the lower paved paths near the Dobongsan Visitor Center and the base of the mountain offer a pleasant, flatter nature walk."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "imgCredit": "AI-generated illustrative image",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1797026716050-wl8lf9-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.526,
+            "y": 0.5183,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "episodeLink": "",
+    "instagramUrl": "",
+    "tiktokUrl": "",
+    "ytId": "",
+    "pinterestUrl": "https://fr.pinterest.com/pin/600104719111965811/",
+    "naverLink": "https://naver.me/xB7itvR8",
+    "officialLink": "https://peakvisor.com/hiking-map?routeId=dobongsan-sinseondae-2681299203"
+  },
+  {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
     "name": "Kualoa Ranch",
     "group": "BTS",
@@ -30895,6 +31122,105 @@ window.STATIC_LOCATIONS = [
             "member": "RM"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "new-TiDqokN5jVS7X5zOaqih",
+    "name": "The Menil Collection",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "Houston",
+    "category": "Museum",
+    "year": "2021",
+    "address": "1533 Sul Ross St, Houston, TX 77006, United States.",
+    "lat": 29.7373019,
+    "lng": -95.398469,
+    "img": "images/admin-upload-new-TiDqokN5jVS7X5zOaqih-photo.jpg",
+    "addedAt": 1797032204098,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "tweetUrls": [],
+    "imgCredit": "Jacklee / CC BY-SA 3.0",
+    "pinterestUrl": "",
+    "naverLink": "",
+    "ytId": "",
+    "instagramUrl": "https://www.instagram.com/p/CXRXF4zOS1B/",
+    "officialLink": "https://www.menil.org/",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-TiDqokN5jVS7X5zOaqih-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5065,
+            "y": 0.7604,
+            "member": "RM"
+          }
+        ],
+        "format": "square"
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Set across a tranquil, 30-acre neighborhood campus in Houston’s Montrose district, The Menil Collection is one of the most acclaimed modern and contemporary art institutions in the United States. Founded by philanthropists John and Dominique de Menil, the campus is anchored by Renzo Piano’s iconic, naturally lit main museum building alongside dedicated architectural gems like the Cy Twombly Gallery and the Menil Drawing Institute. Surrounded by sprawling green lawns, towering live oaks, and signature gray bungalows, the museum houses a remarkable permanent collection spanning Surrealism, modern masters, and antiquities—all completely free to the public.</p><!--stss:footsteps--><p>In December 2021, following BTS's concerts in Los Angeles, RM embarked on a solo art tour across the United States, making a memorable stop at The Menil Collection in Houston. Sharing photos from his \"Namjooning\" excursion on Instagram, he posed on the lush McGovern Green lawn directly in front of the Cy Twombly Gallery, as well as outside the minimalist Menil Drawing Institute.<br><br>The visit sparked an enthusiastic response from the institution itself: The Menil Collection’s official Instagram and Facebook accounts publicly thanked RM for stopping by and later spotlighted visiting ARMYs recreating his photos across the park. During the same Houston outing, RM also visited the neighboring Rothko Chapel—just steps away on the same campus—and the nearby Museum of Fine Arts, Houston.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "The easiest way to reach the Montrose campus is by car or rideshare (Uber/Lyft), with free visitor parking available in the main lot off West Alabama Street. By public transit, take METRO Bus #56 (Airline/Montrose) or #82 (Westheimer) and walk about 10 minutes into the neighborhood."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open Wednesday through Sunday from 11:00 AM to 7:00 PM (closed Mondays and Tuesdays). Admission to the main museum, the Cy Twombly Gallery, and the Menil Drawing Institute is completely free."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The Menil Collection is fully accessible for wheelchair users, featuring single-story gallery buildings, step-free entrances, paved walkways connecting the campus, accessible restrooms, and complimentary wheelchairs available at the main foyer desk."
+        }
+      }
+    ],
+    "tipsList": [
+      {
+        "title": {
+          "en": "Recreate RM’s Exact Photo Spots"
+        },
+        "text": {
+          "en": "Walk across McGovern Green to line up your shot in front of the Cy Twombly Gallery, then stroll over to the Menil Drawing Institute to capture its sleek white-steel-and-courtyard exterior."
+        }
+      },
+      {
+        "title": {
+          "en": "Complete the Full Houston"
+        },
+        "text": {
+          "en": "Because the Rothko Chapel sits on the exact same campus just a two-minute walk away, pair both visits together before heading roughly 10 minutes south to the Museum of Fine Arts, Houston to follow RM’s entire Houston art itinerary."
+        }
+      },
+      {
+        "title": {
+          "en": "Pack a Picnic or Book"
+        },
+        "text": {
+          "en": "The campus lawns are a favorite local hangout. After exploring the galleries, grab a coffee in Montrose and relax under the oak trees on McGovern Green to soak in the same peaceful atmosphere."
+        }
       }
     ]
   },
