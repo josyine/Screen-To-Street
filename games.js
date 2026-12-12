@@ -344,9 +344,10 @@ function recordResult(gameId, result) {
     syncCloud();
     // Classement (demande du 12/12/2026) : écrit le score de CE jeu une fois terminé.
     // Jamais pour un visiteur non connecté (window.writeGameScore vérifie déjà
-    // l'authentification, mais on évite l'appel réseau inutile ici). "Closer To" rejoué
-    // via "Play again" n'appelle jamais recordResult() (voir playNearRound(scored=false)
-    // dans openNear()), donc jamais de double écriture pour ce jeu.
+    // l'authentification, mais on évite l'appel réseau inutile ici). recordResult() n'est
+    // jamais rappelée deux fois pour un même jeu/jour : chaque jeu bloque sa propre
+    // rejouabilité une fois un résultat enregistré (voir `already` dans openSpot/openTrip/
+    // openNear), et le bouton "Play again" (rejeu non classé) a été retiré le 12/12/2026.
     if (window.firebaseCurrentUser && typeof window.writeGameScore === 'function' && typeof result.pts === 'number') {
         window.writeGameScore(gameId, result.pts, dayKey).catch(() => {});
     }
@@ -467,17 +468,15 @@ function renderHub() {
         </div>
         <div class="dg-prog">${t4Games('gamesProgress', '{n}/3 played today · new games every day at midnight', n)}</div>
         ${rows}
-        ${n === 3 ? `<button type="button" class="dg-big" data-dg-shareday>${esc(t ? t('gamesShareDay') : 'Share my day')}</button>` : ''}
     `);
     _sheet.querySelectorAll('[data-dg-game]').forEach(b => b.addEventListener('click', () => openGame(b.dataset.dgGame)));
-    const shareBtn = _sheet.querySelector('[data-dg-shareday]');
-    if (shareBtn) shareBtn.addEventListener('click', shareDaySummary);
     const lbBtn = document.getElementById('dg-open-lb');
     if (lbBtn) lbBtn.addEventListener('click', () => { if (window.DailyGames && typeof window.DailyGames.openLeaderboard === 'function') window.DailyGames.openLeaderboard(); });
     refreshFab();
 }
-// Score total du jour, plafonné à 1000 par jeu (3000 max) — demande du 12/12/2026,
-// "Share my day" doit maintenant inclure ce total.
+// Score total du jour, plafonné à 1000 par jeu (3000 max) — utilisé par le classement
+// (voir DG.totalScoreOf dans leaderboard.js) pour approximer le total avant que
+// Firestore n'ait reçu le score du jour (délai réseau).
 function totalScoreOf(results) {
     return GAMES.reduce((sum, g) => sum + Math.min(1000, (results[g.id] && results[g.id].pts) || 0), 0);
 }
@@ -502,13 +501,6 @@ async function shareText(text) {
     try { await navigator.clipboard.writeText(text); } catch (e) { /* le toast s'affiche quand même, geste déjà tenté */ }
     dgToast(t ? t('gamesCopied') : 'Copied!');
 }
-function shareDaySummary() {
-    const dayKey = currentDayKey();
-    const results = todayResults(dayKey);
-    const lines = GAMES.filter(g => results[g.id]).map(g => `${t ? t(g.nameKey) : g.id}: ${results[g.id].label}`);
-    shareText(`Screen To Street — Daily games #${dayNumber(dayKey)}\n${lines.join('\n')}\nTotal: ${totalScoreOf(results)}/3000 🗺️`);
-}
-
 // ---------- Mini-cartes Leaflet (Spot It / Trip Puzzle) ----------
 let _activeGameMap = null;
 function teardownActiveGameMap() {
@@ -641,7 +633,11 @@ async function openTrip() {
         <p class="dg-hint" id="dg-trip-hint">${t4Games('gamesTripStart', 'Start at {n} · visit all 5 in the shortest order', locs[0].name)}</p>
         <div class="dg-mini" id="dg-trip-map" style="height:280px"></div>
         <div class="dg-score" id="dg-trip-score"><div><b id="dg-trip-len">0 km</b><span>${esc(t ? t('gamesYourRoute') : 'your route')}</span></div><div><b>?</b><span>${esc(t ? t('gamesShortestRoute') : 'shortest route')}</span></div></div>
-        <button type="button" class="dg-big sec" id="dg-trip-reset">${esc(t ? t('gamesRestart') : 'Restart')}</button>
+        <button type="button" class="dg-big" id="dg-trip-validate" disabled>${esc(t ? t('gamesValidateRoute') : 'Validate route')}</button>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="dg-big sec" id="dg-trip-undo" style="flex:1;">${esc(t ? t('gamesUndo') : 'Undo')}</button>
+            <button type="button" class="dg-big sec" id="dg-trip-reset" style="flex:1;">${esc(t ? t('gamesRestart') : 'Restart')}</button>
+        </div>
     `);
     wireBack();
 
@@ -709,6 +705,12 @@ async function openTrip() {
         if (hintEl) hintEl.textContent = done ? '' : (order.length === 1
             ? t4Games('gamesTripStart', 'Start at {n} · visit all 5 in the shortest order', locs[0].name)
             : (t ? t('gamesTripContinue') : 'Keep sliding from your last stop. Lift your finger anytime, then continue from the last stop.'));
+        // BUG corrigé (demande du 12/12/2026, "ajoute un bouton valider") : le trajet ne se
+        // verrouille plus tout seul dès le 5e lieu relié — le bouton Valider s'active
+        // seulement à ce moment-là, et reste cliquable tant que validateRoute() n'a pas été
+        // appelé (donc aussi après un Annuler qui repasse sous 5 lieux).
+        const validateBtn = document.getElementById('dg-trip-validate');
+        if (validateBtn) validateBtn.disabled = !done;
     }
 
     // Position du pointeur RELATIVE au conteneur de la carte (pas la page entière).
@@ -727,19 +729,31 @@ async function openTrip() {
         });
         return best;
     }
+    // BUG corrigé (demande du 12/12/2026, "ajoute un bouton valider") : n'enregistre plus
+    // le résultat automatiquement dès le 5e lieu relié — voir validateRoute() plus bas,
+    // appelée seulement au clic sur le bouton Valider (laisse une chance de revenir en
+    // arrière avant de confirmer).
     function addToOrder(i) {
         order.push(i);
-        if (order.length === 5) {
-            dragging = false;
-            draw();
-            const len = routeLengthKm(locs, order);
-            const pts = (len - bestLen < 0.05) ? 1000 : Math.round(1000 * bestLen / len);
-            const result = { label: `${pts} pts`, pts, order: order.slice(), city: content.city, lenKm: Math.round(len * 10) / 10 };
-            recordResult('trip', result);
-            setTimeout(() => tripResultScreen(locs, result, bestLen), 450);
-        } else {
-            draw();
-        }
+        if (order.length === 5) dragging = false;
+        draw();
+    }
+    // BUG corrigé (demande du 12/12/2026, "fais en sorte de pouvoir revenir en arrière") :
+    // retire le dernier lieu ajouté (jamais le départ imposé, index 0) — fonctionne aussi
+    // une fois les 5 lieux reliés, pour pouvoir corriger avant de Valider.
+    function undo() {
+        if (order.length <= 1) return;
+        order.pop();
+        dragging = false; livePoint = null;
+        draw();
+    }
+    function validateRoute() {
+        if (order.length !== 5) return;
+        const len = routeLengthKm(locs, order);
+        const pts = (len - bestLen < 0.05) ? 1000 : Math.round(1000 * bestLen / len);
+        const result = { label: `${pts} pts`, pts, order: order.slice(), city: content.city, lenKm: Math.round(len * 10) / 10 };
+        recordResult('trip', result);
+        tripResultScreen(locs, result, bestLen);
     }
     container.addEventListener('pointerdown', e => {
         if (order.length === 5) return;
@@ -772,6 +786,10 @@ async function openTrip() {
     draw();
     const resetBtn = document.getElementById('dg-trip-reset');
     if (resetBtn) resetBtn.addEventListener('click', () => { order = [0]; dragging = false; livePoint = null; draw(); });
+    const undoBtn = document.getElementById('dg-trip-undo');
+    if (undoBtn) undoBtn.addEventListener('click', undo);
+    const validateBtn2 = document.getElementById('dg-trip-validate');
+    if (validateBtn2) validateBtn2.addEventListener('click', validateRoute);
 }
 function tripResultScreen(locs, result, bestLen) {
     teardownActiveGameMap();
@@ -783,29 +801,11 @@ function tripResultScreen(locs, result, bestLen) {
         </div>
         <div class="dg-bigscore"><b>${result.pts} pts</b><span>${perfect ? esc(t ? t('gamesPerfectRoute') : 'Perfect route!') : ''}</span></div>
         <button type="button" class="dg-big" data-dg-share>${icon('share', 14)} ${esc(t ? t('gamesShareScore') : 'Share my score')}</button>
-        <button type="button" class="dg-big sec" id="dg-trip-addtrip">${esc(t ? t('gamesAddToTrips') : 'Add this route to my Trips')}</button>
         <button type="button" class="dg-big sec" data-dg-tohub>${esc(t ? t('gamesBackToHub') : 'Back to daily games')}</button>
     `);
     wireBack();
     _sheet.querySelector('[data-dg-share]').addEventListener('click', () => shareText(`Trip Puzzle · ${result.pts} pts in ${result.city} on Screen To Street`));
     _sheet.querySelector('[data-dg-tohub]').addEventListener('click', renderHub);
-    const addBtn = document.getElementById('dg-trip-addtrip');
-    if (addBtn) addBtn.addEventListener('click', () => {
-        if (typeof getMyTripsList !== 'function' || typeof syncTrips !== 'function') { dgToast(t ? t('gamesTripsUnavailable') : 'Trips unavailable'); return; }
-        const dayCount = 1;
-        const newTrip = {
-            id: 'trip-games-' + Date.now(), name: `Trip Puzzle — ${result.city}`, dateType: 'duration', duration: '', startDate: '', endDate: '',
-            days: [result.order.map(i => locs[i].id)],
-            group: '', member: '', country: locs[0].country || '', city: result.city, categories: [],
-            homeBase: null, homeBaseLabel: '', homeBaseAddress: '', accommodation: null
-        };
-        const trips = getMyTripsList();
-        trips.push(newTrip);
-        try { localStorage.setItem('myTrips', JSON.stringify(trips)); } catch (e) {}
-        syncTrips(trips);
-        dgToast(t ? t('gamesAddedToTrips') : 'Route added to My Trips');
-        addBtn.disabled = true;
-    });
 }
 
 // ===================================================================
@@ -832,13 +832,12 @@ async function openNear() {
         wireBack();
         return;
     }
-    playNearRound(content, true);
+    playNearRound(content);
 }
-// `scored` : seule la PREMIÈRE partie du jour (depuis le hub, pas encore jouée) compte
-// pour le classement (demande du 12/12/2026, "seule la première partie du jour
-// compte") — "Play again" (depuis l'écran de résultat) relance une partie identique
-// dans son déroulé déterministe mais n'écrase jamais le résultat déjà enregistré.
-function playNearRound(content, scored) {
+// Appelée une seule fois par jour, depuis le hub (le résultat déjà enregistré est montré
+// directement via `already` ci-dessus sinon) — plus de rejeu non classé depuis cet écran
+// (bouton "Play again" retiré, demande du 12/12/2026).
+function playNearRound(content) {
     const city = content.city;
     let streak = 0;
     function dist(l) { return haversineKm(city.lat, city.lng, l.lat, l.lng); }
@@ -890,7 +889,7 @@ function playNearRound(content, scored) {
         document.getElementById('dg-near-next').addEventListener('click', () => {
             if (!correct) {
                 const result = { label: `${streak} ${t ? t('gamesInARow') : 'in a row'}`, streak, pts: Math.min(1000, streak * 100) };
-                if (scored) recordResult('near', result);
+                recordResult('near', result);
                 nearResultScreen(result, city, false);
                 return;
             }
@@ -905,15 +904,9 @@ function nearResultScreen(result, city, locked) {
         <div class="dg-bigscore"><b>${result.streak}</b><span>${esc(t ? t('gamesInARow') : 'in a row')}</span></div>
         <p class="dg-p">${esc(t ? t('gamesNearDone') : "That's your scored result for today — come back tomorrow for a new round!")}</p>
         <button type="button" class="dg-big" data-dg-share>${icon('share', 14)} ${esc(t ? t('gamesShareScore') : 'Share my score')}</button>
-        <button type="button" class="dg-big sec" id="dg-near-again">${esc(t ? t('gamesPlayAgain') : 'Play again')}</button>
         <button type="button" class="dg-big sec" data-dg-tohub>${esc(t ? t('gamesBackToHub') : 'Back to daily games')}</button>
     `);
     wireBack();
-    const againBtn = document.getElementById('dg-near-again');
-    if (againBtn && city) againBtn.addEventListener('click', async () => {
-        const content = (await dayContent(currentDayKey())).near;
-        if (content) playNearRound(content, false);
-    });
     _sheet.querySelector('[data-dg-share]').addEventListener('click', () => shareText(`Closer To${city ? ' ' + city.n : ''} · ${result.streak} in a row on Screen To Street`));
     _sheet.querySelector('[data-dg-tohub]').addEventListener('click', renderHub);
 }
