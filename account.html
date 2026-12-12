@@ -383,6 +383,17 @@ h1.pg-title { font-size: 28px; font-weight: 700; color: #D42759; text-align: cen
           <select id="user-country-input" class="field-value">
             <option value="" data-i18n="accCountryPlaceholder">Select a country (optional)</option>
           </select>
+          <!-- "Main fandom" (demande du 12/12/2026, classement "Fandom battle") : liste
+               officielle = groupColors dans script.js, remplie par JS plus bas (pas de
+               liste en dur ici, pour ne jamais diverger de la carte). Changement limité à
+               une fois par semaine côté serveur (voir window.setMyFandom() dans
+               firebase-init.js) — ce select se contente d'appeler cette fonction et
+               d'afficher son refus éventuel (accFandomLocked). -->
+          <span class="field-label" style="margin-top:16px;" data-i18n="accFandomLabel">Main fandom</span>
+          <select id="account-fandom-select" class="field-value">
+            <option value="" data-i18n="accFandomPlaceholder">Select a fandom (optional)</option>
+          </select>
+          <div id="acc-fandom-msg" class="hidden" style="font-size:11px; font-weight:600; margin-top:6px;"></div>
           <!-- Confidentialité du compte (demande du 11/09/2026) : voir setAccountPrivacy()
                dans firebase-init.js, et le choix équivalent à l'inscription (index.html). -->
           <span class="field-label" style="margin-top:16px;" data-i18n="privacyLabel">Account privacy</span>
@@ -399,6 +410,14 @@ h1.pg-title { font-size: 28px; font-weight: 700; color: #D42759; text-align: cen
             </label>
           </div>
           <div id="acc-privacy-saved-msg" class="hidden" style="font-size:11px; font-weight:600; color:#10b981; margin-top:6px;" data-i18n="accPrivacySaved">Privacy setting saved.</div>
+          <!-- "Hide me from leaderboards" (demande du 12/12/2026) : users/{uid}.hideFromLeaderboards
+               — voir window.writeGameScore() dans firebase-init.js, qui n'écrit plus aucun
+               score public (dailyScores/weeklyScores) tant que c'est actif. -->
+          <label class="privacy-choice-option" style="margin-top:10px;">
+            <input type="checkbox" id="acc-hide-leaderboards" style="position:absolute; left:14px; top:14px; width:16px; height:16px; accent-color:#D42759; cursor:pointer; margin:0;">
+            <span class="privacy-choice-title" data-i18n="accHideLeaderboardsLabel">Hide me from leaderboards</span>
+            <span class="privacy-choice-desc" data-i18n="accHideLeaderboardsDesc">Your daily games scores stay private — you can still play, just not appear in the public rankings.</span>
+          </label>
         </div>
       </div>
 
@@ -669,6 +688,60 @@ h1.pg-title { font-size: 28px; font-weight: 700; color: #D42759; text-align: cen
             if (typeof window.syncUserData === 'function') window.syncUserData({ interestCountry: countrySelectEl.value || null });
         });
     }
+
+    // "Main fandom" (demande du 12/12/2026) : liste = groupColors (script.js), jamais en
+    // dur ici. window.setMyFandom() (firebase-init.js) refuse un changement avant 7 jours
+    // depuis le précédent — on affiche alors accFandomLocked plutôt que de prétendre que
+    // ça a marché.
+    (function initFandomSelect() {
+        const sel = document.getElementById('account-fandom-select');
+        const msg = document.getElementById('acc-fandom-msg');
+        if (!sel) return;
+        function populate(selected) {
+            const fandoms = (typeof groupColors === 'object' && groupColors) ? Object.keys(groupColors) : [];
+            fandoms.forEach(f => {
+                const opt = document.createElement('option');
+                opt.value = f; opt.textContent = f;
+                if (f === selected) opt.selected = true;
+                sel.appendChild(opt);
+            });
+        }
+        document.addEventListener('firebase-ready', async () => {
+            if (typeof window.fetchMyLeaderboardProfile !== 'function') return;
+            const profile = await window.fetchMyLeaderboardProfile();
+            populate(profile && profile.fandom);
+        }, { once: true });
+        sel.addEventListener('change', async () => {
+            if (!sel.value || typeof window.setMyFandom !== 'function') return;
+            msg.classList.add('hidden');
+            const res = await window.setMyFandom(sel.value);
+            if (res && res.success) {
+                msg.textContent = t ? t('accFandomSaved') : 'Fandom saved.';
+                msg.style.color = '#10b981';
+                msg.classList.remove('hidden');
+            } else if (res && res.code === 'too-soon') {
+                msg.textContent = t ? t('accFandomLocked') : 'You can only change this once every 7 days.';
+                msg.style.color = '#D42759';
+                msg.classList.remove('hidden');
+            }
+        });
+    })();
+
+    // "Hide me from leaderboards" (demande du 12/12/2026) : simple champ users/{uid},
+    // déjà couvert par syncUserData() — rien de nouveau à exposer dans firebase-init.js
+    // pour cette seule case.
+    (function initHideLeaderboards() {
+        const box = document.getElementById('acc-hide-leaderboards');
+        if (!box) return;
+        document.addEventListener('firebase-ready', async () => {
+            if (typeof window.fetchMyLeaderboardProfile !== 'function') return;
+            const profile = await window.fetchMyLeaderboardProfile();
+            box.checked = !!(profile && profile.hideFromLeaderboards);
+        }, { once: true });
+        box.addEventListener('change', () => {
+            if (typeof window.syncUserData === 'function') window.syncUserData({ hideFromLeaderboards: box.checked });
+        });
+    })();
 
     // L'identifiant (nom d'utilisateur), lui, reste en lecture seule par défaut — le
     // lien discret "Changer d'identifiant" en dessous du champ le rend éditable pour

@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, '..');
 
 const JS_FILES = [
     'artists-content.js', 'countries.js', 'country-borders.js', 'destinations-content.js',
-    'firebase-init.js', 'games.js', 'itinerary.js', 'locations-data.js', 'map-tour.js', 'mei-onboarding.js',
+    'firebase-init.js', 'games.js', 'itinerary.js', 'leaderboard.js', 'locations-data.js', 'map-tour.js', 'mei-onboarding.js',
     'page-loader.js', 'place-sheet.js', 'script.js', 'tour-mode.js', 'visited-map-data.js',
     'welcome-script.js',
 ];

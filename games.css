@@ -194,3 +194,88 @@
 .dg-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 .dg-empty { font-size: 13px; color: var(--dg-mute); text-align: center; padding: 30px 10px; line-height: 1.6; }
+
+/* ---------- Trip Puzzle v2 (demande du 12/12/2026) : tracé au doigt/souris ---------- */
+/* Points plus petits (rayon visuel 8px) que la v1 (14px) — la zone de détection reste
+   généreuse (~17px, voir hitTest() dans games.js), découplée de la taille visuelle. */
+.dg-trip-dot {
+    width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 2px solid var(--dg-mag);
+    display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+}
+.dg-trip-dot.on { background: var(--dg-mag); }
+.dg-trip-dot .num { font-size: 9px; font-weight: 700; color: #fff; font-family: 'Poppins', sans-serif; }
+.dg-trip-label {
+    position: absolute; top: 19px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+    font-size: 10.5px; font-weight: 600; color: var(--dg-ink); font-family: 'Poppins', sans-serif;
+    text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 4px #fff;
+}
+.dg-trip-label.left { top: -7px; left: auto; right: 20px; transform: none; text-align: right; }
+.dg-trip-pulse {
+    width: 16px; height: 16px; border-radius: 50%; background: var(--dg-mag);
+    animation: dgTripPulse 1.4s ease-out infinite; transform-origin: center;
+}
+@keyframes dgTripPulse { from { transform: scale(1); opacity: .45; } to { transform: scale(2.4); opacity: 0; } }
+
+/* ---------- Closer To : étiquette de la ville cible ---------- */
+.dg-citychip {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--dg-pink); color: var(--dg-mag);
+    font-weight: 700; font-size: 12.5px; padding: 6px 12px; border-radius: 99px; margin: 0 0 8px;
+}
+
+/* ---------- Bouton "Leaderboard" (trophée) dans l'en-tête du hub ---------- */
+.dg-lb-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--dg-lav);
+    color: var(--dg-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none;
+}
+.dg-lb-btn:hover { background: var(--dg-pink); color: var(--dg-mag); }
+
+/* ---------- Écran Leaderboard ---------- */
+.dg-lb-signin { text-align: center; padding: 10px 0; }
+.dg-lb-signin .social-btn { margin-top: 14px; }
+
+.dg-lb-fandoms { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.dg-lb-fandom-opt {
+    border: 1.5px solid #e2e8f0; background: #fff; color: var(--dg-ink); font-family: 'Poppins', sans-serif;
+    font-weight: 600; font-size: 12.5px; padding: 9px 14px; border-radius: 99px; cursor: pointer;
+}
+.dg-lb-fandom-opt:hover { border-color: var(--dg-mag); color: var(--dg-mag); }
+.dg-lb-fandom-opt:disabled { opacity: .6; cursor: default; }
+
+.dg-lb-battle {
+    margin: 10px 0 4px; border-radius: 18px; padding: 14px; background: linear-gradient(140deg, #2E3644, #4A3A66); color: #fff;
+}
+.dg-lb-battle .h { display: flex; justify-content: space-between; align-items: center; }
+.dg-lb-battle .h b { font-size: 14px; }
+.dg-lb-battle .h span { font-size: 10.5px; opacity: .75; display: flex; align-items: center; gap: 4px; }
+.dg-lb-bar { margin-top: 9px; }
+.dg-lb-bar .l { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; margin-bottom: 4px; }
+.dg-lb-bar .tr { height: 8px; border-radius: 8px; background: rgba(255,255,255,.14); overflow: hidden; }
+.dg-lb-bar .tr i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #B44FE0, #D42759); }
+.dg-lb-bar.mine .l b { color: #FF9EC0; }
+
+.dg-lb-tabs { display: flex; gap: 6px; margin-top: 12px; }
+.dg-lb-tab {
+    border: none; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600; padding: 7px 12px;
+    border-radius: 99px; background: var(--dg-lav); color: var(--dg-ink); cursor: pointer; display: flex; align-items: center; gap: 5px;
+}
+.dg-lb-tab.on { background: var(--dg-ink); color: #fff; }
+
+.dg-lb-seg { display: flex; background: var(--dg-lav); border-radius: 12px; padding: 3px; margin-top: 10px; }
+.dg-lb-seg button {
+    flex: 1; border: none; background: none; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600;
+    padding: 7px; border-radius: 9px; color: var(--dg-mute); cursor: pointer;
+}
+.dg-lb-seg button.on { background: #fff; color: var(--dg-ink); box-shadow: 0 2px 6px rgba(46,54,68,.1); }
+
+.dg-lb-list { margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.dg-lb-row, .dg-lb-sticky .dg-lb-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+.dg-lb-row .dg-lb-rk { width: 22px; font-size: 13px; font-weight: 700; color: var(--dg-mute); text-align: center; flex: none; }
+.dg-lb-row .dg-lb-nm { flex: 1; min-width: 0; }
+.dg-lb-row .dg-lb-nm b { font-size: 13px; display: block; color: var(--dg-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dg-lb-row .dg-lb-nm span { font-size: 10.5px; color: var(--dg-mute); }
+.dg-lb-row .dg-lb-pts { font-size: 13px; font-weight: 700; color: var(--dg-ink); flex: none; }
+.dg-lb-row.me { background: var(--dg-pink); border-radius: 14px; padding: 10px; }
+.dg-lb-row.me .dg-lb-rk, .dg-lb-row.me .dg-lb-pts { color: var(--dg-mag); }
+.dg-lb-mv { font-size: 10.5px; font-weight: 700; display: flex; align-items: center; gap: 1px; flex: none; }
+.dg-lb-mv.up { color: #1FA971; } .dg-lb-mv.dn { color: #E5576F; } .dg-lb-mv.eq { color: #C3C6CE; }
+.dg-lb-sticky { margin-top: 10px; border-top: 1px solid #EFEDF3; padding-top: 10px; }

@@ -22,7 +22,7 @@ import {
     EmailAuthProvider,
     updatePassword
 } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import { initializeFirestore, doc, getDoc, getDocs, collection, setDoc, deleteDoc, deleteField, increment, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, limitToLast, startAfter, documentId, onSnapshot } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import { initializeFirestore, doc, getDoc, getDocs, collection, setDoc, deleteDoc, deleteField, increment, arrayUnion, arrayRemove, serverTimestamp, query, where, orderBy, limit, limitToLast, startAfter, documentId, onSnapshot, getCountFromServer, getAggregateFromServer, average } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 // Notifications push (demande du 05/10/2026) — isSupported() exclut proprement les
 // navigateurs/contextes sans FCM (Safari iOS en PWA non installée, navigation privée...)
 // au lieu de laisser getMessaging() lever une exception plus bas.
@@ -4174,6 +4174,186 @@ async function ensureFeedPostsSynced(user) {
         console.warn('Synchronisation ponctuelle de l\'index du fil échouée :', e);
     }
 }
+
+// ==========================================
+// CLASSEMENT "LEADERBOARD" / BATAILLE DES FANDOMS (demande du 12/12/2026)
+// ==========================================
+// Même principe que partout ailleurs dans ce fichier : leaderboard.js (script classique
+// séparé, voir games.js/leaderboard.js) n'importe JAMAIS le SDK Firestore lui-même — il
+// passe uniquement par les fonctions nommées ci-dessous, qui réutilisent `db`/`auth`
+// déjà initialisés plus haut (aucune nouvelle connexion Firebase).
+//
+// Schéma (voir le corps de la PR pour les règles Firestore complètes à coller dans la
+// Console — ce dépôt ne peut pas les déployer lui-même, voir CLAUDE.md) :
+//   dailyScores/{dayKey}_{uid}   : { uid, dayKey, weekKey, username, avatarGradient,
+//                                    fandom, country, spot, trip, near, total, createdAt }
+//   weeklyScores/{weekKey}_{uid} : { uid, weekKey, username, avatarGradient, fandom,
+//                                    country, d1..d7, total, updatedAt }
+// `spot`/`trip`/`near`/`d1`..`d7` ne sont écrits QU'UNE SEULE FOIS chacun (immuables
+// une fois posés, voir les règles) — chaque jeu ne peut contribuer qu'une fois par jour
+// au total de la semaine. `total` (journalier ET hebdomadaire) est mis à jour par
+// increment(pts) à chaque écriture plutôt que recalculé en relisant le document avant
+// d'écrire (évite une lecture + une condition de concurrence) : puisque chaque champ de
+// jeu n'est lui-même écrit qu'une fois, incrémenter le total par le score de CE jeu à
+// CHAQUE écriture donne exactement la même valeur finale qu'une somme des champs.
+//
+// Pas de champ `country` pour l'instant : aucun champ existant du site ne représente le
+// pays RÉEL du joueur (accCountryLabel/interestCountry dans account.html est "le pays
+// qui vous intéresse" pour les notifications, pas le pays d'origine — l'utiliser ici
+// afficherait une fausse information). Le badge pays reste donc absent pour tout le
+// monde tant qu'un vrai champ "mon pays" n'existe pas ailleurs sur le site.
+
+function isoWeekKey(date) {
+    // Semaine ISO (lundi -> dimanche), locale (pas UTC) — cohérent avec dayKey ailleurs
+    // dans ce fichier/games.js, qui utilisent tous la date LOCALE du visiteur.
+    const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const day = (d.getDay() + 6) % 7; // lundi=0 ... dimanche=6
+    d.setDate(d.getDate() - day + 3); // jeudi de la même semaine ISO
+    const firstThursday = new Date(d.getFullYear(), 0, 4);
+    const diffDays = Math.round((d - firstThursday) / 86400000);
+    const week = 1 + Math.round(diffDays / 7);
+    return `${d.getFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+function localWeekdayIndex(date) { return (date.getDay() + 6) % 7; } // 0=lundi .. 6=dimanche
+
+let _leaderboardProfileCache = null;
+window.fetchMyLeaderboardProfile = async function () {
+    const user = auth.currentUser;
+    if (!user) return null;
+    if (_leaderboardProfileCache && _leaderboardProfileCache.uid === user.uid) return _leaderboardProfileCache;
+    try {
+        const [userSnap, pubSnap] = await Promise.all([
+            getDoc(doc(db, 'users', user.uid)),
+            getDoc(doc(db, 'publicProfiles', user.uid))
+        ]);
+        const u = userSnap.exists() ? userSnap.data() : {};
+        const p = pubSnap.exists() ? pubSnap.data() : {};
+        _leaderboardProfileCache = {
+            uid: user.uid,
+            username: u.username || '',
+            avatarGradient: p.avatarGradient || '',
+            fandom: u.fandom || null,
+            fandomChangedAt: u.fandomChangedAt || null,
+            hideFromLeaderboards: !!u.hideFromLeaderboards
+        };
+        return _leaderboardProfileCache;
+    } catch (e) {
+        console.warn('Lecture du profil de classement échouée :', e);
+        return null;
+    }
+};
+function _invalidateLeaderboardProfileCache() { _leaderboardProfileCache = null; }
+
+// Changement de fandom limité à une fois par semaine (demande explicite, "pour éviter
+// de changer de camp en cours de bataille") — vérifié ici ET dans les règles Firestore
+// (request.time), par sécurité si jamais cette fonction est contournée.
+window.setMyFandom = async function (fandom) {
+    const user = auth.currentUser;
+    if (!user) return { success: false, code: 'not-authenticated' };
+    const profile = await window.fetchMyLeaderboardProfile();
+    if (profile && profile.fandomChangedAt && profile.fandomChangedAt.toMillis) {
+        const elapsedDays = (Date.now() - profile.fandomChangedAt.toMillis()) / 86400000;
+        if (elapsedDays < 7) return { success: false, code: 'too-soon' };
+    }
+    try {
+        await setDoc(doc(db, 'users', user.uid), { fandom, fandomChangedAt: serverTimestamp() }, { merge: true });
+        _invalidateLeaderboardProfileCache();
+        return { success: true };
+    } catch (e) {
+        console.warn('Changement de fandom échoué :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
+// Écrit le score d'UN jeu (appelé une fois par jeu terminé, voir games.js
+// recordResult()) dans dailyScores ET weeklyScores en une fois. N'écrit RIEN si le
+// compte a activé "Hide me from leaderboards" (demande explicite) — ni si le visiteur
+// n'est pas connecté (le visiteur invité ne doit jamais apparaître, voir games.js, qui
+// n'appelle d'ailleurs cette fonction que si window.firebaseCurrentUser existe).
+window.writeGameScore = async function (gameId, pts, dayKey) {
+    const user = auth.currentUser;
+    if (!user) return { success: false, code: 'not-authenticated' };
+    const profile = await window.fetchMyLeaderboardProfile();
+    if (!profile || profile.hideFromLeaderboards) return { success: false, code: 'hidden' };
+    const [y, m, d] = dayKey.split('-').map(Number);
+    const dateObj = new Date(y, m - 1, d);
+    const weekKey = isoWeekKey(dateObj);
+    const dayField = 'd' + (localWeekdayIndex(dateObj) + 1);
+    const clamped = Math.max(0, Math.min(1000, Math.round(pts)));
+    const publicFields = { uid: user.uid, username: profile.username, avatarGradient: profile.avatarGradient, fandom: profile.fandom || null };
+    try {
+        await Promise.all([
+            setDoc(doc(db, 'dailyScores', `${dayKey}_${user.uid}`), Object.assign({}, publicFields, {
+                dayKey, weekKey, [gameId]: clamped, total: increment(clamped), createdAt: serverTimestamp()
+            }), { merge: true }),
+            setDoc(doc(db, 'weeklyScores', `${weekKey}_${user.uid}`), Object.assign({}, publicFields, {
+                weekKey, [dayField]: increment(clamped), total: increment(clamped), updatedAt: serverTimestamp()
+            }), { merge: true })
+        ]);
+        return { success: true };
+    } catch (e) {
+        console.warn('Écriture du score de classement échouée :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
+// Page du classement (top N). `period` = 'day' | 'week'. `scope` = 'general' | 'fandom'
+// | 'friends'. `friendUids` requis seulement pour scope='friends' (requêtes "in" par
+// paquets de 30, même limite que countUnreadConversations() ailleurs dans ce fichier).
+window.fetchLeaderboardPage = async function ({ period, key, scope, fandom, friendUids, limitN }) {
+    const col = period === 'day' ? 'dailyScores' : 'weeklyScores';
+    const keyField = period === 'day' ? 'dayKey' : 'weekKey';
+    try {
+        if (scope === 'friends') {
+            const uids = (friendUids || []).slice(0, 30);
+            if (!uids.length) return [];
+            const snap = await getDocs(query(collection(db, col), where(keyField, '==', key), where('uid', 'in', uids)));
+            const rows = []; snap.forEach(d => rows.push(d.data()));
+            return rows.sort((a, b) => (b.total || 0) - (a.total || 0));
+        }
+        const clauses = [where(keyField, '==', key)];
+        if (scope === 'fandom' && fandom) clauses.push(where('fandom', '==', fandom));
+        const snap = await getDocs(query(collection(db, col), ...clauses, orderBy('total', 'desc'), limit(limitN || 50)));
+        const rows = []; snap.forEach(d => rows.push(d.data()));
+        return rows;
+    } catch (e) {
+        console.warn('Lecture du classement échouée :', e);
+        return [];
+    }
+};
+
+// Rang personnel via agrégation count() (pas de Cloud Function nécessaire) : compte les
+// documents avec un total STRICTEMENT supérieur au mien, + 1.
+window.fetchMyRank = async function ({ period, key, scope, fandom, myTotal }) {
+    const col = period === 'day' ? 'dailyScores' : 'weeklyScores';
+    const keyField = period === 'day' ? 'dayKey' : 'weekKey';
+    try {
+        const clauses = [where(keyField, '==', key), where('total', '>', myTotal || 0)];
+        if (scope === 'fandom' && fandom) clauses.push(where('fandom', '==', fandom));
+        const snap = await getCountFromServer(query(collection(db, col), ...clauses));
+        return snap.data().count + 1;
+    } catch (e) {
+        console.warn('Calcul du rang échoué :', e);
+        return null;
+    }
+};
+
+// "Fandom battle" : score moyen par fandom sur la semaine — une requête average() par
+// fandom (pas de GROUP BY natif Firestore), documenté comme choix assumé dans la PR.
+window.fetchFandomBattleAverages = async function (weekKey, fandomList) {
+    const result = {};
+    await Promise.all((fandomList || []).map(async (fandom) => {
+        try {
+            const snap = await getAggregateFromServer(
+                query(collection(db, 'weeklyScores'), where('weekKey', '==', weekKey), where('fandom', '==', fandom)),
+                { avg: average('total') }
+            );
+            const avg = snap.data().avg;
+            if (avg != null) result[fandom] = Math.round(avg);
+        } catch (e) { /* fandom sans aucun joueur cette semaine, ou erreur réseau : absent du résultat */ }
+    }));
+    return result;
+};
 
 onAuthStateChanged(auth, (user) => {
     window.firebaseCurrentUser = user || null;
