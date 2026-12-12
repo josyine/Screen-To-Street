@@ -4244,17 +4244,14 @@ window.fetchMyLeaderboardProfile = async function () {
 };
 function _invalidateLeaderboardProfileCache() { _leaderboardProfileCache = null; }
 
-// Changement de fandom limité à une fois par semaine (demande explicite, "pour éviter
-// de changer de camp en cours de bataille") — vérifié ici ET dans les règles Firestore
-// (request.time), par sécurité si jamais cette fonction est contournée.
+// BUG corrigé (demande du 12/12/2026, "fais en sorte qu'on puisse rechanger de fandom...
+// ce n'est pas un choix définitif") : la limite "une fois par semaine" d'origine est
+// retirée — changer de fandom est maintenant toujours possible. `fandomChangedAt` reste
+// écrit ci-dessous (simple horodatage informatif, plus aucune logique n'en dépend) pour
+// ne pas perdre cette donnée si un usage futur en a besoin.
 window.setMyFandom = async function (fandom) {
     const user = auth.currentUser;
     if (!user) return { success: false, code: 'not-authenticated' };
-    const profile = await window.fetchMyLeaderboardProfile();
-    if (profile && profile.fandomChangedAt && profile.fandomChangedAt.toMillis) {
-        const elapsedDays = (Date.now() - profile.fandomChangedAt.toMillis()) / 86400000;
-        if (elapsedDays < 7) return { success: false, code: 'too-soon' };
-    }
     try {
         await setDoc(doc(db, 'users', user.uid), { fandom, fandomChangedAt: serverTimestamp() }, { merge: true });
         _invalidateLeaderboardProfileCache();

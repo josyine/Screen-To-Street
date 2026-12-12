@@ -101,7 +101,7 @@ async function openLeaderboard() {
 
 function renderSignInCard() {
     DG.render(`
-        <div class="dg-gh"><div class="dg-t"><b>${t ? esc(t('gamesLeaderboard')) : 'Leaderboard'}</b></div></div>
+        ${DG.gamePanelHeader('gamesLeaderboard', 'Leaderboard')}
         <div class="dg-lb-signin">
             <p class="dg-p">${esc(t ? t('gamesLbSignInBody') : 'Sign in to join the leaderboard and compete with other ARMY around the world.')}</p>
             <div class="social-btn" id="dg-lb-google-btn">
@@ -120,14 +120,15 @@ function renderSignInCard() {
 function renderFandomPicker(onDone) {
     const fandoms = fandomList();
     DG.render(`
-        <div class="dg-gh"><div class="dg-t"><b>${esc(t ? t('gamesLbWhichFandom') : 'Which fandom do you play for?')}</b></div></div>
+        ${DG.gamePanelHeader('gamesLbWhichFandom', 'Which fandom do you play for?')}
         <div class="dg-lb-fandoms">${fandoms.map(f => `<button type="button" class="dg-lb-fandom-opt" data-f="${esc(f)}">${esc(f)}</button>`).join('')}</div>
     `);
+    DG.wireBack();
     document.querySelectorAll('.dg-lb-fandom-opt').forEach(b => b.addEventListener('click', async () => {
         b.disabled = true;
         const res = await window.setMyFandom(b.dataset.f);
         if (res && res.success) onDone();
-        else DG.dgToast(t ? t('gamesLbFandomLocked') : "You can only change this once a week.");
+        else { DG.dgToast(t ? t('gamesLbFandomChangeFailed') : "Couldn't update your fandom — try again."); b.disabled = false; }
     }));
 }
 
@@ -157,6 +158,12 @@ async function renderMain(profile) {
 
     const tabs = [['gen', t ? t('gamesLbGeneral') : 'General', 'globe'], ['fandom', profile.fandom || '—', 'heart'], ['fr', t ? t('gamesLbFriends') : 'Friends', 'users']];
     const tabsHtml = `<div class="dg-lb-tabs">${tabs.map(([k, l, ic]) => `<button type="button" class="dg-lb-tab ${_state.lg === k ? 'on' : ''}" data-lg="${k}">${icon(ic, 14)}${esc(l)}</button>`).join('')}</div>`;
+    // BUG corrigé (demande du 12/12/2026, "fais en sorte qu'on puisse rechanger de fandom...
+    // ce n'est pas un choix définitif") : renderFandomPicker() n'était appelée que la toute
+    // première fois (profile.fandom encore vide) — aucune façon d'y revenir ensuite. Ce lien
+    // rouvre le même écran à tout moment ; voir aussi setMyFandom() (firebase-init.js), dont
+    // la limite "une fois par semaine" a été retirée pour la même demande.
+    const changeFandomHtml = `<button type="button" class="dg-lb-changefandom" id="dg-lb-change-fandom">${esc(t ? t('gamesLbChangeFandom') : 'Change fandom')}</button>`;
     const segHtml = `<div class="dg-lb-seg"><button type="button" class="${_state.per === 'day' ? 'on' : ''}" data-per="day">${esc(t ? t('gamesLbToday') : 'Today')}</button><button type="button" class="${_state.per === 'week' ? 'on' : ''}" data-per="week">${esc(t ? t('gamesLbThisWeek') : 'This week')}</button></div>`;
 
     let battleHtml = '';
@@ -170,9 +177,10 @@ async function renderMain(profile) {
     }
 
     DG.render(`
-        <div class="dg-gh"><div class="dg-t"><b>${esc(t ? t('gamesLeaderboard') : 'Leaderboard')}</b><span>${esc(periodLabel())}</span></div></div>
+        ${DG.gamePanelHeader('gamesLeaderboard', 'Leaderboard', periodLabel())}
         ${battleHtml}
         ${tabsHtml}
+        ${changeFandomHtml}
         ${segHtml}
         <div class="dg-lb-list">${rows.filter(r => r.uid !== profile.uid).map(r => rowHtml(r, {})).join('') || `<div class="dg-empty">${esc(t ? t('gamesLbEmpty') : 'No scores yet for this view — be the first!')}</div>`}</div>
         <div class="dg-lb-sticky">${rowHtml(meRow, { me: true, rank: myRank, moveDelta })}</div>
@@ -180,6 +188,8 @@ async function renderMain(profile) {
     DG.wireBack();
     document.querySelectorAll('[data-lg]').forEach(b => b.addEventListener('click', () => { _state.lg = b.dataset.lg; renderMain(profile); }));
     document.querySelectorAll('[data-per]').forEach(b => b.addEventListener('click', () => { _state.per = b.dataset.per; renderMain(profile); }));
+    const changeFandomBtn = document.getElementById('dg-lb-change-fandom');
+    if (changeFandomBtn) changeFandomBtn.addEventListener('click', () => renderFandomPicker(() => renderMain(profile)));
 }
 DG.openLeaderboard = openLeaderboard;
 

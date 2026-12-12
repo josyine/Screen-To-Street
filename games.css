@@ -266,6 +266,15 @@
 }
 .dg-lb-tab.on { background: var(--dg-ink); color: #fff; }
 
+/* Lien "Change fandom" (demande du 12/12/2026, "ce n'est pas un choix définitif") —
+   simple lien texte discret sous les onglets, pas un gros bouton : c'est une action
+   secondaire rarement utilisée. */
+.dg-lb-changefandom {
+    display: block; border: none; background: none; font-family: 'Poppins', sans-serif;
+    font-size: 11.5px; font-weight: 600; color: var(--dg-mag); cursor: pointer;
+    padding: 8px 2px 0; text-decoration: underline;
+}
+
 .dg-lb-seg { display: flex; background: var(--dg-lav); border-radius: 12px; padding: 3px; margin-top: 10px; }
 .dg-lb-seg button {
     flex: 1; border: none; background: none; font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600;

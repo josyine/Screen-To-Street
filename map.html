@@ -112,7 +112,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <!-- Daily games (demande du 11/12/2026) : fichier CSS dédié, voir games.js — chargé
      seulement sur cette page (le bouton "jeu" n'existe que sur la carte). -->
-<link rel="stylesheet" href="games.min.css?v=20261212-2">
+<link rel="stylesheet" href="games.min.css?v=20261212-3">
 <style>
   /* ==========================================
      STYLES DES MODALES ET TIROIRS DE LA CARTE
@@ -2353,7 +2353,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
      d'échec) : chargé à la demande par loadHtmlToImageOnce() dans script.js, avec repli sur
      un second CDN. -->
 <script defer src="countries.min.js?v=20261205"></script>
-<script type="module" src="firebase-init.min.js?v=20261210"></script>
+<script type="module" src="firebase-init.min.js?v=20261212"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
      choisi, pas toujours BTS) : utilisé par memberOptionsForGroup() dans script.js, pour
@@ -2369,14 +2369,14 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
      visited" de CETTE carte — remplace l'approximation SVG ci-dessus pour ce usage
      (demande du 17/10/2026). Doit précéder script.js. -->
 <script defer src="country-borders.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261212-2"></script>
+<script defer src="script.min.js?v=20261212-3"></script>
 <!-- Daily games (demande du 11/12/2026) : doit suivre script.js, dont il réutilise
      celebLocations/t()/currentLang/openDetailsPanel/getMyTripsList/syncTrips (portée
      globale partagée entre scripts classiques, voir games.js pour le détail). -->
-<script defer src="games.min.js?v=20261212-2"></script>
+<script defer src="games.min.js?v=20261212-3"></script>
 <!-- Leaderboard / "Fandom battle" (demande du 12/12/2026) : fichier dédié séparé, voir
      games.js (window.DailyGames, pont entre les deux) — doit suivre games.js. -->
-<script defer src="leaderboard.min.js?v=20261212"></script>
+<script defer src="leaderboard.min.js?v=20261212-2"></script>
 <script defer src="tour-mode.min.js?v=20261205"></script>
 <script defer src="itinerary.min.js?v=20261205"></script>
 <!-- Tiroir "lieu" mobile (demande du 19/11/2026) — doit suivre script.js (utilise
