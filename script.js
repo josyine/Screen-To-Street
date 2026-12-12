@@ -3904,6 +3904,12 @@ window.addEventListener('firebase-ready', async (e) => {
                     verifiedLocationIdsCache = (await window.fetchVerifiedLocationIds()).map(String);
                     verifiedIdsLoaded = true;
                     if (typeof renderLocations === 'function') renderLocations(true);
+                    // Signale la fin du chargement à qui en a besoin AVANT que le reste de la
+                    // carte (ex: games.js/isAdminVerified()) n'en ait réellement besoin, au lieu
+                    // de ne compter que sur un sondage à intervalle fixe (demande du 12/12/2026,
+                    // "Spot It affiche encore des lieux non vérifiés" — ce chargement peut
+                    // dépasser le délai d'attente qu'avait games.js, voir sa propre note).
+                    window.dispatchEvent(new CustomEvent('verified-ids-ready'));
                 } catch (err) { /* tant pis, le filtre "vérifié uniquement" reste inactif */ }
             })(),
             // Rattrapage badges -> visitedLocs (demande du 19/11/2026, voir le commentaire de
