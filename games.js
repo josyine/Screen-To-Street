@@ -169,16 +169,34 @@ function pickForDay(pool, dayKey) {
 // TOUT visiteur (pas seulement un admin) dès qu'une page a un `#map` — exactement le
 // cas de map.html, où ce script tourne. Le chargement est asynchrone (petite lecture
 // Firestore, voir script.js ~ligne 3901-3908) : `ensureVerifiedIdsLoaded()` attend ce
-// chargement (jusqu'à 2s, par petits intervalles) avant de calculer le pool Spot It,
-// pour ne jamais mémoïser un pool non filtré par accident. Si le chargement échoue
-// vraiment (réseau), repli sur le pool non filtré plutôt que de bloquer le jeu — même
-// principe de repli silencieux que le filtre "vérifié uniquement" de la carte elle-même.
+// chargement avant de calculer le pool Spot It, pour ne jamais mémoïser un pool non
+// filtré par accident. Si le chargement échoue vraiment (réseau), repli sur le pool
+// non filtré plutôt que de bloquer le jeu — même principe de repli silencieux que le
+// filtre "vérifié uniquement" de la carte elle-même.
+//
+// BUG corrigé (demande répétée du 12/12/2026, "Spot It affiche encore des lieux non
+// vérifiés") : la première version sondait `verifiedIdsLoaded` toutes les 100ms mais
+// abandonnait au bout de 2s — trop court sur une connexion lente ou simplement un
+// chargement Firebase Auth/Firestore un peu long (voir les notes sur le long-polling
+// dans firebase-init.js), ce qui faisait retomber Spot It sur le pool NON filtré bien
+// plus souvent qu'espéré en pratique. Écoute maintenant directement l'évènement
+// 'verified-ids-ready' (dispatché par script.js dès que le chargement aboutit, voir
+// juste au-dessus) pour résoudre IMMÉDIATEMENT dès que c'est prêt, sans attendre le
+// prochain sondage — le sondage/délai ci-dessous ne sert plus que de filet de sécurité
+// si cet évènement ne se produit jamais (ex: la lecture Firestore a vraiment échoué),
+// porté à 8s pour laisser une vraie chance aux connexions lentes.
 function ensureVerifiedIdsLoaded() {
     return new Promise(resolve => {
+        if (typeof verifiedIdsLoaded !== 'undefined' && verifiedIdsLoaded) return resolve(true);
         const start = Date.now();
+        let done = false;
+        const finish = (ok) => { if (done) return; done = true; window.removeEventListener('verified-ids-ready', onReady); resolve(ok); };
+        const onReady = () => finish(true);
+        window.addEventListener('verified-ids-ready', onReady);
         (function poll() {
-            if (typeof verifiedIdsLoaded !== 'undefined' && verifiedIdsLoaded) return resolve(true);
-            if (Date.now() - start > 2000) return resolve(false);
+            if (done) return;
+            if (typeof verifiedIdsLoaded !== 'undefined' && verifiedIdsLoaded) return finish(true);
+            if (Date.now() - start > 8000) return finish(false);
             setTimeout(poll, 100);
         })();
     });
