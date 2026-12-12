@@ -26,6 +26,12 @@ const DG_ICONS = {
     near: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     flame: '<path d="M12 22c4 0 7-2.7 7-6.6 0-3.3-2.2-5.6-4-7.4.2 2-1 3.4-2.2 3.9C13 9 11.6 5.5 9 3c.3 3.4-4 6.4-4 11.4C5 19.3 8 22 12 22z"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+    up: '<path d="m6 15 6-6 6 6"/>', dn: '<path d="m6 9 6 6 6-6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     game: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="17.5" cy="13.8" r=".9" fill="currentColor"/>',
     share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
     back: '<path d="m15 18-6-6 6-6"/>',
@@ -157,56 +163,111 @@ function pickForDay(pool, dayKey) {
 // Une vignette YouTube (img.youtube.com/...) reste un indice visuel VALABLE pour Spot
 // It (c'est une vraie image liée au lieu), donc non exclue ici par défaut — seuls les
 // lieux sans aucun champ `img` exploitable, ou sans coordonnées, sont écartés.
+//
+// BUG corrigé (demande du 12/12/2026, "n'utilises que des lieux vérifiés par un
+// admin") : `verifiedLocationIdsCache` (script.js, ~ligne 2601) est déjà rempli pour
+// TOUT visiteur (pas seulement un admin) dès qu'une page a un `#map` — exactement le
+// cas de map.html, où ce script tourne. Le chargement est asynchrone (petite lecture
+// Firestore, voir script.js ~ligne 3901-3908) : `ensureVerifiedIdsLoaded()` attend ce
+// chargement (jusqu'à 2s, par petits intervalles) avant de calculer le pool Spot It,
+// pour ne jamais mémoïser un pool non filtré par accident. Si le chargement échoue
+// vraiment (réseau), repli sur le pool non filtré plutôt que de bloquer le jeu — même
+// principe de repli silencieux que le filtre "vérifié uniquement" de la carte elle-même.
+function ensureVerifiedIdsLoaded() {
+    return new Promise(resolve => {
+        const start = Date.now();
+        (function poll() {
+            if (typeof verifiedIdsLoaded !== 'undefined' && verifiedIdsLoaded) return resolve(true);
+            if (Date.now() - start > 2000) return resolve(false);
+            setTimeout(poll, 100);
+        })();
+    });
+}
+function isAdminVerified(loc) {
+    if (typeof verifiedLocationIdsCache === 'undefined' || !verifiedIdsLoaded) return true; // repli : pas de filtre si le cache n'a jamais pu charger
+    return verifiedLocationIdsCache.includes(String(loc.id));
+}
 function locationsWithPhoto() {
     return (typeof celebLocations !== 'undefined' ? celebLocations : [])
-        .filter(l => l && l.img && typeof l.lat === 'number' && typeof l.lng === 'number');
+        .filter(l => l && l.img && typeof l.lat === 'number' && typeof l.lng === 'number' && isAdminVerified(l));
 }
 function locationsWithCoords() {
     return (typeof celebLocations !== 'undefined' ? celebLocations : [])
         .filter(l => l && typeof l.lat === 'number' && typeof l.lng === 'number');
 }
 
+// ---------- Villes cibles de "Closer To" (demande du 12/12/2026, remplace Séoul fixe) ----------
+// Constante volontairement simple à modifier/étendre — 17 grandes villes réparties sur
+// tous les continents, coordonnées réelles (reprises de la maquette de référence
+// carte_3_jeux_v2.html, elle-même basée sur des coordonnées publiques connues).
+const NEAR_TARGET_CITIES = [
+    { n: 'Paris', lat: 48.857, lng: 2.352 }, { n: 'Tokyo', lat: 35.676, lng: 139.65 },
+    { n: 'Los Angeles', lat: 34.052, lng: -118.244 }, { n: 'Sydney', lat: -33.869, lng: 151.209 },
+    { n: 'London', lat: 51.507, lng: -0.128 }, { n: 'Mexico City', lat: 19.433, lng: -99.133 },
+    { n: 'São Paulo', lat: -23.55, lng: -46.633 }, { n: 'Singapore', lat: 1.352, lng: 103.82 },
+    { n: 'Dubai', lat: 25.205, lng: 55.271 }, { n: 'Toronto', lat: 43.653, lng: -79.383 },
+    { n: 'Busan', lat: 35.18, lng: 129.075 }, { n: 'Chicago', lat: 41.878, lng: -87.63 },
+    { n: 'Manila', lat: 14.6, lng: 120.984 }, { n: 'Jakarta', lat: -6.2, lng: 106.845 },
+    { n: 'Madrid', lat: 40.417, lng: -3.704 }, { n: 'Osaka', lat: 34.694, lng: 135.502 },
+    { n: 'Miami', lat: 25.762, lng: -80.192 }, { n: 'Hong Kong', lat: 22.32, lng: 114.17 }
+];
+function targetCityForDay(dayKey) {
+    const rng = seededRng('s2s-games-' + dayKey + '-near-city');
+    return NEAR_TARGET_CITIES[Math.floor(rng() * NEAR_TARGET_CITIES.length)];
+}
+
 // ---------- Génération du contenu du jour (déterministe, mémoïsé par dayKey) ----------
+// BUG corrigé (demande du 12/12/2026) : devenu async pour pouvoir attendre
+// ensureVerifiedIdsLoaded() avant de figer le pool Spot It (voir isAdminVerified() plus
+// haut) — mémoïse la PROMESSE elle-même (pas juste sa valeur résolue), pour qu'un
+// second appel concurrent avant résolution réutilise le même calcul en cours plutôt que
+// de le relancer une deuxième fois.
 const _dayContentCache = {};
-function dayContent(dayKey) {
+async function dayContent(dayKey) {
     if (_dayContentCache[dayKey]) return _dayContentCache[dayKey];
+    const promise = (async () => {
+        await ensureVerifiedIdsLoaded();
 
-    // Spot It : un lieu avec photo, pioché dans le pool mélangé une fois.
-    const spotPool = stableShuffledPool(locationsWithPhoto(), 'spot');
-    const spotLoc = pickForDay(spotPool, dayKey);
+        // Spot It : un lieu avec photo ET vérifié par un admin, pioché dans le pool
+        // mélangé une fois.
+        const spotPool = stableShuffledPool(locationsWithPhoto(), 'spot');
+        const spotLoc = pickForDay(spotPool, dayKey);
 
-    // Trip Puzzle : une ville ayant >= 5 lieux (pool de villes mélangé une fois),
-    // puis les 5 lieux de cette ville (pool propre à CETTE ville, mélangé une fois
-    // avec une graine qui dépend du nom de la ville — stable tant que la ville ne
-    // change pas, mais distincte d'une ville à l'autre).
-    let tripLocs = null, tripCity = null;
-    {
-        const all = locationsWithCoords();
-        const byCity = {};
-        all.forEach(l => { const c = (l.city || '').trim(); if (!c) return; (byCity[c] = byCity[c] || []).push(l); });
-        const eligibleCities = Object.keys(byCity).filter(c => byCity[c].length >= 5).sort();
-        if (eligibleCities.length) {
-            const cityPool = stableShuffledPool(eligibleCities.map(c => ({ id: c })), 'trip-city');
-            tripCity = pickForDay(cityPool, dayKey).id;
-            const locPool = stableShuffledPool(byCity[tripCity], 'trip-locs-' + tripCity);
-            tripLocs = locPool.slice(0, 5);
+        // Trip Puzzle : une ville ayant >= 5 lieux (pool de villes mélangé une fois),
+        // puis les 5 lieux de cette ville (pool propre à CETTE ville, mélangé une fois
+        // avec une graine qui dépend du nom de la ville — stable tant que la ville ne
+        // change pas, mais distincte d'une ville à l'autre).
+        let tripLocs = null, tripCity = null;
+        {
+            const all = locationsWithCoords();
+            const byCity = {};
+            all.forEach(l => { const c = (l.city || '').trim(); if (!c) return; (byCity[c] = byCity[c] || []).push(l); });
+            const eligibleCities = Object.keys(byCity).filter(c => byCity[c].length >= 5).sort();
+            if (eligibleCities.length) {
+                const cityPool = stableShuffledPool(eligibleCities.map(c => ({ id: c })), 'trip-city');
+                tripCity = pickForDay(cityPool, dayKey).id;
+                const locPool = stableShuffledPool(byCity[tripCity], 'trip-locs-' + tripCity);
+                tripLocs = locPool.slice(0, 5);
+            }
         }
-    }
 
-    // Closer to Seoul : graine seedée sur le jour, flux de paires généré à la demande
-    // (voir nearRng/nearPool ci-dessous, stockés par dayKey pour rester déterministes
-    // pendant toute la partie du jour).
-    const nearPool = locationsWithCoords();
+        // Closer To : ville cible tirée au sort pour le jour (voir targetCityForDay),
+        // flux de paires généré à la demande (voir nearRng/nearPool ci-dessous, stockés
+        // par dayKey pour rester déterministes pendant toute la partie du jour — même
+        // graine pour tout le monde le même jour, donc classement équitable).
+        const nearPool = locationsWithCoords();
+        const nearCity = targetCityForDay(dayKey);
 
-    const content = {
-        dayKey,
-        num: dayNumber(dayKey),
-        spot: spotLoc ? { loc: spotLoc } : null,
-        trip: tripLocs ? { city: tripCity, locs: tripLocs } : null,
-        near: nearPool.length >= 2 ? { pool: nearPool, rng: seededRng('s2s-games-' + dayKey + '-near') } : null
-    };
-    _dayContentCache[dayKey] = content;
-    return content;
+        return {
+            dayKey,
+            num: dayNumber(dayKey),
+            spot: spotLoc ? { loc: spotLoc } : null,
+            trip: tripLocs ? { city: tripCity, locs: tripLocs } : null,
+            near: (nearPool.length >= 2 && nearCity) ? { pool: nearPool, city: nearCity, rng: seededRng('s2s-games-' + dayKey + '-near') } : null
+        };
+    })();
+    _dayContentCache[dayKey] = promise;
+    return promise;
 }
 
 // ---------- Sauvegarde (localStorage + Firestore si connecté) ----------
@@ -263,6 +324,14 @@ function recordResult(gameId, result) {
     }
     saveLocalStore();
     syncCloud();
+    // Classement (demande du 12/12/2026) : écrit le score de CE jeu une fois terminé.
+    // Jamais pour un visiteur non connecté (window.writeGameScore vérifie déjà
+    // l'authentification, mais on évite l'appel réseau inutile ici). "Closer To" rejoué
+    // via "Play again" n'appelle jamais recordResult() (voir playNearRound(scored=false)
+    // dans openNear()), donc jamais de double écriture pour ce jeu.
+    if (window.firebaseCurrentUser && typeof window.writeGameScore === 'function' && typeof result.pts === 'number') {
+        window.writeGameScore(gameId, result.pts, dayKey).catch(() => {});
+    }
 }
 
 // ---------- UI : bouton déclencheur (pastille + bulle) ----------
@@ -356,7 +425,7 @@ function streakBadgeHtml() {
 // ---------- Hub ----------
 function openHub() {
     buildShell();
-    _dayContentCache[currentDayKey()] = _dayContentCache[currentDayKey()] || dayContent(currentDayKey());
+    dayContent(currentDayKey()); // préchauffe le cache en tâche de fond (renderHub() n'en a pas besoin, seuls openSpot/openTrip/openNear l'attendent)
     renderHub();
 }
 function renderHub() {
@@ -375,6 +444,7 @@ function renderHub() {
     render(`
         <div class="dg-sh">
             <div><div class="dg-k">${esc(t ? t('gamesKicker') : 'DAILY GAMES')} · ${dateLabel}</div><h3>${esc(t ? t('gamesHubTitle') : "Play today's games")}</h3></div>
+            <button type="button" class="dg-lb-btn" id="dg-open-lb" aria-label="${t ? esc(t('gamesLeaderboard')) : 'Leaderboard'}">${icon('trophy', 17)}</button>
             ${streakBadgeHtml()}
         </div>
         <div class="dg-prog">${t4Games('gamesProgress', '{n}/3 played today · new games every day at midnight', n)}</div>
@@ -384,7 +454,14 @@ function renderHub() {
     _sheet.querySelectorAll('[data-dg-game]').forEach(b => b.addEventListener('click', () => openGame(b.dataset.dgGame)));
     const shareBtn = _sheet.querySelector('[data-dg-shareday]');
     if (shareBtn) shareBtn.addEventListener('click', shareDaySummary);
+    const lbBtn = document.getElementById('dg-open-lb');
+    if (lbBtn) lbBtn.addEventListener('click', () => { if (window.DailyGames && typeof window.DailyGames.openLeaderboard === 'function') window.DailyGames.openLeaderboard(); });
     refreshFab();
+}
+// Score total du jour, plafonné à 1000 par jeu (3000 max) — demande du 12/12/2026,
+// "Share my day" doit maintenant inclure ce total.
+function totalScoreOf(results) {
+    return GAMES.reduce((sum, g) => sum + Math.min(1000, (results[g.id] && results[g.id].pts) || 0), 0);
 }
 function esc(s) { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
 
@@ -411,7 +488,7 @@ function shareDaySummary() {
     const dayKey = currentDayKey();
     const results = todayResults(dayKey);
     const lines = GAMES.filter(g => results[g.id]).map(g => `${t ? t(g.nameKey) : g.id}: ${results[g.id].label}`);
-    shareText(`Screen To Street — Daily games #${dayNumber(dayKey)}\n${lines.join('\n')}`);
+    shareText(`Screen To Street — Daily games #${dayNumber(dayKey)}\n${lines.join('\n')}\nTotal: ${totalScoreOf(results)}/3000 🗺️`);
 }
 
 // ---------- Mini-cartes Leaflet (Spot It / Trip Puzzle) ----------
@@ -428,17 +505,26 @@ function openGame(id) {
     if (id === 'trip') return openTrip();
     if (id === 'near') return openNear();
 }
+// Petit état de chargement pendant l'attente de dayContent() (quasi instantané en
+// pratique, le hub a déjà préchauffé le cache — voir openHub()) : évite un sheet vide
+// le temps que ensureVerifiedIdsLoaded() se résolve.
+function renderLoading(titleKey, titleFallback) {
+    render(gamePanelHeader(titleKey, titleFallback) + `<div class="dg-empty">…</div>`);
+    wireBack();
+}
 
-function openSpot() {
+async function openSpot() {
     const dayKey = currentDayKey();
     const already = todayResults(dayKey).spot;
-    const content = dayContent(dayKey).spot;
+    renderLoading('gamesSpotName', 'Spot It');
+    const content = (await dayContent(dayKey)).spot;
+    if (!_sheet.classList.contains('open')) return; // le hub a été fermé pendant l'attente
+    if (already) return spotResultScreen(content ? content.loc : null, already);
     if (!content) {
         render(gamePanelHeader('gamesSpotName', 'Spot It') + `<div class="dg-empty">${esc(t ? t('gamesNoDataToday') : 'No location available for today — try again tomorrow.')}</div>`);
         wireBack();
         return;
     }
-    if (already) return spotResultScreen(content.loc, already);
 
     render(gamePanelHeader('gamesSpotName', 'Spot It', `#${dayNumber(dayKey)}`) + `
         <div class="dg-photo" style="background-image:url(${esc(content.loc.img)})"></div>
@@ -513,10 +599,12 @@ function permutations(arr) {
     });
     return out;
 }
-function openTrip() {
+async function openTrip() {
     const dayKey = currentDayKey();
     const already = todayResults(dayKey).trip;
-    const content = dayContent(dayKey).trip;
+    renderLoading('gamesTripName', 'Trip Puzzle');
+    const content = (await dayContent(dayKey)).trip;
+    if (!_sheet.classList.contains('open')) return;
     if (!content) {
         render(gamePanelHeader('gamesTripName', 'Trip Puzzle') + `<div class="dg-empty">${esc(t ? t('gamesNoDataToday') : 'No eligible city today — try again tomorrow.')}</div>`);
         wireBack();
@@ -532,51 +620,140 @@ function openTrip() {
     if (already) return tripResultScreen(locs, already, bestLen);
 
     render(gamePanelHeader('gamesTripName', 'Trip Puzzle', `#${dayNumber(dayKey)} · ${esc(content.city)}`) + `
-        <p class="dg-hint">${t4Games('gamesTripStart', 'Start at {n} · visit all 5 in the shortest order', locs[0].name)}</p>
+        <p class="dg-hint" id="dg-trip-hint">${t4Games('gamesTripStart', 'Start at {n} · visit all 5 in the shortest order', locs[0].name)}</p>
         <div class="dg-mini" id="dg-trip-map" style="height:280px"></div>
         <div class="dg-score" id="dg-trip-score"><div><b id="dg-trip-len">0 km</b><span>${esc(t ? t('gamesYourRoute') : 'your route')}</span></div><div><b>?</b><span>${esc(t ? t('gamesShortestRoute') : 'shortest route')}</span></div></div>
         <button type="button" class="dg-big sec" id="dg-trip-reset">${esc(t ? t('gamesRestart') : 'Restart')}</button>
     `);
     wireBack();
-    const map2 = L.map('dg-trip-map', { zoomControl: true, attributionControl: false }).setView([locs[0].lat, locs[0].lng], 12);
+
+    // BUG corrigé (demande du 12/12/2026, "tracé en glissant") : la v1 utilisait les
+    // marqueurs Leaflet natifs (clic = ajout). Ici, les marqueurs deviennent purement
+    // visuels (divIcon, interactive:false) et le tracé au doigt/souris est géré À LA
+    // MAIN via Pointer Events sur le conteneur de la carte, en convertissant écran <->
+    // coordonnées via latLngToContainerPoint()/containerPointToLatLng() — ça évite tout
+    // conflit avec les gestes natifs de Leaflet (pan/zoom/tap), qui sont de toute façon
+    // désactivés ci-dessous puisque la vue reste fixe (fitBounds une seule fois).
+    const map2 = L.map('dg-trip-map', {
+        zoomControl: false, attributionControl: false,
+        dragging: false, tap: false, touchZoom: false, doubleClickZoom: false, scrollWheelZoom: false, boxZoom: false, keyboard: false
+    }).setView([locs[0].lat, locs[0].lng], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18 }).addTo(map2);
     const bounds = L.latLngBounds(locs.map(l => [l.lat, l.lng]));
-    map2.fitBounds(bounds, { padding: [24, 24] });
+    map2.fitBounds(bounds, { padding: [26, 26] });
     _activeGameMap = map2;
 
+    const container = map2.getContainer();
+    container.style.touchAction = 'none';
+    container.style.userSelect = 'none';
+    container.style.cursor = 'pointer';
+
     let order = [0];
-    let markers = [], poly = null;
+    let dotMarkers = [], pulseMarker = null, solidPoly = null, livePoly = null;
+    let dragging = false, livePoint = null;
+
+    function makeDotIcon(i, picked, pos) {
+        const isStart = i === 0;
+        return L.divIcon({
+            className: '', html: `<div class="dg-trip-dot ${picked ? 'on' : ''}">${picked ? `<span class="num">${pos + 1}</span>` : ''}</div><div class="dg-trip-label ${isStart ? 'left' : 'below'}">${esc(locs[i].name)}</div>`,
+            iconSize: [16, 16], iconAnchor: [8, 8]
+        });
+    }
     function draw() {
-        markers.forEach(m => map2.removeLayer(m));
-        markers = [];
-        if (poly) { map2.removeLayer(poly); poly = null; }
+        dotMarkers.forEach(m => map2.removeLayer(m));
+        dotMarkers = [];
+        if (pulseMarker) { map2.removeLayer(pulseMarker); pulseMarker = null; }
+        if (solidPoly) { map2.removeLayer(solidPoly); solidPoly = null; }
+        if (livePoly) { map2.removeLayer(livePoly); livePoly = null; }
+
+        const done = order.length === 5;
+        const tail = order[order.length - 1];
         locs.forEach((l, i) => {
             const pos = order.indexOf(i);
-            const picked = pos > -1;
-            const m = L.circleMarker([l.lat, l.lng], { radius: 14, color: '#D42759', weight: 3, fillColor: picked ? '#D42759' : '#fff', fillOpacity: 1 }).addTo(map2);
-            m.bindTooltip(picked ? `${pos + 1}. ${l.name}` : l.name, { permanent: true, direction: 'top', className: 'dg-mini-label', offset: [0, -14] });
-            m.on('click', () => { if (order.length < 5 && !order.includes(i)) { order.push(i); onOrderChanged(); } });
-            markers.push(m);
+            const m = L.marker([l.lat, l.lng], { icon: makeDotIcon(i, pos > -1, pos), interactive: false, keyboard: false }).addTo(map2);
+            dotMarkers.push(m);
         });
+        if (!done && !dragging) {
+            const tl = locs[tail];
+            pulseMarker = L.marker([tl.lat, tl.lng], { icon: L.divIcon({ className: '', html: '<div class="dg-trip-pulse"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), interactive: false }).addTo(map2);
+        }
         if (order.length > 1) {
-            poly = L.polyline(order.map(i => [locs[i].lat, locs[i].lng]), { color: '#D42759', weight: 4 }).addTo(map2);
+            solidPoly = L.polyline(order.map(i => [locs[i].lat, locs[i].lng]), { color: '#D42759', weight: 3 }).addTo(map2);
+        }
+        if (dragging && livePoint && !done) {
+            const tl = locs[tail];
+            livePoly = L.polyline([[tl.lat, tl.lng], map2.containerPointToLatLng(livePoint)], { color: '#D42759', weight: 3, dashArray: '2 7' }).addTo(map2);
         }
         const len = routeLengthKm(locs, order);
         const lenEl = document.getElementById('dg-trip-len');
         if (lenEl) lenEl.textContent = `${len.toFixed(1)} km`;
+        const hintEl = document.getElementById('dg-trip-hint');
+        if (hintEl) hintEl.textContent = done ? '' : (order.length === 1
+            ? t4Games('gamesTripStart', 'Start at {n} · visit all 5 in the shortest order', locs[0].name)
+            : (t ? t('gamesTripContinue') : 'Keep sliding from your last stop. Lift your finger anytime, then continue from the last stop.'));
     }
-    function onOrderChanged() {
-        draw();
+
+    // Position du pointeur RELATIVE au conteneur de la carte (pas la page entière).
+    function containerPoint(e) {
+        const rect = container.getBoundingClientRect();
+        return L.point(e.clientX - rect.left, e.clientY - rect.top);
+    }
+    // Zone de détection généreuse (~17px) autour du centre-écran de chaque lieu,
+    // indépendante de la taille VISUELLE du point (8px) — plus facile au doigt.
+    function hitTest(p) {
+        let best = null, bestDist = 17;
+        locs.forEach((l, i) => {
+            const cp = map2.latLngToContainerPoint([l.lat, l.lng]);
+            const d = cp.distanceTo(p);
+            if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return best;
+    }
+    function addToOrder(i) {
+        order.push(i);
         if (order.length === 5) {
+            dragging = false;
+            draw();
             const len = routeLengthKm(locs, order);
             const pts = (len - bestLen < 0.05) ? 1000 : Math.round(1000 * bestLen / len);
-            recordResult('trip', { label: `${pts} pts`, pts, order: order.slice(), city: content.city, lenKm: Math.round(len * 10) / 10 });
-            setTimeout(() => tripResultScreen(locs, { label: `${pts} pts`, pts, order: order.slice(), city: content.city, lenKm: Math.round(len * 10) / 10 }, bestLen), 500);
+            const result = { label: `${pts} pts`, pts, order: order.slice(), city: content.city, lenKm: Math.round(len * 10) / 10 };
+            recordResult('trip', result);
+            setTimeout(() => tripResultScreen(locs, result, bestLen), 450);
+        } else {
+            draw();
         }
     }
+    container.addEventListener('pointerdown', e => {
+        if (order.length === 5) return;
+        const p = containerPoint(e);
+        const h = hitTest(p);
+        const tail = order[order.length - 1];
+        if (h === null) return;
+        if (h !== tail) {
+            if (order.includes(h)) return; // déjà visité : ignore (pas de retour en arrière)
+            addToOrder(h);
+        }
+        if (order.length < 5) {
+            dragging = true; livePoint = p;
+            try { container.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        draw();
+        e.preventDefault();
+    });
+    container.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        livePoint = containerPoint(e);
+        const h = hitTest(livePoint);
+        if (h !== null && !order.includes(h)) addToOrder(h);
+        else draw();
+    });
+    const endDrag = () => { if (!dragging) return; dragging = false; livePoint = null; draw(); };
+    container.addEventListener('pointerup', endDrag);
+    container.addEventListener('pointercancel', endDrag);
+
     draw();
     const resetBtn = document.getElementById('dg-trip-reset');
-    if (resetBtn) resetBtn.addEventListener('click', () => { order = [0]; draw(); });
+    if (resetBtn) resetBtn.addEventListener('click', () => { order = [0]; dragging = false; livePoint = null; draw(); });
 }
 function tripResultScreen(locs, result, bestLen) {
     teardownActiveGameMap();
@@ -616,18 +793,37 @@ function tripResultScreen(locs, result, bestLen) {
 // ===================================================================
 // 3. CLOSER TO SEOUL
 // ===================================================================
-function openNear() {
+// Gabarit générique à variables nommées (ex: {city}) — t4Games() plus haut ne gère que
+// {n}, conservé tel quel ailleurs pour ne pas toucher au code v1 qui fonctionne déjà.
+function trVars(key, fallbackTpl, vars) {
+    const raw = (typeof t === 'function' ? t(key) : null) || fallbackTpl;
+    return raw.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null) ? vars[k] : '');
+}
+function cityChipHtml(city) {
+    return `<div class="dg-citychip">${icon('near', 14)}${esc(city.n)}</div>`;
+}
+async function openNear() {
     const dayKey = currentDayKey();
     const already = todayResults(dayKey).near;
-    if (already) return nearResultScreen(already);
-    const content = dayContent(dayKey).near;
+    renderLoading('gamesNearName', 'Closer To');
+    const content = (await dayContent(dayKey)).near;
+    if (!_sheet.classList.contains('open')) return;
+    if (already) return nearResultScreen(already, content ? content.city : null, true);
     if (!content) {
-        render(gamePanelHeader('gamesNearName', 'Closer to Seoul') + `<div class="dg-empty">${esc(t ? t('gamesNoDataToday') : 'Not enough locations today — try again tomorrow.')}</div>`);
+        render(gamePanelHeader('gamesNearName', 'Closer To') + `<div class="dg-empty">${esc(t ? t('gamesNoDataToday') : 'Not enough locations today — try again tomorrow.')}</div>`);
         wireBack();
         return;
     }
+    playNearRound(content, true);
+}
+// `scored` : seule la PREMIÈRE partie du jour (depuis le hub, pas encore jouée) compte
+// pour le classement (demande du 12/12/2026, "seule la première partie du jour
+// compte") — "Play again" (depuis l'écran de résultat) relance une partie identique
+// dans son déroulé déterministe mais n'écrase jamais le résultat déjà enregistré.
+function playNearRound(content, scored) {
+    const city = content.city;
     let streak = 0;
-    function distSeoul(l) { return haversineKm(SEOUL.lat, SEOUL.lng, l.lat, l.lng); }
+    function dist(l) { return haversineKm(city.lat, city.lng, l.lat, l.lng); }
     function pickPair() {
         const pool = content.pool;
         let a, b, tries = 0;
@@ -635,18 +831,20 @@ function openNear() {
             a = pool[Math.floor(content.rng() * pool.length)];
             b = pool[Math.floor(content.rng() * pool.length)];
             tries++;
-        } while (tries < 300 && (a === b || Math.abs(distSeoul(a) - distSeoul(b)) < 20));
+        } while (tries < 300 && (a === b || Math.abs(dist(a) - dist(b)) < Math.max(20, 0.04 * Math.min(dist(a), dist(b)))));
         return [a, b];
     }
+    const title = () => gamePanelHeader('gamesNearName', 'Closer To', trVars('gamesNearCityTitle', 'Closer to {city}', { city: city.n }));
     function round() {
         const [a, b] = pickPair();
-        const da = distSeoul(a), db = distSeoul(b);
+        const da = dist(a), db = dist(b);
         const card = (l, k) => `<button type="button" class="dg-vsb" data-dg-pick="${k}">
                 <b>${esc(l.name)}</b><span>${esc([l.city, l.country].filter(Boolean).join(', '))}</span>
             </button>`;
-        render(gamePanelHeader('gamesNearName', 'Closer to Seoul') + `
+        render(title() + `
+            ${cityChipHtml(city)}
             <div class="dg-bigscore"><b>${streak}</b><span>${esc(t ? t('gamesInARow') : 'in a row')}</span></div>
-            <p class="dg-hint">${esc(t ? t('gamesNearPrompt') : 'Which place is closer to Seoul?')}</p>
+            <p class="dg-hint">${esc(t ? t('gamesNearPrompt') : 'Which place is closer?')}</p>
             <div class="dg-vs">${card(a, 0)}<div class="dg-orr">${esc(t ? t('gamesOr') : 'OR')}</div>${card(b, 1)}</div>
         `);
         wireBack();
@@ -659,38 +857,46 @@ function openNear() {
     }
     function roundReveal(pair, picked, correct) {
         const [a, b] = pair;
-        const da = distSeoul(a), db = distSeoul(b);
-        render(gamePanelHeader('gamesNearName', 'Closer to Seoul') + `
+        const da = dist(a), db = dist(b);
+        render(title() + `
+            ${cityChipHtml(city)}
             <div class="dg-bigscore"><b>${streak}</b><span>${esc(t ? t('gamesInARow') : 'in a row')}</span></div>
             <div class="dg-vs">
-                <button type="button" class="dg-vsb ${da <= db ? 'ok' : (picked === 0 ? 'ko' : '')}" disabled><b>${esc(a.name)}</b><span>${esc([a.city, a.country].filter(Boolean).join(', '))} · ${Math.round(da).toLocaleString('en-US')} km</span></button>
+                <button type="button" class="dg-vsb ${da <= db ? 'ok' : (picked === 0 ? 'ko' : '')}" disabled><b>${esc(a.name)}</b><span>${esc([a.city, a.country].filter(Boolean).join(', '))} · ${trVars('gamesNearKmFrom', '{d} km from {city}', { d: Math.round(da).toLocaleString('en-US'), city: city.n })}</span></button>
                 <div class="dg-orr">${esc(t ? t('gamesOr') : 'OR')}</div>
-                <button type="button" class="dg-vsb ${db <= da ? 'ok' : (picked === 1 ? 'ko' : '')}" disabled><b>${esc(b.name)}</b><span>${esc([b.city, b.country].filter(Boolean).join(', '))} · ${Math.round(db).toLocaleString('en-US')} km</span></button>
+                <button type="button" class="dg-vsb ${db <= da ? 'ok' : (picked === 1 ? 'ko' : '')}" disabled><b>${esc(b.name)}</b><span>${esc([b.city, b.country].filter(Boolean).join(', '))} · ${trVars('gamesNearKmFrom', '{d} km from {city}', { d: Math.round(db).toLocaleString('en-US'), city: city.n })}</span></button>
             </div>
             <button type="button" class="dg-big" id="dg-near-next">${correct ? esc(t ? t('gamesNextRound') : 'Next') : esc(t ? t('gamesSeeResult') : 'See result')}</button>
         `);
         wireBack();
         document.getElementById('dg-near-next').addEventListener('click', () => {
             if (!correct) {
-                recordResult('near', { label: `${streak} ${t ? t('gamesInARow') : 'in a row'}`, streak });
-                nearResultScreen({ label: `${streak} ${t ? t('gamesInARow') : 'in a row'}`, streak });
+                const result = { label: `${streak} ${t ? t('gamesInARow') : 'in a row'}`, streak, pts: Math.min(1000, streak * 100) };
+                if (scored) recordResult('near', result);
+                nearResultScreen(result, city, false);
                 return;
             }
-            round._pair = null;
             round();
         });
     }
     round();
 }
-function nearResultScreen(result) {
-    render(gamePanelHeader('gamesNearName', 'Closer to Seoul') + `
+function nearResultScreen(result, city, locked) {
+    render(gamePanelHeader('gamesNearName', 'Closer To', city ? trVars('gamesNearCityTitle', 'Closer to {city}', { city: city.n }) : '') + `
+        ${city ? cityChipHtml(city) : ''}
         <div class="dg-bigscore"><b>${result.streak}</b><span>${esc(t ? t('gamesInARow') : 'in a row')}</span></div>
-        <p class="dg-p">${esc(t ? t('gamesNearDone') : 'That ends your streak for today — come back tomorrow for a new round!')}</p>
+        <p class="dg-p">${esc(t ? t('gamesNearDone') : "That's your scored result for today — come back tomorrow for a new round!")}</p>
         <button type="button" class="dg-big" data-dg-share>${icon('share', 14)} ${esc(t ? t('gamesShareScore') : 'Share my score')}</button>
+        <button type="button" class="dg-big sec" id="dg-near-again">${esc(t ? t('gamesPlayAgain') : 'Play again')}</button>
         <button type="button" class="dg-big sec" data-dg-tohub>${esc(t ? t('gamesBackToHub') : 'Back to daily games')}</button>
     `);
     wireBack();
-    _sheet.querySelector('[data-dg-share]').addEventListener('click', () => shareText(`Closer to Seoul · ${result.streak} in a row on Screen To Street`));
+    const againBtn = document.getElementById('dg-near-again');
+    if (againBtn && city) againBtn.addEventListener('click', async () => {
+        const content = (await dayContent(currentDayKey())).near;
+        if (content) playNearRound(content, false);
+    });
+    _sheet.querySelector('[data-dg-share]').addEventListener('click', () => shareText(`Closer To${city ? ' ' + city.n : ''} · ${result.streak} in a row on Screen To Street`));
     _sheet.querySelector('[data-dg-tohub]').addEventListener('click', renderHub);
 }
 
@@ -728,5 +934,20 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
+
+// ---------- Pont vers leaderboard.js ----------
+// leaderboard.js est un script classique SÉPARÉ (fichier dédié, demande du 12/12/2026),
+// chargé juste après celui-ci — chacun garde sa propre IIFE/portée privée pour ne pas
+// tout mélanger dans un seul fichier géant, mais le classement a besoin de réutiliser
+// la coquille du hub (scrim/sheet/toast), les icônes, le total du jour, etc. plutôt que
+// de les dupliquer. `openLeaderboard` est rempli par leaderboard.js lui-même une fois
+// chargé (scripts defer, donc dans l'ordre du document — ce fichier s'exécute avant).
+window.DailyGames = {
+    render, wireBack, gamePanelHeader, esc, icon, shareText, dgToast, closeHub, renderHub, hideTip,
+    GAMES, recordResult, todayResults, currentDayKey, dayNumber, haversineKm, totalScoreOf,
+    streakBadgeHtml, trVars,
+    getStreak: () => _store.streak || 0,
+    openLeaderboard: null
+};
 
 })();

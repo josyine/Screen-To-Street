@@ -651,6 +651,88 @@ service cloud.firestore {
     }
 
     // ==========================================
+    // CLASSEMENT "LEADERBOARD" / BATAILLE DES FANDOMS — demande du 12/12/2026
+    // ==========================================
+    // Un champ de jeu (spot/trip/near, ou d1..d7 côté hebdomadaire) déjà rempli (non
+    // null) ne peut plus jamais être modifié — chaque jeu ne contribue qu'une fois par
+    // jour. `total` est toujours un increment() du score du jeu qui vient de se
+    // terminer (voir window.writeGameScore() dans firebase-init.js) : il doit donc
+    // toujours progresser d'EXACTEMENT ce même score, jamais d'une autre valeur. Toutes
+    // les fonctions ci-dessous prennent des MAPS de données brutes (jamais l'objet
+    // `resource`/`request.resource` lui-même) et utilisent .get(champ, null) partout —
+    // un champ absent du document ne doit jamais faire échouer l'évaluation (contrairement
+    // à un accès direct `.champ`, qui lève une erreur si la clé n'existe pas).
+    function scoreValid(v) { return v == null || (v is int && v >= 0 && v <= 1000); }
+    function fieldDelta(beforeData, afterData, field) {
+      let newVal = afterData.get(field, null);
+      let oldVal = beforeData == null ? null : beforeData.get(field, null);
+      return (newVal != null && oldVal == null) ? newVal : 0;
+    }
+    function fieldImmutable(beforeData, afterData, field) {
+      return beforeData == null || beforeData.get(field, null) == null
+        || afterData.get(field, null) == beforeData.get(field, null);
+    }
+    function dailyDelta(beforeData, afterData) {
+      return fieldDelta(beforeData, afterData, 'spot') + fieldDelta(beforeData, afterData, 'trip') + fieldDelta(beforeData, afterData, 'near');
+    }
+    function weeklyDelta(beforeData, afterData) {
+      return fieldDelta(beforeData, afterData, 'd1') + fieldDelta(beforeData, afterData, 'd2') + fieldDelta(beforeData, afterData, 'd3')
+           + fieldDelta(beforeData, afterData, 'd4') + fieldDelta(beforeData, afterData, 'd5') + fieldDelta(beforeData, afterData, 'd6')
+           + fieldDelta(beforeData, afterData, 'd7');
+    }
+    match /dailyScores/{docId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && docId == request.resource.data.dayKey + '_' + request.auth.uid
+        && scoreValid(request.resource.data.get('spot', null))
+        && scoreValid(request.resource.data.get('trip', null))
+        && scoreValid(request.resource.data.get('near', null))
+        && request.resource.data.total is int && request.resource.data.total >= 0 && request.resource.data.total <= 3000
+        && request.resource.data.total == dailyDelta(null, request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == resource.data.uid
+        && fieldImmutable(resource.data, request.resource.data, 'spot')
+        && fieldImmutable(resource.data, request.resource.data, 'trip')
+        && fieldImmutable(resource.data, request.resource.data, 'near')
+        && scoreValid(request.resource.data.get('spot', null))
+        && scoreValid(request.resource.data.get('trip', null))
+        && scoreValid(request.resource.data.get('near', null))
+        && request.resource.data.total is int && request.resource.data.total >= 0 && request.resource.data.total <= 3000
+        && request.resource.data.total == resource.data.total + dailyDelta(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+    // Même principe, sur la semaine : d1..d7 (un par jour ISO, lundi=d1) au lieu de
+    // spot/trip/near, mais chaque champ reste immuable une fois non-null, et `total`
+    // doit toujours progresser d'exactement la somme des champs d1..d7 nouvellement
+    // remplis par CETTE écriture (il peut y avoir jusqu'à 3 appels le même jour, un par
+    // jeu terminé — voir writeGameScore(), qui écrit dailyScores ET weeklyScores à
+    // chaque fois : chaque appel n'ajoute donc qu'un seul score à la fois ici aussi).
+    match /weeklyScores/{docId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && docId == request.resource.data.weekKey + '_' + request.auth.uid
+        && scoreValid(request.resource.data.get('d1', null)) && scoreValid(request.resource.data.get('d2', null))
+        && scoreValid(request.resource.data.get('d3', null)) && scoreValid(request.resource.data.get('d4', null))
+        && scoreValid(request.resource.data.get('d5', null)) && scoreValid(request.resource.data.get('d6', null))
+        && scoreValid(request.resource.data.get('d7', null))
+        && request.resource.data.total is int && request.resource.data.total >= 0 && request.resource.data.total <= 21000
+        && request.resource.data.total == weeklyDelta(null, request.resource.data);
+      allow update: if request.auth != null && request.auth.uid == resource.data.uid
+        && fieldImmutable(resource.data, request.resource.data, 'd1') && fieldImmutable(resource.data, request.resource.data, 'd2')
+        && fieldImmutable(resource.data, request.resource.data, 'd3') && fieldImmutable(resource.data, request.resource.data, 'd4')
+        && fieldImmutable(resource.data, request.resource.data, 'd5') && fieldImmutable(resource.data, request.resource.data, 'd6')
+        && fieldImmutable(resource.data, request.resource.data, 'd7')
+        && scoreValid(request.resource.data.get('d1', null)) && scoreValid(request.resource.data.get('d2', null))
+        && scoreValid(request.resource.data.get('d3', null)) && scoreValid(request.resource.data.get('d4', null))
+        && scoreValid(request.resource.data.get('d5', null)) && scoreValid(request.resource.data.get('d6', null))
+        && scoreValid(request.resource.data.get('d7', null))
+        && request.resource.data.total is int && request.resource.data.total >= 0 && request.resource.data.total <= 21000
+        && request.resource.data.total == resource.data.total + weeklyDelta(resource.data, request.resource.data);
+      allow delete: if false;
+    }
+
+    // ==========================================
     // GARDE-FOU : tout le reste est refusé par défaut (déjà le comportement natif de
     // Firestore pour un chemin sans règle correspondante — explicité ici par clarté).
     // ==========================================
