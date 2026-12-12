@@ -5105,17 +5105,23 @@ document.addEventListener('DOMContentLoaded', () => {
             // locate-country-btn suit le zoom Leaflet (largeur variable selon
             // .leaflet-touch), ce qui les désaligne visuellement l'un de l'autre.
             const badgesBtn = document.getElementById('badges-fab-btn');
+            // Bouton "Daily games" (demande du 11/12/2026) : même colonne, même besoin de
+            // réalignement dynamique que badgesBtn ci-dessus — sans ça il reste bloqué sur
+            // son `right` de repli du CSS pendant que les autres suivent le zoom Leaflet.
+            const gamesBtn = document.getElementById('games-fab-btn');
             if (!zoomEl || !locateBtn) return;
             const zoomRect = zoomEl.getBoundingClientRect();
             if (zoomRect.width === 0) {
                 locateBtn.style.right = '';
                 if (badgesBtn) badgesBtn.style.right = '';
+                if (gamesBtn) gamesBtn.style.right = '';
                 return;
             }
             const mapRect = map.getContainer().getBoundingClientRect();
             const zoomCenterFromRight = mapRect.right - (zoomRect.left + zoomRect.width / 2);
             locateBtn.style.right = (zoomCenterFromRight - locateBtn.offsetWidth / 2) + 'px';
             if (badgesBtn) badgesBtn.style.right = (zoomCenterFromRight - badgesBtn.offsetWidth / 2) + 'px';
+            if (gamesBtn) gamesBtn.style.right = (zoomCenterFromRight - gamesBtn.offsetWidth / 2) + 'px';
         };
         requestAnimationFrame(alignLocateBtnWithZoomControl);
         window.addEventListener('resize', alignLocateBtnWithZoomControl);

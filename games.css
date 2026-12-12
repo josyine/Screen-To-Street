@@ -30,9 +30,15 @@
     width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
     border-radius: 50%; background: #fff; color: var(--dg-ink);
     border: none; cursor: pointer; box-shadow: 0 8px 18px rgba(46,54,68,.18); transition: transform .15s;
-    /* Juste au-dessus de .badges-fab-btn (bottom:168px, hauteur 40px) sur ordinateur —
-       seul bouton de cette pile visible là-bas, voir la note ci-dessus. */
-    bottom: 222px;
+    /* BUG corrigé (demande du 12/12/2026, "le bouton est trop haut sur ordinateur") :
+       cette valeur supposait .badges-fab-btn (bottom:168px) visible juste en-dessous sur
+       ordinateur pour s'empiler dessus (168+40+14=222) — mais .badges-fab-btn est
+       MASQUÉ sur ordinateur (voir plus bas dans style.css, display:none au-delà de
+       761px) : il ne reste donc que .locate-country-btn (bottom:116px, 40px de haut)
+       dans cette colonne, et ce bouton flottait avec un grand vide au-dessus de lui.
+       Repris le même écart de 12px que .badges-fab-btn utilisait contre
+       .locate-country-btn (116+40+12=168) pour venir se poser juste au-dessus d'elle. */
+    bottom: 168px;
 }
 .games-fab-btn:active { transform: scale(.92); }
 .games-fab-btn:hover { transform: translateY(-2px); }
