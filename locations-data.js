@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-13T05:20:49.844Z.
+// Généré le 2026-12-13T23:00:29.634Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -11075,7 +11075,7 @@ window.STATIC_LOCATIONS = [
     "lng": -73.968,
     "img": "images/admin-upload-202-photo.jpg",
     "fullDescription": {
-      "en": "<p>Situated on the eastern shore of Manhattan along the East River, the United Nations Headquarters is the heart of global diplomacy. This sprawling, mid-century modernist complex is technically international territory, belonging to all member states. While it is primarily a place for world leaders to debate global security, climate change, and human rights within the iconic green-and-gold General Assembly Hall, it became a deeply meaningful, unlikely pilgrimage site for pop culture when it opened its doors to the world's biggest music group.</p><p>2018: In September 2018, BTS made history by addressing the United Nations General Assembly for the first time during the launch of UNICEF's Generation Unlimited campaign. Standing at the podium, RM delivered his profoundly moving \"Speak Yourself\" speech. Building upon the group's \"Love Myself\" campaign, he urged youth worldwide to find their voices and speak their truth, regardless of their background, skin color, or gender identity.</p><p>2020: During the height of the global COVID-19 pandemic, BTS returned to the 75th UN General Assembly—this time virtually. The members delivered a heartfelt, pre-recorded video message offering comfort and solidarity to a younger generation facing unprecedented isolation and uncertainty, famously concluding with the reassuring promise: \"Life goes on, let's live on.\"</p><p>2021: In September 2021, BTS returned physically to the UN Headquarters, now holding formal diplomatic titles as South Korea's \"Special Presidential Envoys for Future Generations and Culture.\" After delivering speeches on youth resilience and climate change, they broke the internet by unveiling a special performance video for \"Permission to Dance.\" The members started their choreography right at the podium of the grand General Assembly Hall, danced through the marble lobbies, and eventually transitioned out to the UN plaza overlooking the East River, flawlessly bridging the gap between global politics and joyful, universal pop music.</p>"
+      "en": "<p>Situated on the eastern shore of Manhattan along the East River, the United Nations Headquarters is the heart of global diplomacy. This sprawling, mid-century modernist complex is technically international territory, belonging to all member states. While it is primarily a place for world leaders to debate global security, climate change, and human rights within the iconic green-and-gold General Assembly Hall, it became a deeply meaningful, unlikely pilgrimage site for pop culture when it opened its doors to the world's biggest music group.</p><!--stss:footsteps--><p>2018: In September 2018, BTS made history by addressing the United Nations General Assembly for the first time during the launch of UNICEF's Generation Unlimited campaign. Standing at the podium, RM delivered his profoundly moving \"Speak Yourself\" speech. Building upon the group's \"Love Myself\" campaign, he urged youth worldwide to find their voices and speak their truth, regardless of their background, skin color, or gender identity.</p><p>2020: During the height of the global COVID-19 pandemic, BTS returned to the 75th UN General Assembly—this time virtually. The members delivered a heartfelt, pre-recorded video message offering comfort and solidarity to a younger generation facing unprecedented isolation and uncertainty, famously concluding with the reassuring promise: \"Life goes on, let's live on.\"</p><p>2021: In September 2021, BTS returned physically to the UN Headquarters, now holding formal diplomatic titles as South Korea's \"Special Presidential Envoys for Future Generations and Culture.\" After delivering speeches on youth resilience and climate change, they broke the internet by unveiling a special performance video for \"Permission to Dance.\" The members started their choreography right at the podium of the grand General Assembly Hall, danced through the marble lobbies, and eventually transitioned out to the UN plaza overlooking the East River, flawlessly bridging the gap between global politics and joyful, universal pop music.</p>"
     },
     "practicalInfo": [
       {
@@ -11140,14 +11140,54 @@ window.STATIC_LOCATIONS = [
     "facebookUrls": [],
     "instagramUrl": "",
     "tweetUrls": [],
-    "recreatedPhotos": [
-      "images/admin-upload-202-recreated-0.jpg",
-      "images/admin-upload-202-recreated-1.jpg"
-    ],
     "officialLink": "https://www.un.org/visit",
     "youtubeUrls": [
       "https://www.youtube.com/watch?v=9SmQOZWNyWE"
-    ]
+    ],
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-202-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.224,
+            "y": 0.5945,
+            "member": "Jin"
+          },
+          {
+            "x": 0.3203,
+            "y": 0.5821,
+            "member": "V"
+          },
+          {
+            "x": 0.4141,
+            "y": 0.6045,
+            "member": "RM"
+          },
+          {
+            "x": 0.5078,
+            "y": 0.5871,
+            "member": "Suga"
+          },
+          {
+            "x": 0.5911,
+            "y": 0.6144,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.6823,
+            "y": 0.607,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.7734,
+            "y": 0.5995,
+            "member": "J-Hope"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "naverLink": ""
   },
   {
     "id": 203,
@@ -19601,52 +19641,62 @@ window.STATIC_LOCATIONS = [
     "country": "United States",
     "city": "Beacon",
     "category": "Museum",
-    "year": "2021",
-    "address": "3 Beekman St, Beacon, NY 12508, United States",
-    "lat": 41.5011,
-    "lng": -73.9814,
-    "img": "",
+    "year": "2021, 2022",
+    "address": "3 Beekman Street, Beacon, NY 12508, United States",
+    "lat": 41.4999398,
+    "lng": -73.9825984,
+    "img": "images/admin-upload-new-DdlWb9IvOi4tJXp2akR6-photo.jpg",
     "addedAt": 1792352873273,
     "pinterestUrls": [],
     "tiktokUrls": [],
     "instagramUrls": [],
-    "youtubeUrls": [],
-    "fullDescription": {
-      "en": "<p>Dia Beacon is a acclaimed museum for contemporary art located in a former Nabisco box-printing factory on the banks of the Hudson River in Beacon, New York. It houses large-scale installations, Minimalist, and Conceptual art by figures like Richard Serra, Dan Flavin, and Donald Judd.</p><!--stss:footsteps--><p>RM spent a day visiting Dia Beacon during his art tour of the East Coast of the United States. He shared pictures walking through Richard Serra's massive steel sculptures and light installations by Dan Flavin on Instagram.</p>"
-    },
     "tiktokUrl": "",
     "facebookUrl": "",
     "tweetUrl": "",
-    "recreatedPhotos": [],
     "episodeLink": "",
+    "facebookUrls": [],
+    "officialLink": "https://www.diaart.org/visit/visit-our-locations-sites/dia-beacon-beacon-united-states",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "ytId": "gduuajhODOU",
+    "imgCredit": "Acroterion / CC BY-SA 4.0",
     "tipsList": [
       {
         "title": {
-          "en": "Advance tickets"
+          "en": "Walk Through the Indigo Performance Spaces"
         },
         "text": {
-          "en": "Advance online reservation is strongly recommended, especially on weekends."
+          "en": "Stroll through the vast main galleries housing Richard Serra’s curving weathered-steel Torqued Ellipses and Dan Flavin’s glowing fluorescent light corridors to stand in the exact spaces where RM performed \"Wild Flower\" and \"Still Life.\""
         }
       },
       {
         "title": {
-          "en": "No camera flash"
+          "en": "Time Your Visit for Shifting Daylight"
         },
         "text": {
-          "en": "Photography is permitted without flash, so make sure to follow gallery guidelines around delicate light and sculpture installations."
+          "en": "Because Dia Beacon relies almost entirely on natural light from its massive north-facing skylights—and closes earlier in winter—visit between late morning and mid-afternoon to see the steel and concrete works come alive just as they did in the concert film."
+        }
+      },
+      {
+        "title": {
+          "en": "Explore Beacon’s Main Street"
+        },
+        "text": {
+          "en": "After touring the museum, walk 10–15 minutes into downtown Beacon to browse independent bookstores, vintage shops, and cozy cafés along Main Street before catching the train back to Manhattan."
         }
       }
     ],
-    "facebookUrls": [],
-    "instagramUrl": "",
-    "officialLink": "https://www.diaart.org/visit/visit-our-locations-sites/dia-beacon-beacon-united-states",
+    "fullDescription": {
+      "en": "<p>Perched along the scenic banks of the Hudson River in Beacon, New York, Dia Beacon is one of the world’s premier museums dedicated to monumental art from the 1960s to the present. Opened in 2003 inside a sprawling, 300,000-square-foot former Nabisco box-printing factory built in 1929, the museum is celebrated for its soaring industrial architecture and vast, saw-toothed skylights that flood the galleries with natural daylight. Each gallery was specifically designed around the site-specific works of minimalist, conceptual, and land-art icons—including Richard Serra, Dan Flavin, Donald Judd, Robert Irwin, and Lee Ufan—creating an immersive dialogue between raw space, shifting light, and large-scale sculpture.</p><!--stss:footsteps--><p>RM’s connection to Dia Beacon evolved from a quiet solo art pilgrimage into one of the defining visual moments of his solo career:</p><p>First Visit (December 2021): During his December 2021 U.S. museum tour—alongside stops at the Chinati Foundation and Glenstone—RM visited Dia Beacon for the first time. He was immediately captivated by the former Nabisco factory’s serene, light-filled industrial architecture and its towering 1960s and 1970s installations.</p><p>RM Live in New York @ Dia Beacon (December 2022): Ahead of the release of his debut solo album Indigo (December 2, 2022), RM reached out directly to the Dia Art Foundation to request permission to film an intimate live session inside the museum's galleries. Released on December 8, 2022, the 12-minute concert film showcases RM performing tracks from Indigo—including \"Wild Flower,\" \"Still Life,\" \"All Day,\" and \"Lonely\"—while moving directly through the museum's iconic spaces, surrounded by monumental sculptures by Richard Serra and light installations by Dan Flavin.</p>"
+    },
     "practicalInfo": [
       {
         "title": {
           "en": "How to get there"
         },
         "text": {
-          "en": "Take the Metro-North Railroad Hudson Line train from Grand Central Terminal in NYC directly to Beacon Station (approx. 80 minutes). The museum is a 5-minute walk from Beacon station."
+          "en": "Take the Metro-North Railroad (Hudson Line) from Manhattan’s Grand Central Terminal to Beacon Station (approximately 80 minutes along the scenic Hudson River). From the station, Dia Beacon is an easy 5-to-7-minute walk south along the marked path."
         }
       },
       {
@@ -19654,7 +19704,7 @@ window.STATIC_LOCATIONS = [
           "en": "Operating Hours & Admission"
         },
         "text": {
-          "en": ""
+          "en": "Typically open Friday through Monday from 10:00 AM to 5:00 PM (4:00 PM closing from November through March; closed Tuesdays, Wednesdays, and Thursdays). General adult admission is approximately $20, with discounted rates for students and seniors (free for Hudson Valley residents on select days)."
         }
       },
       {
@@ -19662,12 +19712,26 @@ window.STATIC_LOCATIONS = [
           "en": "Accessibility"
         },
         "text": {
-          "en": ""
+          "en": "Dia Beacon is fully accessible for wheelchair users, featuring a ground-level main entrance, wide, flat concrete gallery floors throughout the former factory, an elevator to the lower-level galleries, accessible restrooms, and complimentary wheelchairs available at the admissions desk."
         }
       }
     ],
-    "tweetUrls": [],
-    "recreatedPhoto": ""
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=hQx3m5j2CtY"
+    ],
+    "instagramUrl": "https://www.instagram.com/p/Cl6YBx2Op4I/?img_index=4",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-DdlWb9IvOi4tJXp2akR6-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5208,
+            "y": 0.5308,
+            "member": "RM"
+          }
+        ]
+      }
+    ]
   },
   {
     "img": "images/admin-upload-new-eOOf8yR17d9YjMPrKFbJ-photo.jpg",
@@ -30824,6 +30888,105 @@ window.STATIC_LOCATIONS = [
     "fullDescription": {
       "en": "<p>Kualoa Ranch is a 4,000-acre private nature reserve and working cattle ranch located on the windward coast of Oahu, Hawaii. Stretching from dense rainforest valleys to steep mountain cliffs and ocean shores, the ranch is internationally famous as a filming location for Hollywood blockbusters such as Jurassic Park, Lost, and Jumanji. Visitors can explore the spectacular landscape through guided movie tours, horseback riding, ziplining, and all-terrain vehicle (ATV) adventures.</p><!--stss:footsteps--><p>The group visited this famous nature reserve during the filming of BTS Bon Voyage Season 2, Episode 7. During this episode, the members explored the area right off the coast of the ranch, taking in the scenic views looking out toward Mokoliʻi Island, which is also commonly known as Chinaman's Hat. To commemorate their time at the reserve, a framed photograph and signature of BTS remain permanently on display at the ranch. During their visit to the area, the group also stopped to enjoy delicious lunch plates from Mike's Kiawe Broiled Huli Huli Chicken.</p>"
     }
+  },
+  {
+    "id": "new-MNU96VLh4fPkvSOEp3UB",
+    "name": "Rothko Chapel",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "Houston",
+    "category": "Landmark",
+    "year": "2021",
+    "address": "3900 Yupon St, Houston, TX 77006, United States",
+    "lat": 29.7375,
+    "lng": -95.3962,
+    "img": "images/admin-upload-new-MNU96VLh4fPkvSOEp3UB-photo.jpg",
+    "addedAt": 1797163858311,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "officialLink": "https://rothkochapel.org",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "instagramUrl": "https://www.instagram.com/p/CXRFmfLrxV3/",
+    "ytId": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Reserve timed entray"
+        },
+        "text": {
+          "en": "Admission is free, but timed pass reservations on the official website are recommended to ensure immediate entry."
+        }
+      },
+      {
+        "title": {
+          "en": "Chapel etiquette"
+        },
+        "text": {
+          "en": "Photography is strictly prohibited inside the chapel interior; photos may only be taken outside in the reflecting pool plaza."
+        }
+      },
+      {
+        "title": {
+          "en": "Explore Menil Collection"
+        },
+        "text": {
+          "en": "Walk across the street to explore the neighboring Menil Collection museum for additional modern art masterworks."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Founded by philanthropists John and Dominique de Menil and opened in 1971, the Rothko Chapel is a serene, octagonal brick sanctuary tucked into Houston’s Montrose neighborhood. Designed as both a modern art monument and a non-denominational space open to people of all faiths and backgrounds, the intimate, skylit interior is anchored by fourteen monumental, deep-hued canvases created specifically for the space by Abstract Expressionist master Mark Rothko. Just outside its doors, Barnett Newman’s striking steel sculpture Broken Obelisk—dedicated to Dr. Martin Luther King Jr.—rises dramatically from a tranquil reflecting pool, turning the entire plaza into a haven for quiet reflection and human rights advocacy.</p><!--stss:footsteps--><p>In early December 2021, immediately following BTS's Los Angeles concerts, RM visited the Rothko Chapel during his solo U.S. art tour to experience Mark Rothko’s works in person and carve out a quiet moment for personal reflection. On December 9, 2021, the chapel shared an official photo of RM flanked by Ashley Clemmer (Director of Programs and Community Engagement) and Will Davison (Communications and Visitor Experience Lead).<br><br>That same day, RM posted his own snapshots on Instagram (@rkive), capturing the exterior of the brick sanctuary and the reflecting pool surrounding Barnett Newman’s Broken Obelisk. His visit sparked an immediate \"Namjooning\" wave: chapel staff later told ARTnews that numerous visitors explicitly mentioned coming because of RM’s posts. His admiration for Rothko proved enduring, leading him to select Rothko’s painting No. 14, 1960 as a centerpiece of his curatorial collaboration with SFMOMA in 2026.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located in Houston’s Montrose district, the chapel is easiest to reach by car or rideshare (Uber/Lyft), with free visitor parking available in the nearby Menil Collection lot off West Alabama Street. By transit, take METRO Bus #56 (Airline/Montrose) or #82 (Westheimer) and walk roughly 10 minutes into the campus."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Tuesday through Sunday from 10:00 AM to 6:00 PM (closed on Mondays). Admission is completely free, though advance timed-entry reservations are often recommended on busy weekends."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Both the exterior reflecting pool plaza and the interior sanctuary are at ground level with step-free entrances, wide doors, and accessible restrooms located in the adjacent Welcome House."
+        }
+      }
+    ],
+    "imgCredit": "Another Believer / CC BY-SA 3.0",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-MNU96VLh4fPkvSOEp3UB-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.513,
+            "y": 0.6194,
+            "member": "RM"
+          }
+        ],
+        "format": "landscape"
+      }
+    ]
   },
   {
     "id": "new-Mx5JkIfzLlQe9Or22Xfl",
