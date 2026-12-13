@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-12T10:15:13.439Z.
+// Généré le 2026-12-13T05:20:49.844Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -18189,6 +18189,105 @@ window.STATIC_LOCATIONS = [
     "recreatedPhoto": ""
   },
   {
+    "id": "new-5hiPqt2twyfP5YenVMLf",
+    "name": "The Chinati Foundation",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "Marfa",
+    "category": "Museum",
+    "year": "2021",
+    "address": "1 Cavalry Row, Marfa, TX 79843, United States",
+    "lat": 30.299999,
+    "lng": -104.0260649,
+    "img": "images/admin-upload-new-5hiPqt2twyfP5YenVMLf-photo.jpg",
+    "addedAt": 1797118469905,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "officialLink": "https://chinati.org",
+    "tweetUrls": [],
+    "naverLink": "",
+    "fullDescription": {
+      "en": "<p>Set across 340 acres of a former U.S. Army base (Fort D.A. Russell) in the remote Chihuahuan Desert of West Texas, The Chinati Foundation is one of the world’s most singular contemporary art destinations. Founded in 1986 by pioneering minimalist artist Donald Judd, the museum was built on a radical idea: art, architecture, and the surrounding landscape should exist in permanent, undisturbed harmony. Its vast, quiet grounds house monumental permanent installations—most famously Judd’s 100 untitled works in mill aluminum inside two restored artillery sheds and his 15 untitled works in concrete stretching across the desert grass—making Marfa a pilgrimage site for art lovers worldwide.</p><!--stss:footsteps--><p>In early December 2021, shortly after launching his personal Instagram account (@rkive), RM made the long journey out to the remote desert town of Marfa during his U.S. solo art tour. He shared a series of serene photos capturing Donald Judd’s outdoor concrete works and the gleaming aluminum installations inside the artillery sheds, pairing them with the captions \"In Judd We Trust\" and \"Light and Space.\"<br><br>The trip held deep personal and artistic meaning for RM: a major draw was a special exhibition pairing Donald Judd with the late Korean Dansaekhwa painter Yun Hyong-keun—one of RM’s all-time favorite artists. Judd and Yun were close friends and mutual admirers in life, and seeing their works in dialogue in Marfa was a highlight for him. Chinati’s then-director, Jenny Moore, later praised RM in ARTnews, recalling the several hours they spent touring the grounds and noting his remarkable knowledge of both artists, while the foundation thanked him on its official Instagram for sharing his perspective. Years later, during a May 2026 concert speech in nearby El Paso, RM still spoke fondly of making the pilgrimage out to the small desert museum.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "There is no public transit to Marfa. The most common route is flying into El Paso International Airport (ELP) or Midland International Air & Space Port (MAF) and renting a car for a scenic 3-hour drive through the desert. Once in Marfa, Chinati is just a 3-minute drive from downtown."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open Wednesday through Sunday (closed Mondays and Tuesdays), with tours and self-guided access typically running from morning through late afternoon. Admission varies by tour type (generally $15 to $30 for adults; free for Marfa residents)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Because the museum spans a sprawling 340-acre former military base with gravel and unpaved desert paths, distances between installations can be long. Step-free access is available at major indoor galleries (including the artillery sheds), and the foundation can arrange accessible parking and on-site transportation between buildings if you contact them in advance."
+        }
+      }
+    ],
+    "ytId": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Book Your Guided Tour in Advance"
+        },
+        "text": {
+          "en": "Unlike traditional walk-in museums, access to key installations—including the artillery sheds housing Judd’s 100 aluminum works—requires timed entry or a guided tour. Reserve your tickets online well ahead of your trip, as spots sell out quickly."
+        }
+      },
+      {
+        "title": {
+          "en": "Plan for Remote Desert Travel"
+        },
+        "text": {
+          "en": "Marfa is a tiny, isolated town roughly three hours from the nearest major airport. Plan to stay at least one night, and schedule your visit between Wednesday and Sunday, as Chinati and many local restaurants close on Mondays and Tuesdays."
+        }
+      },
+      {
+        "title": {
+          "en": "Chase the"
+        },
+        "text": {
+          "en": "Judd designed the artillery sheds with massive windows specifically so the shifting West Texas sun would transform the aluminum pieces throughout the day. Wear comfortable walking shoes, sunglasses, and sun protection, as you will spend plenty of time outdoors walking between buildings."
+        }
+      }
+    ],
+    "imgCredit": "John Cummings / CC BY-SA 3.0",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-5hiPqt2twyfP5YenVMLf-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5156,
+            "y": 0.763,
+            "member": "RM"
+          }
+        ],
+        "format": "square"
+      }
+    ],
+    "episodeLink": "https://www.news18.com/news/movies/bts-kim-namjoon-visits-art-museum-in-texan-town-with-less-than-2000-residents-shares-pics-on-instagram-4531841.html",
+    "pinterestUrl": "https://in.pinterest.com/pin/938789484841311395/",
+    "facebookUrl": "",
+    "tweetUrl": ""
+  },
+  {
     "id": "new-5ShQtOSOGBVN7nYEDe5L",
     "name": "Songdo Central Park",
     "group": "BTS",
@@ -18551,10 +18650,10 @@ window.STATIC_LOCATIONS = [
     "city": "Potomac",
     "member": "RM",
     "img": "images/admin-upload-new-6s64K2xAPRELCZCbVIbV-photo.jpg",
-    "lat": 39.0481,
+    "lat": 39.05716,
     "category": "Art Spot",
     "group": "BTS",
-    "lng": -77.2514,
+    "lng": -77.25046,
     "year": "2021",
     "name": "Glenstone Museum",
     "addedAt": 1789293637420,
@@ -18633,15 +18732,22 @@ window.STATIC_LOCATIONS = [
         }
       }
     ],
+    "fullDescription": {
+      "en": "<p>Spread across nearly 300 acres of rolling hills and pristine woodlands in Potomac, Maryland, the Glenstone Museum is a remarkable private art sanctuary. It offers a deeply contemplative experience by seamlessly harmonizing post-World War II art, minimalist architecture, and breathtaking landscape design.</p><!--stss:footsteps--><p>RM visited this tranquil haven in December 2021 during an extensive East Coast art tour following BTS's schedule in the US. He explored the minimalist indoor galleries and wandered among colossal outdoor sculptures by master artists. By sharing photos of the museum's striking Water Court and its sweeping, peaceful landscapes on Instagram, he beautifully captured the essence of \"Namjooning\"—inspiring fans worldwide to discover this hidden gem just outside Washington, D.C.</p>"
+    },
     "recreatedPhotos": [
       {
         "url": "images/admin-upload-new-6s64K2xAPRELCZCbVIbV-recreated-0.jpg",
-        "official": true
+        "markers": [
+          {
+            "x": 0.4714,
+            "y": 0.5683,
+            "member": "RM"
+          }
+        ]
       }
     ],
-    "fullDescription": {
-      "en": "<p>Spread across nearly 300 acres of rolling hills and pristine woodlands in Potomac, Maryland, the Glenstone Museum is a remarkable private art sanctuary. It offers a deeply contemplative experience by seamlessly harmonizing post-World War II art, minimalist architecture, and breathtaking landscape design.</p><!--stss:footsteps--><p>RM visited this tranquil haven in December 2021 during an extensive East Coast art tour following BTS's schedule in the US. He explored the minimalist indoor galleries and wandered among colossal outdoor sculptures by master artists. By sharing photos of the museum's striking Water Court and its sweeping, peaceful landscapes on Instagram, he beautifully captured the essence of \"Namjooning\"—inspiring fans worldwide to discover this hidden gem just outside Washington, D.C.</p>"
-    }
+    "naverLink": ""
   },
   {
     "id": "new-6tksvhTz9CYsaibjPIaH",
@@ -19750,6 +19856,137 @@ window.STATIC_LOCATIONS = [
       }
     ],
     "instagramUrls": []
+  },
+  {
+    "id": "new-FIamJiyzzPCJvtNSGSH9",
+    "name": "Solomon R. Guggenheim Museum",
+    "group": "BTS",
+    "member": "All",
+    "country": "United States",
+    "city": "New York",
+    "category": "Museum",
+    "year": "2021, 2026",
+    "address": "1071 Fifth Avenue (at East 89th Street), New York, NY 10128, United States",
+    "lat": 40.7829096,
+    "lng": -73.9589823,
+    "img": "images/admin-upload-new-FIamJiyzzPCJvtNSGSH9-photo.jpg",
+    "addedAt": 1797113562974,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "fullDescription": {
+      "en": "<p>Standing along Manhattan’s famous Fifth Avenue Museum Mile directly across from Central Park, the Solomon R. Guggenheim Museum is one of the most recognizable buildings of the 20th century. Designed by legendary architect Frank Lloyd Wright and opened in 1959, the UNESCO World Heritage site breaks away from traditional boxy galleries with its sculptural, inverted-ziggurat concrete exterior. Inside, a sweeping, continuous white spiral ramp winds six stories up toward a dramatic glass oculus skylight, creating an open central rotunda that showcases world-class modern and contemporary art.</p><!--stss:footsteps--><p>BTS’s connection to the Guggenheim spans both intimate solo art appreciation and one of the most ambitious television comebacks in the museum's history:</p><p>The Tonight Show Comeback Takeover (March 2026): To celebrate their 10th studio album, ARIRANG—their first full-group release in nearly four years—BTS took over the Guggenheim’s iconic rotunda for The Tonight Show Starring Jimmy Fallon. Ahead of the broadcast, all seven members staged a secret, phone-free performance for an intimate crowd of 150 fans. In the broadcast of \"SWIM\" (aired March 25, 2026), the members sang individually while descending the famous spiral ramp surrounded by Carol Bove’s colorful metal sculptures before converging on the rotunda floor under water-like lighting. The next night, \"2.0\" (aired March 26, 2026) transformed the central floor into a high-energy choreography stage with the spiraling ramps serving as a multi-level viewing installation. During the interview, RM explained the significance of naming the album after the Korean folk song \"Arirang,\" and the museum even joined the celebration by offering a limited-time ticket discount with the promo code ARMY.</p><p>RM’s Solo: Long before the group takeover, RM visited the Guggenheim during his late-2021 U.S. art tour, sharing gallery snapshots on his Instagram (@rkive). A dedicated collector, RM has frequently cited the museum among the international institutions he seeks out whenever he travels.</p><p>Global Foundation Tie-In (December 2026): Extending the relationship beyond New York, the Solomon R. Guggenheim Foundation partnered with the National Gallery Singapore on the exhibition Pop after Pop: Art around Us, featured as part of the BTS THE CITY ARIRANG festival programming in Singapore.</p>"
+    },
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the NYC Subway 4, 5, or 6 train to 86th Street (Lexington Avenue) or the Q train to 86th Street (Second Avenue), then walk west toward Fifth Avenue and north to 89th Street (about an 8-to-10-minute walk)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 10:30 AM to 5:30 PM (check the official website for extended evening hours and Pay-What-You-Wish sessions). General adult admission is approximately $30, with discounted rates for students and seniors."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Thanks to Frank Lloyd Wright’s continuous spiral ramp and spacious elevators serving all levels, the Guggenheim is highly accessible for wheelchair users. Step-free entry, accessible restrooms, and complimentary wheelchairs are available at the admissions desk."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "imgCredit": "Finlay McWalter / CC BY-SA 3.0",
+    "pinterestUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-FIamJiyzzPCJvtNSGSH9-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.237,
+            "y": 0.4354,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.3464,
+            "y": 0.4428,
+            "member": "Jin"
+          },
+          {
+            "x": 0.4219,
+            "y": 0.4652,
+            "member": "V"
+          },
+          {
+            "x": 0.5052,
+            "y": 0.4876,
+            "member": "Suga"
+          },
+          {
+            "x": 0.6146,
+            "y": 0.4752,
+            "member": "RM"
+          },
+          {
+            "x": 0.6953,
+            "y": 0.5025,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.7917,
+            "y": 0.5349,
+            "member": "J-Hope"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Walk the"
+        },
+        "text": {
+          "en": "Do as the museum recommends—and recreate the members' entrance in \"SWIM\"—by taking the elevator straight to the top level and strolling slowly down the continuous spiral ramp while taking in the exhibitions and sweeping interior views."
+        }
+      },
+      {
+        "title": {
+          "en": "Stand at the Center of the Rotunda Floor"
+        },
+        "text": {
+          "en": "Pause right in the middle of the ground floor and look straight up toward the oculus skylight to experience the exact 360-degree stage perspective BTS commanded during their choreography for \"2.0.\""
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with Central Park & Museum Mile"
+        },
+        "text": {
+          "en": "Step right across Fifth Avenue after your visit to walk along the Jackie Kennedy Onassis Reservoir in Central Park, or continue south down Fifth Avenue to visit The Metropolitan Museum of Art (The Met) just six blocks away."
+        }
+      }
+    ],
+    "officialLink": "https://www.guggenheim.org/",
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=sZTk6rrnPgg"
+    ],
+    "ytId": "xewcmM_msiY"
   },
   {
     "id": "new-HrHCN0x2OgHcNPcuMR0c",
@@ -30587,6 +30824,95 @@ window.STATIC_LOCATIONS = [
     "fullDescription": {
       "en": "<p>Kualoa Ranch is a 4,000-acre private nature reserve and working cattle ranch located on the windward coast of Oahu, Hawaii. Stretching from dense rainforest valleys to steep mountain cliffs and ocean shores, the ranch is internationally famous as a filming location for Hollywood blockbusters such as Jurassic Park, Lost, and Jumanji. Visitors can explore the spectacular landscape through guided movie tours, horseback riding, ziplining, and all-terrain vehicle (ATV) adventures.</p><!--stss:footsteps--><p>The group visited this famous nature reserve during the filming of BTS Bon Voyage Season 2, Episode 7. During this episode, the members explored the area right off the coast of the ranch, taking in the scenic views looking out toward Mokoliʻi Island, which is also commonly known as Chinaman's Hat. To commemorate their time at the reserve, a framed photograph and signature of BTS remain permanently on display at the ranch. During their visit to the area, the group also stopped to enjoy delicious lunch plates from Mike's Kiawe Broiled Huli Huli Chicken.</p>"
     }
+  },
+  {
+    "id": "new-Mx5JkIfzLlQe9Or22Xfl",
+    "name": "The Museum of Fine Arts, Houston",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "Houston",
+    "category": "Museum",
+    "year": "2021",
+    "address": "1001 Bissonnet St, Houston, TX 77005, United States.",
+    "lat": 29.7255762,
+    "lng": -95.3904918,
+    "img": "images/admin-upload-new-Mx5JkIfzLlQe9Or22Xfl-photo.jpg",
+    "addedAt": 1797115360175,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "tweetUrls": [],
+    "imgCredit": "Michael Barera / CC BY-SA 4.0",
+    "pinterestUrl": "",
+    "naverLink": "",
+    "ytId": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Spot the Donor Wall & Explore Modern Works"
+        },
+        "text": {
+          "en": "While the Calder-Picasso exhibition was temporary, you can still snap a photo by the museum's donor wall and wander through the Nancy and Rich Kinder Building, which showcases the museum's world-class modern and contemporary holdings (including works by Calder and Picasso in the permanent collection)."
+        }
+      },
+      {
+        "title": {
+          "en": "Take Advantage of Free Thursdays"
+        },
+        "text": {
+          "en": "General admission to the permanent galleries is completely free every Thursday, making it the best day to enjoy an unhurried, budget-friendly art afternoon."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with RM’s Full Houston Itinerary"
+        },
+        "text": {
+          "en": "The MFAH sits roughly a 5-minute drive (or 25-minute walk) from The Menil Collection and the Rothko Chapel, making it easy to cover all three of RM’s Houston art stops in a single day."
+        }
+      }
+    ],
+    "instagramUrl": "https://www.instagram.com/p/CXROAWkplRQ/?img_index=10",
+    "fullDescription": {
+      "en": "<p>Anchored in the heart of Houston’s leafy Museum District, the Museum of Fine Arts, Houston (MFAH) is one of the largest encyclopedic art museums in the United States. Spanning a sprawling 14-acre campus, the institution unites several architecturally distinct buildings—including the Audrey Jones Beck Building, the Caroline Wiess Law Building, and the sleek Nancy and Rich Kinder Building dedicated to modern and contemporary art—alongside the Cullen Sculpture Garden. With a permanent collection of over 70,000 works spanning 6,000 years of history, it is a cornerstone of Texas's cultural landscape.</p><!--stss:footsteps--><p>Around December 9, 2021—immediately following BTS's Permission to Dance on Stage concerts in Los Angeles—RM kicked off a solo Texas art tour with a visit to the Museum of Fine Arts, Houston. His primary draw was the acclaimed temporary exhibition Calder-Picasso, which explored the artistic dialogue between two 20th-century masters.<br><br>RM documented his \"Namjooning\" afternoon on his personal Instagram (@rkive) under the simple caption \"Calder and Picasso.\" His posts featured Alexander Calder’s striking sculpture Four Leaves and Three Petals, as well as a snapshot in front of the museum’s donor wall. Delighted by the surprise visit, the MFAH’s official social media account reposted his photos to thank him for stopping by and warmly greet the ARMY community. During this same Texas art excursion, RM also visited Houston’s neighboring The Menil Collection and Rothko Chapel, before traveling west to the Chinati Foundation in Marfa.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the METRORail Red Line directly to Museum District Station; the museum campus is a quick 5-minute walk west along Bissonnet Street. Visitor parking garages are also available on-site off Binz Street and Main Street."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Wednesday (11:00 AM – 5:00 PM), Thursday (11:00 AM – 9:00 PM), and Friday through Sunday (11:00 AM – 6:00 PM); closed Mondays and Tuesdays. General adult admission is approximately $24 (free on Thursdays), with special ticketed exhibitions priced separately."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The entire MFAH campus is fully wheelchair accessible, featuring step-free entrances, elevators across all gallery buildings, underground climate-controlled tunnels connecting the main wings, accessible restrooms, and complimentary wheelchairs available at the visitor desks."
+        }
+      }
+    ],
+    "recreatedPhotos": [
+      "images/admin-upload-new-Mx5JkIfzLlQe9Or22Xfl-recreated-0.jpg"
+    ],
+    "officialLink": "https://www.mfah.org/"
   },
   {
     "group": "BTS",
