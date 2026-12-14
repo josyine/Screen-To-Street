@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-13T23:00:29.634Z.
+// Généré le 2026-12-14T16:12:07.435Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
