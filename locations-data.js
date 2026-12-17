@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-17T18:35:12.754Z.
+// Généré le 2026-12-17T22:59:07.193Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -19424,6 +19424,104 @@ window.STATIC_LOCATIONS = [
     "naverLink": ""
   },
   {
+    "id": "new-cAPVIorNIz9Kt5tOZxPA",
+    "name": "Sejong Museum of Art",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Landmark",
+    "year": "2020, 2026",
+    "address": "175 Sejong-daero, Jongno-gu, Seoul, 03172, South Korea (서울특별시 종로구 세종대로 175).",
+    "lat": 37.5726,
+    "lng": 126.9756,
+    "img": "images/admin-upload-new-cAPVIorNIz9Kt5tOZxPA-photo.jpg",
+    "addedAt": 1797541676699,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "imgCredit": "DtSeoul / CC0 1.0",
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Snap a Photo on the Grand Exterior Steps"
+        },
+        "text": {
+          "en": "Even outside of major album rollouts, the sweeping stone staircase facing Gwanghwamun Square is the exact architectural centerpiece where BTS’s giant 2026 comeback visuals were displayed. Frame your shot from the square plaza to capture the entire facade with Mount Bugaksan rising in the background."
+        }
+      },
+      {
+        "title": {
+          "en": "Check the Rotating Exhibition Calendar"
+        },
+        "text": {
+          "en": "Because the Sejong Museum of Art specializes in temporary showcases (with ticketed access varying by exhibition), check the official Sejong Center website before visiting to see what design, modern art, or photography shows are currently running."
+        }
+      },
+      {
+        "title": {
+          "en": "Explore Gwanghwamun’s Historic Corridor"
+        },
+        "text": {
+          "en": "Make the Sejong Center part of a full central Seoul afternoon. Walk right across the square to see the statues of King Sejong and Admiral Yi Sun-sin, stroll north to Gyeongbokgung Palace, or head underground to the Sejong Story exhibition hall."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Standing prominently along the western edge of Gwanghwamun Square in the heart of central Seoul, the Sejong Center for the Performing Arts is South Korea’s premier cultural and performing arts complex. Opened in 1978, its grand modernist stone facade and sweeping exterior staircase overlook the historic boulevard leading directly to Gyeongbokgung Palace. Inside the complex sits the Sejong Museum of Art—a versatile gallery space that, unlike national museums centered on permanent collections, focuses on curated temporary exhibitions spanning modern art, design, architecture, photography, and contemporary visual culture.</p><!--stss:footsteps--><p>The Sejong Center holds a dual place in BTS history, bridging both RM’s personal art outings and the group’s monumental 2026 return:</p><p>2020, RM: In January 2020, RM visited the Sejong Museum of Art to take in Revolution – The New Era Begins, a major exhibition dedicated to the Bauhaus movement and modern art. True to his wide-ranging curiosity for 20th-century design and visual history, his visit brought renewed attention to the gallery's rotating cultural programming.</p><p>2026: Beyond RM’s solo visit, the Sejong Center’s iconic grand exterior staircase became a massive landmark during the rollout for BTS’s 2026 comeback album, ARIRANG. In January and March 2026, giant promotional visuals featuring the BTS logo and comeback graphics transformed the steps directly facing Gwanghwamun Square—drawing crowds of ARMYs from around the world ahead of the group’s free BTS THE COMEBACK LIVE | ARIRANG concert at Gwanghwamun Square on March 21, 2026.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 5 to Gwanghwamun Station (Exit 1, 2, or 8; the Sejong Center connects directly underground). Alternatively, take Line 3 to Gyeongbokgung Station (Exit 6, ~5-minute walk) or Lines 1 & 2 to City Hall Station (Exit 3, ~10-minute walk)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Hours and ticket prices at the Sejong Museum of Art vary depending on the temporary exhibition on display (typically open Tuesday–Sunday, with Mondays closed for maintenance). General public access to the Sejong Center’s outdoor plaza and grand staircase is free and open 24/7."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The Sejong Center complex is fully accessible for wheelchair users, featuring direct elevator access from the underground Gwanghwamun Station passage, step-free entrances into the lobbies and Sejong Museum of Art galleries, wide hallways, and accessible restrooms on-site."
+        }
+      }
+    ],
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-cAPVIorNIz9Kt5tOZxPA-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5286,
+            "y": 0.585,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "officialLink": "http://www.sejongpac.or.kr/",
+    "tweetUrl": "https://x.com/rmarchives/status/1217029803196461058?s=20"
+  },
+  {
     "id": "new-cSGDmreP9vza05peFWkh",
     "name": "Musée Picasso Paris",
     "group": "ILLIT",
@@ -31513,6 +31611,104 @@ window.STATIC_LOCATIONS = [
         "text": {
           "en": "The public streets and sidewalks of the Geumnam-ro district are generally flat, paved, and fully accessible for wheelchairs and strollers, making it very easy to view the academy's exterior and navigate the nearby K-Pop Star Alley."
         }
+      }
+    ]
+  },
+  {
+    "id": "new-rXrqxlXUjWgeOm36vQqQ",
+    "name": "Buk-Seoul Museum of Art",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Museum",
+    "year": "2019",
+    "address": "1238 Dongil-ro, Nowon-gu, Seoul, South Korea (서울특별시 노원구 동일로 1238).",
+    "lat": 37.6408003,
+    "lng": 127.0667787,
+    "img": "images/admin-upload-new-rXrqxlXUjWgeOm36vQqQ-photo.jpg",
+    "addedAt": 1797540877566,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "officialLink": "",
+    "tweetUrls": [],
+    "imgCredit": "hyolee2 / CC BY-SA 3.0",
+    "pinterestUrl": "",
+    "naverLink": "",
+    "ytId": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Explore the Surrounding Park & Sculptures"
+        },
+        "text": {
+          "en": "Even if Kim Whanki’s An Eternal Song is no longer on view in the rotating galleries, take time to stroll through the museum's airy, park-facing walkways and adjacent green lawns where outdoor sculptures are scattered."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with RM's Broader SeMA Trail"
+        },
+        "text": {
+          "en": "If you enjoy the tranquil, modern vibe of Buk-Seoul Museum of Art, consider visiting its sister branch—the Seoul Museum of Art (SeMA) main building near Deoksugung Palace in central Seoul—to experience another pillar of Seoul's public art network."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Current Exhibitions"
+        },
+        "text": {
+          "en": "Because SeMA rotates its modern Korean masterworks and contemporary showcases seasonally, check the official SeMA website ahead of your visit to see what is currently displayed in the upper and lower galleries."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Inaugurated in 2013 in the Nowon-gu district of northeastern Seoul, the Buk-Seoul Museum of Art is the largest branch of the Seoul Museum of Art (SeMA). Designed to bring world-class modern and contemporary art closer to residential neighborhoods outside central Seoul, the museum is seamlessly integrated into the surrounding Junggye Neighborhood Park. Its sleek, curvilinear white architecture features wide ramps, natural daylighting, and sprawling indoor-outdoor community spaces—housing permanent collections, rotating modern art exhibitions, photography galleries, and a dedicated children’s art museum.</p><!--stss:footsteps--><p>In July 2019, RM spent a quiet \"Namjooning\" afternoon exploring the Buk-Seoul Museum of Art. Sharing the moment on BTS’s official Twitter account, he posted a memorable photo of himself gazing thoughtfully at An Eternal Song (1957), a celebrated painting by pioneering Korean modern master Kim Whanki. Displayed as part of an exhibition highlighting Korean modern masterpieces, the snapshot underscored RM’s deep appreciation for 20th-century Korean art—particularly Kim Whanki, whose lyrical paintings and dot abstractions remain among RM’s enduring artistic inspirations.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 7 to either Junggye Station (Exit 3) or Hagye Station (Exit 1), then walk approximately 5 to 10 minutes straight along Dongil-ro to the museum entrance inside the park."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open Tuesday to Thursday from 10:00 AM to 8:00 PM, Friday from 10:00 AM to 9:00 PM, and weekends from 10:00 AM to 6:00 PM (winter) / 7:00 PM (summer); closed on Mondays. Admission is free for permanent collections and general exhibitions."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The Buk-Seoul Museum of Art is fully accessible for wheelchair users, featuring step-free park entrances, spacious elevators connecting all exhibition levels, wide gallery corridors, accessible restrooms, and complimentary wheelchairs available at the information desk."
+        }
+      }
+    ],
+    "tweetUrl": "https://x.com/BTS_twt/status/1148582437041004544",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-rXrqxlXUjWgeOm36vQqQ-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.2656,
+            "y": 0.6017,
+            "member": "RM"
+          }
+        ]
       }
     ]
   },
