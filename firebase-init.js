@@ -2202,11 +2202,34 @@ window.rejectTourNightSubmission = async function (submissionId) {
 // infrastructure. Un seul document (siteConfig/tourNightAgentTrigger), déjà couvert par la
 // règle générique `match /siteConfig/{configId}` (lecture publique, écriture admin
 // uniquement) — aucune règle à modifier.
+// Anti-spam (demande du 18/12/2026, "Tour nights ne fonctionne pas" — l'agent se heurtait en
+// fait à un quota Gemini Free Tier entièrement épuisé depuis plus de 24h, voir
+// admin-scripts/tour-night-agent.js) : chaque clic sur "Refresh now" redéclenche un passage
+// complet de l'agent (jusqu'à plusieurs appels Gemini), qui échoue pour la MÊME raison tant
+// que ce quota n'est pas revenu — cliquer plusieurs fois par jour dans ces cas-là ne fait que
+// cumuler des tentatives vouées à échouer, sans aider à rien. Un cooldown de 2h (lu depuis
+// lastHandledAtMs, posé par l'agent lui-même dès qu'il traite une demande, voir
+// shouldRunNow() côté script) empêche ce gaspillage — le drapeau peut toujours être relu/
+// retraité normalement par le cron quotidien entre-temps.
+const TOUR_NIGHT_REFRESH_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 window.requestTourNightAgentRefresh = async function () {
     const isAdmin = await window.isCurrentUserAdmin();
     if (!isAdmin) return { success: false, code: 'not-admin' };
     try {
-        await setDoc(doc(db, 'siteConfig', 'tourNightAgentTrigger'), { requestedAtMs: Date.now() }, { merge: true });
+        const ref = doc(db, 'siteConfig', 'tourNightAgentTrigger');
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : {};
+        const requestedAtMs = data.requestedAtMs || 0;
+        const lastHandledAtMs = data.lastHandledAtMs || 0;
+        const nowMs = Date.now();
+        // Une demande précédente n'a pas encore été traitée (le poll de 15 min n'est pas
+        // encore passé) — inutile d'en reposer une deuxième par-dessus.
+        if (requestedAtMs > lastHandledAtMs) return { success: false, code: 'already-pending' };
+        const elapsed = nowMs - lastHandledAtMs;
+        if (lastHandledAtMs && elapsed < TOUR_NIGHT_REFRESH_COOLDOWN_MS) {
+            return { success: false, code: 'too-soon', retryAfterMs: TOUR_NIGHT_REFRESH_COOLDOWN_MS - elapsed };
+        }
+        await setDoc(ref, { requestedAtMs: nowMs }, { merge: true });
         return { success: true };
     } catch (e) {
         console.warn('Demande de rafraîchissement Tour nights échouée :', e);
