@@ -438,6 +438,19 @@ Renvoie UNIQUEMENT un objet JSON avec cette structure exacte :
                 addedCount++;
             } catch (err) {
                 console.error(`❌ Échec pour ${night.city} (${night.date}) :`, err.message || err);
+                // BUG corrigé (signalé le 18/12/2026, "Tour nights ne fonctionne pas") : un 429
+                // qui survit déjà à la seule relance de generateWithRetry() n'est plus un simple
+                // ralentissement ponctuel — tout le quota Free Tier du moment est épuisé (observé
+                // ce jour-là : 8 nuits sur 8 échouées au même run, chacune après sa propre
+                // relance). Continuer sur les nuits suivantes du même run ne faisait
+                // qu'enchaîner les mêmes échecs un par un (jusqu'à ~45s perdues par nuit, pour un
+                // run qui finissait quand même par ne rien produire) : on arrête ce run ici dès
+                // le premier 429 qui persiste, le reste du retard sera retenté au prochain
+                // passage (quotidien, ou un nouveau "Refresh now") une fois le quota reconstitué.
+                if (/\[429/.test((err && err.message) || '')) {
+                    console.log(`   🛑 Quota Gemini manifestement épuisé — arrêt de ce passage plutôt que d'échouer sur chaque nuit restante.`);
+                    break;
+                }
             }
             // Pause entre deux nuits (demande du 05/12/2026, voir la note plus haut sur le
             // Free Tier à 5 requêtes/minute) : 3s laissait passer jusqu'à 20 requêtes/minute,

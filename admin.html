@@ -530,7 +530,7 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
     </div>
 </div>
 
-<script type="module" src="firebase-init.min.js?v=20261212"></script>
+<script type="module" src="firebase-init.min.js?v=20261218"></script>
 <script defer src="countries.min.js?v=20261205"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
@@ -3074,7 +3074,18 @@ recomposée, sans texte ni légende.`;
             if (res.success) {
                 if (statusEl) statusEl.textContent = 'Refresh requested — the agent checks every ~15 min, hang tight.';
             } else if (statusEl) {
-                statusEl.textContent = 'Could not request a refresh — try again.';
+                // "too-soon"/"already-pending" (demande du 18/12/2026, voir la note dans
+                // requestTourNightAgentRefresh() côté firebase-init.js) : ce n'est pas un échec
+                // technique, inutile d'inciter à recliquer tout de suite — la vraie limite de
+                // fond est le quota Gemini, pas ce bouton.
+                if (res.code === 'already-pending') {
+                    statusEl.textContent = 'A refresh is already queued — the agent checks every ~15 min.';
+                } else if (res.code === 'too-soon') {
+                    const h = Math.ceil((res.retryAfterMs || 0) / 3600000);
+                    statusEl.textContent = `Already checked recently — try again in about ${h}h (repeated requests won't help if the Gemini quota is still exhausted).`;
+                } else {
+                    statusEl.textContent = 'Could not request a refresh — try again.';
+                }
             }
         });
     }
