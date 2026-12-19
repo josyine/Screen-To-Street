@@ -2202,11 +2202,34 @@ window.rejectTourNightSubmission = async function (submissionId) {
 // infrastructure. Un seul document (siteConfig/tourNightAgentTrigger), déjà couvert par la
 // règle générique `match /siteConfig/{configId}` (lecture publique, écriture admin
 // uniquement) — aucune règle à modifier.
+// Anti-spam (demande du 18/12/2026, "Tour nights ne fonctionne pas" — l'agent se heurtait en
+// fait à un quota Gemini Free Tier entièrement épuisé depuis plus de 24h, voir
+// admin-scripts/tour-night-agent.js) : chaque clic sur "Refresh now" redéclenche un passage
+// complet de l'agent (jusqu'à plusieurs appels Gemini), qui échoue pour la MÊME raison tant
+// que ce quota n'est pas revenu — cliquer plusieurs fois par jour dans ces cas-là ne fait que
+// cumuler des tentatives vouées à échouer, sans aider à rien. Un cooldown de 2h (lu depuis
+// lastHandledAtMs, posé par l'agent lui-même dès qu'il traite une demande, voir
+// shouldRunNow() côté script) empêche ce gaspillage — le drapeau peut toujours être relu/
+// retraité normalement par le cron quotidien entre-temps.
+const TOUR_NIGHT_REFRESH_COOLDOWN_MS = 2 * 60 * 60 * 1000;
 window.requestTourNightAgentRefresh = async function () {
     const isAdmin = await window.isCurrentUserAdmin();
     if (!isAdmin) return { success: false, code: 'not-admin' };
     try {
-        await setDoc(doc(db, 'siteConfig', 'tourNightAgentTrigger'), { requestedAtMs: Date.now() }, { merge: true });
+        const ref = doc(db, 'siteConfig', 'tourNightAgentTrigger');
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : {};
+        const requestedAtMs = data.requestedAtMs || 0;
+        const lastHandledAtMs = data.lastHandledAtMs || 0;
+        const nowMs = Date.now();
+        // Une demande précédente n'a pas encore été traitée (le poll de 15 min n'est pas
+        // encore passé) — inutile d'en reposer une deuxième par-dessus.
+        if (requestedAtMs > lastHandledAtMs) return { success: false, code: 'already-pending' };
+        const elapsed = nowMs - lastHandledAtMs;
+        if (lastHandledAtMs && elapsed < TOUR_NIGHT_REFRESH_COOLDOWN_MS) {
+            return { success: false, code: 'too-soon', retryAfterMs: TOUR_NIGHT_REFRESH_COOLDOWN_MS - elapsed };
+        }
+        await setDoc(ref, { requestedAtMs: nowMs }, { merge: true });
         return { success: true };
     } catch (e) {
         console.warn('Demande de rafraîchissement Tour nights échouée :', e);
@@ -2238,6 +2261,83 @@ window.fetchTourNightOverrides = async function () {
     } catch (e) {
         console.warn('Lecture des nuits de tournée approuvées échouée :', e);
         return [];
+    }
+};
+
+// ==========================================
+// "Health check" — photos et liens cassés (demande du 19/12/2026, "je veux que tu m'aides à
+// vérifier si des photos ont sauté ou si des liens ne fonctionnent plus")
+// ==========================================
+// Écrit par admin-scripts/check-broken-links.js (Admin SDK, voir
+// .github/workflows/check-broken-links.yml pour le lancer depuis GitHub, ou "node
+// check-broken-links.js" en local) — un document par photo/lien cassé(e) dans
+// `brokenLinksReport`, entièrement régénéré à chaque passage (ce qui a été corrigé entre
+// deux passages disparaît naturellement de la liste). Lu ici pour l'onglet "Health check"
+// de admin.html, réservé à l'admin (voir firestore.rules).
+window.listBrokenLinksReport = async function () {
+    try {
+        const snap = await getDocs(collection(db, 'brokenLinksReport'));
+        const result = [];
+        snap.forEach(d => result.push(Object.assign({ id: d.id }, d.data())));
+        return result;
+    } catch (e) {
+        console.warn('Lecture du rapport Health check échouée :', e);
+        return [];
+    }
+};
+
+// "Dismiss" sur une ligne (demande implicite : une fois le lien/la photo corrigé(e) à la
+// main, plus la peine de l'afficher avant le prochain passage) — supprime juste CE document,
+// jamais tout le rapport. Si ce n'était pas réellement corrigé, le prochain passage le
+// réajoutera (un nouveau document, même id de lieu/champ n'existe pas puisque regénérés à
+// chaque fois — voir check-broken-links.js).
+window.dismissBrokenLinksItem = async function (itemId) {
+    const isAdmin = await window.isCurrentUserAdmin();
+    if (!isAdmin) return { success: false, code: 'not-admin' };
+    try {
+        await deleteDoc(doc(db, 'brokenLinksReport', itemId));
+        return { success: true };
+    } catch (e) {
+        console.warn('Suppression d\'une ligne Health check échouée :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
+// "Refresh now" (même principe que Tour nights ci-dessus, voir sa note détaillée) : pose un
+// drapeau Firestore que .github/workflows/check-broken-links.yml vérifie toutes les ~15
+// minutes. Cooldown plus court que Tour nights (30 min, pas de quota API ici à ménager) —
+// surtout pour éviter de redéclencher un passage (~plusieurs minutes de vérifications HTTP)
+// alors qu'un autre vient déjà de tourner.
+const BROKEN_LINKS_REFRESH_COOLDOWN_MS = 30 * 60 * 1000;
+window.requestBrokenLinksRefresh = async function () {
+    const isAdmin = await window.isCurrentUserAdmin();
+    if (!isAdmin) return { success: false, code: 'not-admin' };
+    try {
+        const ref = doc(db, 'siteConfig', 'brokenLinksCheckerTrigger');
+        const snap = await getDoc(ref);
+        const data = snap.exists() ? snap.data() : {};
+        const requestedAtMs = data.requestedAtMs || 0;
+        const lastHandledAtMs = data.lastHandledAtMs || 0;
+        const nowMs = Date.now();
+        if (requestedAtMs > lastHandledAtMs) return { success: false, code: 'already-pending' };
+        const elapsed = nowMs - lastHandledAtMs;
+        if (lastHandledAtMs && elapsed < BROKEN_LINKS_REFRESH_COOLDOWN_MS) {
+            return { success: false, code: 'too-soon', retryAfterMs: BROKEN_LINKS_REFRESH_COOLDOWN_MS - elapsed };
+        }
+        await setDoc(ref, { requestedAtMs: nowMs }, { merge: true });
+        return { success: true };
+    } catch (e) {
+        console.warn('Demande de rafraîchissement Health check échouée :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+window.fetchBrokenLinksStatus = async function () {
+    try {
+        const snap = await getDoc(doc(db, 'siteConfig', 'brokenLinksCheckerStatus'));
+        return snap.exists() ? snap.data() : {};
+    } catch (e) {
+        console.warn('Lecture du statut Health check échouée :', e);
+        return {};
     }
 };
 

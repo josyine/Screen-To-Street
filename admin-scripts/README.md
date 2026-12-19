@@ -424,3 +424,64 @@ Needs the same `FIREBASE_SERVICE_ACCOUNT` as the other scripts (local
 dashboard → API Keys — never paste this key into a chat or commit it; add it as a
 repository secret under **Settings → Secrets and variables → Actions**, same place as
 `FIREBASE_SERVICE_ACCOUNT`).
+
+## Health check — broken photos & links (`check-broken-links.js`)
+
+Added 19/12/2026 ("je veux que tu m'aides à vérifier si des photos ont sauté ou si des
+liens ne fonctionnent plus. Crée un onglet dans la page admin qui liste ce qui ne
+fonctionne plus."). Same review-queue principle as everything else in this file, but
+nothing here needs approving — it only reports, you fix the location by hand and dismiss
+the row.
+
+1. **`check-broken-links.js`** — runs once a day (`.github/workflows/check-broken-links.yml`).
+   Reads `../locations-data.js` (the same file the site itself ships — a result here
+   reflects what a visitor would actually see) and checks, for every one of the ~405
+   locations:
+   - **Photos**: `img`, `recreatedPhoto`, `storyImage`, each entry of `recreatedPhotos[]`. A
+     value starting with `images/` is a local file in this repo — checked by simple
+     existence on disk (instant, no network request). An `http(s)://` value (e.g. a YouTube
+     thumbnail) is checked like any other link below.
+   - **Links**: `episodeLink`, `officialLink`, `naverLink`, and every social link
+     (`instagramUrl(s)`, `facebookUrl(s)`, `tiktokUrl(s)`, `tweetUrl(s)`, `pinterestUrl(s)`,
+     `youtubeUrls`) — a real HTTP request (`HEAD`, falling back to `GET` if the server
+     refuses `HEAD`).
+   - Instagram/Facebook/TikTok/Twitter-X/Pinterest routinely block automated requests
+     (401/403/429) even when the link is perfectly valid — those are reported separately as
+     "could not verify automatically" rather than mixed in with genuine breakage
+     (404/410/network error), which stays reliable regardless of host.
+   - Writes one `brokenLinksReport` doc per broken/unverifiable item found, replacing the
+     entire previous report each run (whatever got fixed between two runs simply drops off
+     the list on its own). Sends a push notification to the admin only when something broken
+     was found, same mechanism as `tour-night-agent.js`.
+   - **"Refresh now" button** (same "Firestore flag + 15-minute poll" principle as "Tour
+     nights" above, see `window.requestBrokenLinksRefresh()`/`shouldRunNow()`) — a 30-minute
+     cooldown (not Gemini-quota-sized, just enough to avoid re-running while a scan is still
+     in flight) prevents re-queuing a scan that's already running.
+2. **Review on `/admin.html`** ("Health check" tab) — each row shows the location, which
+   field, the broken URL, and why it's flagged; fix it from the "Existing locations" tab,
+   then click "Dismiss" here. If it wasn't actually fixed, the next scan reports it again.
+
+### Required Firestore rule (add manually in the Firebase console — this repo has no way
+to deploy rules on its own):
+
+```
+match /brokenLinksReport/{itemId} {
+  allow read, write: if request.auth != null
+    && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+}
+```
+
+(`siteConfig/brokenLinksCheckerTrigger` and `siteConfig/brokenLinksCheckerStatus` need no
+new rule — already covered by the generic `match /siteConfig/{configId}` rule.)
+
+### Running it
+
+```
+cd admin-scripts
+npm install
+node check-broken-links.js
+```
+
+Only needs `FIREBASE_SERVICE_ACCOUNT` (local `serviceAccountKey.json`, or that env var) —
+no other API key, no quota to manage. Safe to re-run any time: the report is always fully
+regenerated from the current state of `locations-data.js`.
