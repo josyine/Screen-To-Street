@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-18T14:16:19.395Z.
+// Généré le 2026-12-19T17:50:23.344Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -31176,6 +31176,105 @@ window.STATIC_LOCATIONS = [
     "officialLink": "https://www.mfah.org/"
   },
   {
+    "id": "new-Nso4Pon4f7XU4fev5YfV",
+    "name": "Whitney Museum of American Art",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "New York",
+    "category": "Museum",
+    "year": "2021",
+    "address": "99 Gansevoort Street, New York, NY 10014, United States",
+    "lat": 40.7396451,
+    "lng": -74.008921,
+    "img": "images/admin-upload-new-Nso4Pon4f7XU4fev5YfV-photo.jpg",
+    "addedAt": 1797624484605,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "https://in.pinterest.com/pin/407786941268850703/",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Recreate the Skyline Terrace Shots"
+        },
+        "text": {
+          "en": "Step out onto the museum’s multi-level outdoor terraces (especially on the 5th through 8th floors) to capture the same sweeping Manhattan and Meatpacking District views featured in RM's Instagram posts."
+        }
+      },
+      {
+        "title": {
+          "en": "Walk the High Line Directly Next Door"
+        },
+        "text": {
+          "en": "The southern entrance of the High Line elevated park sits right beside the Whitney’s front plaza. Pair your museum visit with a scenic walk north along the former rail line toward Hudson Yards."
+        }
+      },
+      {
+        "title": {
+          "en": "Check for Free Admission Evenings"
+        },
+        "text": {
+          "en": "The Whitney offers Free Friday Nights and Free Second Sundays (advance timed tickets are recommended), making it easy to enjoy the permanent collection and skyline views on a budget."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Set between the Hudson River and the southern end of the High Line in Manhattan’s Meatpacking District, the Whitney Museum of American Art is a premier institution dedicated to 20th- and 21st-century American art. Founded by Gertrude Vanderbilt Whitney in 1931 and housed in its striking Renzo Piano-designed building since 2015, the museum features expansive, column-free indoor galleries paired with stepped outdoor terraces connected by external staircases. Offering panoramic views of downtown Manhattan, the Empire State Building, and the Hudson River, the Whitney champions both established modern masters and living contemporary artists.</p><!--stss:footsteps--><p>In December 2021, during his solo \"Namjooning\" art tour across the United States, RM visited the Whitney Museum of American Art. On December 16, 2021 (KST), he shared a curated series of photos on his personal Instagram account (@rkive), capturing moments both inside the galleries and out on the museum's cantilevered terraces overlooking the Manhattan skyline.<br><br>During his tour, RM took in the museum's permanent collection as well as several works by pioneering American artist Jasper Johns, which were on display as part of the major retrospective Jasper Johns: Mind/Mirror. The Whitney was a key stop on his broader December 2021 New York art itinerary, alongside his visits to the Solomon R. Guggenheim Museum in Manhattan and Dia Beacon in the Hudson Valley.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the NYC Subway A, C, E, or L train to 14th Street / 8th Avenue, then walk southwest through the Meatpacking District (about an 8-to-10-minute walk). Alternatively, take the 1, 2, or 3 train to 14th Street / 7th Avenue and walk west."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Monday, Wednesday, Thursday, Saturday, and Sunday from 10:30 AM to 6:00 PM, and Friday from 10:30 AM to 10:00 PM (closed Tuesdays). General adult admission is approximately $30, with discounted rates for students and seniors (free for visitors 25 and under)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The museum is fully wheelchair accessible, with step-free entrances, spacious elevators connecting all gallery levels and outdoor terraces, accessible restrooms, and complimentary wheelchairs available on a first-come, first-served basis at the coat check."
+        }
+      }
+    ],
+    "ytId": "",
+    "imgCredit": "Kidfly182 / CC BY 4.0",
+    "officialLink": "https://whitney.org/",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-Nso4Pon4f7XU4fev5YfV-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5208,
+            "y": 0.5911,
+            "member": "RM"
+          }
+        ],
+        "format": "square"
+      }
+    ]
+  },
+  {
     "group": "BTS",
     "img": "images/admin-upload-new-NUTF1HJaRyROCB3Cwd46-photo.jpg",
     "lat": 35.0468,
@@ -31906,6 +32005,104 @@ window.STATIC_LOCATIONS = [
         "text": {
           "en": "The campus lawns are a favorite local hangout. After exploring the galleries, grab a coffee in Montrose and relax under the oak trees on McGovern Green to soak in the same peaceful atmosphere."
         }
+      }
+    ]
+  },
+  {
+    "id": "new-tWp7FRfwpaCNTaIudJ4s",
+    "name": "Skarstedt Gallery",
+    "group": "BTS",
+    "member": "RM",
+    "country": "United States",
+    "city": "New York",
+    "category": "Museum",
+    "year": "2021",
+    "address": "20 East 79th Street, New York, NY 10075, United States",
+    "lat": 40.7762331,
+    "lng": -73.9625143,
+    "img": "images/admin-upload-new-tWp7FRfwpaCNTaIudJ4s-photo.jpg",
+    "addedAt": 1797625808946,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Check Current Exhibitions"
+        },
+        "text": {
+          "en": "Because Skarstedt operates as a commercial gallery with rotating solo and group shows, SPOKE TOO SOON is no longer on view. Visit their website ahead of time to see what exhibition is currently installed at the East 79th Street townhouse."
+        }
+      },
+      {
+        "title": {
+          "en": "Combine with RM’s Upper East Side Art Walk"
+        },
+        "text": {
+          "en": "Skarstedt sits right in the heart of Museum Mile—just a 5-minute walk from The Metropolitan Museum of Art (The Met) and a 12-minute walk south of the Solomon R. Guggenheim Museum, making it easy to link multiple RM-approved stops in one afternoon."
+        }
+      },
+      {
+        "title": {
+          "en": "Observe Gallery Etiquette"
+        },
+        "text": {
+          "en": "As a high-end private gallery inside a townhouse, entry is free and open to the public, though quiet, respectful viewing is expected. Ask the front desk before taking close-up photos of current artworks."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Located in an elegant townhouse at 20 East 79th Street—just steps from Central Park and Museum Mile—the Upper East Side flagship of Skarstedt Gallery is one of New York’s most prestigious contemporary and postwar art galleries. Founded by Per Skarstedt in 1994, the gallery specializes in museum-quality works by major European and American artists, from Andy Warhol and Jean-Michel Basquiat to George Condo and KAWS. Its intimate, townhouse-style exhibition rooms offer a refined, quiet setting for discovering major solo exhibitions right in the heart of Manhattan’s historic art district.</p><!--stss:footsteps--><p>Around December 11, 2021—during his personal U.S. art tour following BTS’s Permission to Dance on Stage concerts in Los Angeles and shortly after launching his personal Instagram (@rkive)—RM visited Skarstedt Gallery’s Upper East Side location to see SPOKE TOO SOON, the fourth solo exhibition by American artist KAWS (Brian Donnelly) at the gallery. Presented from November 5 to December 11, 2021, the show featured large-scale acrylic canvases and sculptures incorporating KAWS’s signature characters (COMPANION and CHUM) in dense, introspective compositions.<br><br>RM shared several photos of his favorite works from the exhibition on Instagram—including 2021 canvases such as THE PHOTOGRAPHER and SPOKE TOO SOON—tagging both the gallery and the artist. KAWS, whose works and editions are regularly collected by both RM and J-Hope, warmly acknowledged the visit by reposting a shoutout on his own official Instagram page.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the NYC Subway 6 train to 77th Street (Lexington Avenue) and walk west about 5 minutes toward Fifth Avenue. You can also take the Q train to 72nd Street or walk through Central Park from the west side."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Tuesday through Saturday from 10:00 AM to 6:00 PM (closed Sundays and Mondays). Admission is free and open to the public during exhibition runs."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Housed in a historic Upper East Side townhouse, the main ground-floor entrance may have steps or require assistance. Contact the gallery directly in advance for specific step-free access details or elevator availability to upper viewing rooms."
+        }
+      }
+    ],
+    "ytId": "",
+    "imgCredit": "Kalai Ramu / CC BY-SA 4.0",
+    "officialLink": "http://www.skarstedt.com/",
+    "instagramUrl": "https://www.instagram.com/p/CXck-s9juai/?img_index=3",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-tWp7FRfwpaCNTaIudJ4s-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.2266,
+            "y": 0.5892,
+            "member": "RM"
+          }
+        ]
       }
     ]
   },
