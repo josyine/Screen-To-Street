@@ -303,6 +303,17 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Photos/liens signalés cassés (demande du 19/12/2026, "je veux que tu m'aides à
+    // vérifier si des photos ont sauté ou si des liens ne fonctionnent plus") — écrit par
+    // admin-scripts/check-broken-links.js (Admin SDK, contourne ces règles à l'écriture) à
+    // chaque passage, lu/supprimé (une fois corrigé à la main) depuis l'onglet "Health
+    // check" de admin.html. Purement un outil interne à l'admin, jamais public — même
+    // principe d'accès que tourNightSubmissions ci-dessus.
+    match /brokenLinksReport/{itemId} {
+      allow read, write: if request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     // ==========================================
     // NOTIFICATIONS PUSH (demande du 05/10/2026) — jetons FCM (Firebase Cloud Messaging)
     // ==========================================

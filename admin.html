@@ -314,6 +314,7 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
             <button type="button" id="admin-tab-locations-btn" class="admin-tab-btn" onclick="window.switchAdminTab('locations')">Existing locations</button>
             <button type="button" id="admin-tab-live-btn" class="admin-tab-btn" onclick="window.switchAdminTab('live')">Agenda</button>
             <button type="button" id="admin-tab-tour-btn" class="admin-tab-btn" onclick="window.switchAdminTab('tour')">Tour nights</button>
+            <button type="button" id="admin-tab-health-btn" class="admin-tab-btn" onclick="window.switchAdminTab('health')">Health check</button>
             <button type="button" id="admin-tab-maintenance-btn" class="admin-tab-btn" onclick="window.switchAdminTab('maintenance')">Maintenance</button>
         </div>
 
@@ -474,6 +475,29 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
             <div id="tour-submissions-list"></div>
         </div>
 
+        <!-- Onglet "Health check" (demande du 19/12/2026, "je veux que tu m'aides à vérifier
+             si des photos ont sauté ou si des liens ne fonctionnent plus") :
+             admin-scripts/check-broken-links.js (cron quotidien, voir
+             .github/workflows/check-broken-links.yml) vérifie toutes les photos et tous les
+             liens de chaque fiche lieu (locations-data.js) et liste ici ce qui semble cassé
+             — rien n'est corrigé automatiquement, c'est à toi d'aller éditer la fiche
+             concernée (onglet "Existing locations") puis de faire "Dismiss" une fois fait.
+             Même principe "Refresh now" + poll de 15 min que l'onglet "Tour nights"
+             au-dessus, voir window.requestBrokenLinksRefresh()/fetchBrokenLinksStatus() dans
+             firebase-init.js. -->
+        <div id="admin-panel-health" class="admin-tab-panel">
+            <h1>Health check <span id="health-items-count" class="submissions-count hidden"></span></h1>
+            <p class="sub">Photos and links across every location, checked automatically — anything listed below looks broken (missing photo file, or a link that no longer responds). Fix it from the "Existing locations" tab, then dismiss the row here.</p>
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+                <button type="button" id="health-refresh-btn" class="btn-outline" style="font-size:12.5px;">Refresh now</button>
+                <span id="health-refresh-status" style="font-size:11.5px; color:#94a3b8;"></span>
+            </div>
+            <div id="health-empty-state" class="state-box hidden">Nothing broken found — everything checked out fine.</div>
+            <div id="health-unverifiable-note" class="sub hidden" style="margin-bottom:10px; font-size:12px;">Some social media links can't be checked automatically (Instagram/Facebook/TikTok/X/Pinterest block automated checks even when the link is fine) — these are listed separately below, double-check them by hand.</div>
+            <div id="health-broken-list"></div>
+            <div id="health-unverifiable-list"></div>
+        </div>
+
         <!-- Onglet "Maintenance" (demande du 13/09/2026, optimisation perf du fil global) :
              actions de fond ponctuelles, une seule pour l'instant — voir
              window.adminBackfillFeedPosts() dans firebase-init.js. -->
@@ -530,7 +554,7 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
     </div>
 </div>
 
-<script type="module" src="firebase-init.min.js?v=20261218"></script>
+<script type="module" src="firebase-init.min.js?v=20261219"></script>
 <script defer src="countries.min.js?v=20261205"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
@@ -1908,16 +1932,22 @@ recomposée, sans texte ni légende.`;
         document.getElementById('admin-tab-locations-btn').classList.toggle('active', tab === 'locations');
         document.getElementById('admin-tab-live-btn').classList.toggle('active', tab === 'live');
         document.getElementById('admin-tab-tour-btn').classList.toggle('active', tab === 'tour');
+        document.getElementById('admin-tab-health-btn').classList.toggle('active', tab === 'health');
         document.getElementById('admin-tab-maintenance-btn').classList.toggle('active', tab === 'maintenance');
         document.getElementById('admin-panel-submissions').classList.toggle('active', tab === 'submissions');
         document.getElementById('admin-panel-locations').classList.toggle('active', tab === 'locations');
         document.getElementById('admin-panel-live').classList.toggle('active', tab === 'live');
         document.getElementById('admin-panel-tour').classList.toggle('active', tab === 'tour');
+        document.getElementById('admin-panel-health').classList.toggle('active', tab === 'health');
         document.getElementById('admin-panel-maintenance').classList.toggle('active', tab === 'maintenance');
         if (tab === 'live' && typeof window.loadLiveEventSubmissions === 'function') window.loadLiveEventSubmissions();
         if (tab === 'tour' && typeof window.loadTourNightSubmissions === 'function') {
             window.loadTourNightSubmissions();
             if (typeof refreshTourAgentStatusLine === 'function') refreshTourAgentStatusLine();
+        }
+        if (tab === 'health' && typeof window.loadBrokenLinksReport === 'function') {
+            window.loadBrokenLinksReport();
+            if (typeof refreshHealthStatusLine === 'function') refreshHealthStatusLine();
         }
     };
 
@@ -3083,6 +3113,120 @@ recomposée, sans texte ni légende.`;
                 } else if (res.code === 'too-soon') {
                     const h = Math.ceil((res.retryAfterMs || 0) / 3600000);
                     statusEl.textContent = `Already checked recently — try again in about ${h}h (repeated requests won't help if the Gemini quota is still exhausted).`;
+                } else {
+                    statusEl.textContent = 'Could not request a refresh — try again.';
+                }
+            }
+        });
+    }
+
+    // Onglet "Health check" (demande du 19/12/2026) : voir listBrokenLinksReport()/
+    // dismissBrokenLinksItem()/requestBrokenLinksRefresh()/fetchBrokenLinksStatus() dans
+    // firebase-init.js. Même pattern de carte que renderTourNightCard() ci-dessus
+    // (.submission-card/.sub-header/.sub-meta/.sub-actions), un bouton "Dismiss" au lieu
+    // d'Approve/Reject — il n'y a rien à approuver ici, juste à confirmer que c'est corrigé.
+    function renderBrokenLinkRow(item) {
+        const card = document.createElement('div');
+        card.className = 'submission-card';
+        const kindLabel = item.kind === 'image' ? 'Photo' : 'Link';
+        const statusLabel = item.status === 'unverifiable' ? 'Could not verify automatically' : 'Broken';
+        const detail = item.errorMessage
+            ? item.errorMessage
+            : (item.httpStatus ? `HTTP ${item.httpStatus}` : '');
+        card.innerHTML = `
+            <div class="sub-header">
+                <div>
+                    <div class="sub-name">${escapeHtml(item.locationName || ('Location #' + item.locationId))}</div>
+                    <span class="live-status-pill">${escapeHtml(kindLabel)} — ${escapeHtml(item.field)}</span>
+                </div>
+            </div>
+            <div class="sub-meta">${escapeHtml(statusLabel)}${detail ? ' — ' + escapeHtml(detail) : ''}<br><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${escapeHtml(item.url)}</a></div>
+            <div class="sub-actions">
+                <button class="btn-reject">Dismiss</button>
+            </div>
+            <div class="sub-result hidden"></div>
+        `;
+        const resultEl = card.querySelector('.sub-result');
+        const dismissBtn = card.querySelector('.btn-reject');
+        dismissBtn.onclick = async () => {
+            dismissBtn.disabled = true;
+            const res = typeof window.dismissBrokenLinksItem === 'function'
+                ? await window.dismissBrokenLinksItem(item.id) : { success: false };
+            resultEl.classList.remove('hidden');
+            if (res.success) {
+                resultEl.textContent = 'Dismissed.';
+                resultEl.className = 'sub-result ok';
+                setTimeout(() => card.remove(), 400);
+            } else {
+                resultEl.textContent = 'Failed: ' + res.code;
+                resultEl.className = 'sub-result err';
+                dismissBtn.disabled = false;
+            }
+        };
+        return card;
+    }
+
+    window.loadBrokenLinksReport = async function () {
+        const brokenListEl = document.getElementById('health-broken-list');
+        const unverifListEl = document.getElementById('health-unverifiable-list');
+        const emptyEl = document.getElementById('health-empty-state');
+        const countEl = document.getElementById('health-items-count');
+        const noteEl = document.getElementById('health-unverifiable-note');
+        if (!brokenListEl || typeof window.listBrokenLinksReport !== 'function') return;
+        const items = await window.listBrokenLinksReport();
+        const broken = items.filter(i => i.status === 'broken');
+        const unverifiable = items.filter(i => i.status === 'unverifiable');
+        brokenListEl.innerHTML = '';
+        unverifListEl.innerHTML = '';
+        emptyEl.classList.toggle('hidden', items.length > 0);
+        noteEl.classList.toggle('hidden', unverifiable.length === 0);
+        if (countEl) {
+            countEl.textContent = broken.length ? String(broken.length) : '';
+            countEl.classList.toggle('hidden', !broken.length);
+        }
+        broken.sort((a, b) => (a.locationName || '').localeCompare(b.locationName || ''));
+        unverifiable.sort((a, b) => (a.locationName || '').localeCompare(b.locationName || ''));
+        broken.forEach(item => brokenListEl.appendChild(renderBrokenLinkRow(item)));
+        unverifiable.forEach(item => unverifListEl.appendChild(renderBrokenLinkRow(item)));
+    };
+
+    function formatHealthTimestamp(ms) {
+        if (!ms) return null;
+        const diffMin = Math.round((Date.now() - ms) / 60000);
+        if (diffMin < 1) return 'just now';
+        if (diffMin < 60) return `${diffMin} min ago`;
+        const diffH = Math.round(diffMin / 60);
+        if (diffH < 24) return `${diffH}h ago`;
+        return new Date(ms).toLocaleString();
+    }
+    async function refreshHealthStatusLine() {
+        const statusEl = document.getElementById('health-refresh-status');
+        if (!statusEl || typeof window.fetchBrokenLinksStatus !== 'function') return;
+        const status = await window.fetchBrokenLinksStatus();
+        const lastScan = formatHealthTimestamp(status.lastScanCompletedAtMs);
+        statusEl.textContent = lastScan
+            ? `Last full scan: ${lastScan} (${status.totalChecked || 0} checked, ${status.totalBroken || 0} broken)`
+            : '';
+    }
+    const healthRefreshBtn = document.getElementById('health-refresh-btn');
+    if (healthRefreshBtn) {
+        healthRefreshBtn.addEventListener('click', async () => {
+            healthRefreshBtn.disabled = true;
+            const original = healthRefreshBtn.textContent;
+            healthRefreshBtn.textContent = 'Requesting…';
+            const res = typeof window.requestBrokenLinksRefresh === 'function'
+                ? await window.requestBrokenLinksRefresh() : { success: false };
+            healthRefreshBtn.textContent = original;
+            healthRefreshBtn.disabled = false;
+            const statusEl = document.getElementById('health-refresh-status');
+            if (res.success) {
+                if (statusEl) statusEl.textContent = 'Refresh requested — the agent checks every ~15 min, hang tight.';
+            } else if (statusEl) {
+                if (res.code === 'already-pending') {
+                    statusEl.textContent = 'A refresh is already queued — the agent checks every ~15 min.';
+                } else if (res.code === 'too-soon') {
+                    const m = Math.ceil((res.retryAfterMs || 0) / 60000);
+                    statusEl.textContent = `Already checked recently — try again in about ${m} min.`;
                 } else {
                     statusEl.textContent = 'Could not request a refresh — try again.';
                 }
