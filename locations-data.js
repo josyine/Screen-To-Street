@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-19T17:50:23.344Z.
+// Généré le 2026-12-19T22:28:44.119Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -20151,6 +20151,104 @@ window.STATIC_LOCATIONS = [
     "ytId": "xewcmM_msiY"
   },
   {
+    "id": "new-H96elbxdaie2bELUgxcW",
+    "name": "Arario Gallery Cheonan",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Cheonan",
+    "category": "Museum",
+    "year": "2019",
+    "address": "43 Mannam-ro, Dongnam-gu, Cheonan-si, Chungcheongnam-do, South Korea (충청남도 천안시 동남구 만남로 43)",
+    "lat": 36.8192,
+    "lng": 127.15789,
+    "img": "images/admin-upload-new-H96elbxdaie2bELUgxcW-photo.jpg",
+    "addedAt": 1797712905441,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Recreate the Hymn Photo Spot"
+        },
+        "text": {
+          "en": "The outdoor Arario Sculpture Plaza is free and open 24/7, so you can easily stop by to photograph Damien Hirst’s Hymn—as well as Charity, Millions of Miles, and Manifold—at any time of day, regardless of gallery hours."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Current Exhibitions & Discounts"
+        },
+        "text": {
+          "en": "While the Voice of Harmony show has concluded, the gallery continues to host major showcases—such as RYU In: Duality, running from April 14, 2026 to April 11, 2027. For the indoor galleries, you can get a discounted admission rate simply by showing that you follow Arario Gallery’s official Instagram account."
+        }
+      },
+      {
+        "title": {
+          "en": "Try Cheonan’s Famous Hodu-gwaja"
+        },
+        "text": {
+          "en": "Make the most of your trip to Sinbu-dong by grabbing a box of freshly baked hodu-gwaja (walnut-shaped pastries filled with sweet red bean paste and walnuts), Cheonan’s iconic local specialty found at bakeries right around the terminal and department store."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Located in the lively Sinbu-dong district right next to the Shinsegae Cheonan-Asan department store and the Cheonan Express Bus Terminal, Arario Gallery Cheonan is one of South Korea's most prominent contemporary art destinations outside Seoul. Across two spacious indoor gallery levels, it hosts rotating exhibitions of Korean and international contemporary art alongside the Arario Modern Shop for art objects and design stationery. Just outside, the open-air Arario Sculpture Plaza transforms the bustling city square into a public museum, showcasing monumental works by major international artists including Damien Hirst (Hymn, Charity), Arman (Millions of Miles), and Kohei Nawa (Manifold, positioned near the entrance).</p><!--stss:footsteps--><p>On July 28, 2019, RM spent a \"Namjooning\" day in Cheonan and shared a series of photos from his visit to Arario Gallery on BTS’s official X (Twitter) account (@BTS_twt). Inside the gallery, he explored the group exhibition Voice of Harmony, documenting several artworks along the way. Outside on the Arario Sculpture Plaza, he posed in front of British artist Damien Hirst’s monumental painted bronze sculpture Hymn—turning the colorful anatomical landmark into a favorite photo spot for visiting ARMYs.</p>"
+    },
+    "officialLink": "https://www.arariogallery.com/ko/",
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 1 (or the KTX/ITX train) to Cheonan Station, then take a local bus or taxi for about 10 minutes to the Cheonan Express Bus Terminal / Shinsegae Cheonan-Asan stop. If arriving by intercity express bus from Seoul, the gallery is right next door to the terminal."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "The outdoor Arario Sculpture Plaza is free and open 24/7. The indoor gallery charges a small admission fee (with a discount available if you follow the gallery on Instagram) and follows the operating schedule of the adjacent Shinsegae department store—meaning it closes on Shinsegae’s monthly closing day rather than every Monday."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The outdoor Arario Sculpture Plaza is flat, paved, and fully wheelchair accessible. The indoor gallery complex and adjacent Shinsegae department store offer step-free entrances, elevators between floors, and accessible restrooms."
+        }
+      }
+    ],
+    "ytId": "",
+    "imgCredit": "Screentostreet",
+    "tweetUrl": "https://x.com/bts_twt/status/1155394753229287424?s=46",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-H96elbxdaie2bELUgxcW-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.7734,
+            "y": 0.6267,
+            "member": "RM"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "new-HrHCN0x2OgHcNPcuMR0c",
     "name": "Musée d'Orsay",
     "group": "BTS",
@@ -31176,6 +31274,104 @@ window.STATIC_LOCATIONS = [
     "officialLink": "https://www.mfah.org/"
   },
   {
+    "id": "new-mxZouIuTplVWpAfh3zqK",
+    "name": "Jeollanam-do Museum of Art (전남도립미술관)",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Gwangyang",
+    "category": "Museum",
+    "year": "2021, 2022, 2023, 2026, 2027",
+    "address": "100 Suncheonman-gil / 72 Gwangyangyeok-ro, Gwangyang-eup, Gwangyang-si, Jeollanam-do, South Korea (전라남도 광양시 광양읍 순광로 660)",
+    "lat": 34.96767,
+    "lng": 127.5886,
+    "img": "images/admin-upload-new-mxZouIuTplVWpAfh3zqK-photo.jpg",
+    "addedAt": 1797714714586,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Recreate the Iconic Exterior Photo"
+        },
+        "text": {
+          "en": "Stand outside the museum’s crisp, modern entrance facade facing the open plaza to capture the exact angle from RM’s October 2021 X post and Weverse profile picture."
+        }
+      },
+      {
+        "title": {
+          "en": "Look for RM’s Private Loan Works"
+        },
+        "text": {
+          "en": "If you are visiting during late 2026 or 2027, check the gallery guide for Son Sang-ki, Jean Fautrier: Gray and Pink to see the three pieces personally lent by RM from his private collection."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with Gwangyang’s Local Vibe"
+        },
+        "text": {
+          "en": "Since Gwangyang is located in the scenic southern region near Suncheon and Yeosu, make the museum a centerpiece of a southern Korea art-and-nature day trip—and be sure to try Gwangyang bulgogi, the city's famous charcoal-grilled beef specialty."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Inaugurated in March 2021 in Gwangyang, South Jeolla Province, the Jeollanam-do Museum of Art (JMA) is a striking regional cultural hub designed to celebrate the rich artistic heritage of southern Korea. Built on the site of the former Gwangyang Station, its sleek, horizontal contemporary architecture blends seamlessly with the surrounding park and mountain backdrop. Inside, the museum hosts expansive galleries dedicated to modern Korean masters—many of whom hail from the Jeolla region—alongside major international collaborations, contemporary exhibitions, and public art spaces.</p><!--stss:footsteps--><p>RM’s relationship with the Jeollanam-do Museum of Art grew from a single, headline-making \"Namjooning\" visit into a lasting curatorial partnership:</p><p>2021, RM: Following the historic April 2021 donation of over 23,000 artworks from the estate of late Samsung chairman Lee Kun-hee to Korean public institutions, Gwangyang received 21 works honoring regional masters like Kim Whanki, Chun Kyung-ja, and Oh Ji-ho for the special exhibition Lee Kun-hee Collection: Noble Time, Great Gift (September–November 2021). As part of his nationwide tour of the collection's regional stops (following Seoul and Daegu), RM visited Gwangyang in early October 2021. On October 5, he posted a photo of himself standing in front of the museum’s minimalist exterior on BTS's official X (Twitter) account and even set it as his Weverse profile picture—sparking an immediate surge of visitors to the newly opened museum.</p><p>2022-2023, RM: RM returned to Gwangyang to take in the major retrospective Georges Rouault: The Painter Who Preserved Human Dignity, organized in collaboration with the Centre Pompidou in Paris, which also highlighted Rouault's influence on Korean artists including Son Sang-ki.</p><p>2026-2027, RM: Cementing his enduring bond with the museum, RM loaned three works by Korean painter Son Sang-ki from his own private collection in late 2026 for the exhibition Son Sang-ki, Jean Fautrier: Gray and Pink.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the KTX train to Suncheon Station, then transfer to a local bus (such as #99-1) or take a taxi for about 15–20 minutes directly to the museum in Gwangyang-eup. Local buses also connect from the Gwangyang Bus Terminal."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typically open Tuesday through Sunday from 10:00 AM to 6:00 PM (closed on Mondays and public holidays like Seollal and Chuseok). General adult admission is very affordable (usually around 1,000 KRW, though special ticketed exhibitions may vary)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Built in 2021 with modern universal design standards, the museum is fully wheelchair accessible, featuring step-free plaza and building entrances, wide elevators connecting all exhibition levels, spacious gallery walkways, accessible restrooms, and complimentary wheelchairs available at the front desk."
+        }
+      }
+    ],
+    "ytId": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-mxZouIuTplVWpAfh3zqK-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.4922,
+            "y": 0.6767,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "officialLink": "https://artmuseum.jeonnam.go.kr/www",
+    "tweetUrl": "https://x.com/BTS_twt/status/1445397240118382592",
+    "imgCredit": "Tjwlgns / CC BY 4.0"
+  },
+  {
     "id": "new-Nso4Pon4f7XU4fev5YfV",
     "name": "Whitney Museum of American Art",
     "group": "BTS",
@@ -31624,6 +31820,104 @@ window.STATIC_LOCATIONS = [
     ],
     "tweetUrls": [],
     "recreatedPhoto": ""
+  },
+  {
+    "id": "new-PagRKmNUDIKTaw2a4YBG",
+    "name": "LEEJAEHYO GALLERY",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Yangpyeong",
+    "category": "Museum",
+    "year": "2022",
+    "address": "83-22 Chocheon-gil, Jipyeong-myeon, Yangpyeong-gun, Gyeonggi-do, South Korea",
+    "lat": 37.4588,
+    "lng": 127.66794,
+    "img": "images/admin-upload-new-PagRKmNUDIKTaw2a4YBG-photo.jpg",
+    "addedAt": 1797717381920,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Capture the Suspended Stone Tunnel"
+        },
+        "text": {
+          "en": "Make your way to the outdoor sculpture garden to find the iconic walkway lined with heavy stones hanging from taut cables—the exact spot featured in RM’s Instagram post."
+        }
+      },
+      {
+        "title": {
+          "en": "Enjoy the Included Café Drink"
+        },
+        "text": {
+          "en": "Standard admission to the gallery typically includes a complimentary beverage at the on-site gallery café, making it the perfect place to sit back and take in the mountain views after wandering through the five exhibition pavilions."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with Former Gudun Station"
+        },
+        "text": {
+          "en": "Just a short drive away sits the historic, decommissioned Gudun Station—famous as a filming location for the Korean film Architecture 101—making for a great nostalgic photo stop on the same rural excursion."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Tucked into the quiet, forested hills of Yangpyeong about an hour east of Seoul, the Lee Jae Hyo Gallery is the private residence, working studio, and exhibition space of internationally acclaimed Korean contemporary sculptor Lee Jae-hyo. Renowned for transforming raw natural materials—charred and polished tree trunks, river stones, fallen leaves, and stainless steel nails—into monumental, harmonious geometric forms (spheres, cylinders, and curved benches), the artist blends seamlessly into his rural surroundings. The sprawling complex encompasses five distinct indoor exhibition pavilions, a tranquil outdoor sculpture garden, and an on-site gallery café overlooking the mountains.</p><!--stss:footsteps--><p>On January 20, 2022, RM shared a serene series of photos on his personal Instagram account (@rkive) from a quiet winter visit to the Lee Jae Hyo Gallery. His posts captured him walking both indoors and outdoors among the monumental installations—most memorably standing beneath the famous tunnel of stones suspended on cables and posing beside the towering cylindrical wood sculptures.<br><br>The visit came with a charming behind-the-scenes surprise: in a May 2022 interview on Arirang Culture’s Catchy Korea, sculptor Lee Jae-hyo revealed that neither he nor his staff had noticed RM walking around the gallery that day, only discovering the visit once the photos appeared online. Since then, the peaceful Yangpyeong complex has become a beloved stop on South Korea’s \"Namjooning\" art trail.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located in a rural area roughly 1 to 1.5 hours east of Seoul, the gallery is easiest to reach by car (free on-site parking is available). By public transit, take the Gyeongui-Jungang Subway Line (or ITX/Mugunghwa train) to Jipyeong Station, then take a taxi for about 10–15 minutes directly to the gallery."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 10:00 AM to 6:00 PM (last admission at 5:00 PM). Paid admission generally includes a drink at the gallery café."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Because the complex is built across a rural hillside with five separate pavilions, outdoor garden paths, and some gravel or sloped terrain, moving between buildings may require assistance for wheelchair users or visitors with limited mobility. However, the main café and select ground-level spaces offer relatively flat access."
+        }
+      }
+    ],
+    "ytId": "",
+    "episodeLink": "https://www.geo.tv/latest/394657-bts-rm-visits-jaehyo-lee-gallery-posts-pictures-of-sculpture-works-on-his-ig-handle",
+    "imgCredit": "Screentostreet",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-PagRKmNUDIKTaw2a4YBG-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.4688,
+            "y": 0.66,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "officialLink": "https://instagram.com/leejaehyo_gallery",
+    "pinterestUrl": "https://in.pinterest.com/pin/1085367578918456757/"
   },
   {
     "member": "J-Hope",
