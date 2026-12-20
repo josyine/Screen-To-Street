@@ -525,6 +525,20 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
                 <div id="location-photos-backfill-result" class="live-form-result hidden"></div>
             </div>
 
+            <!-- "Reject duplicate location submissions" (demande du 20/12/2026, "supprime
+                 les lieux de 'Location submissions' qui sont déjà vérifiés dans mon site")
+                 — voir window.rejectDuplicateLocationSubmissions() dans firebase-init.js.
+                 Tourne directement ici (pas de compte de service nécessaire) : compare
+                 chaque soumission en attente à window.STATIC_LOCATIONS (déjà chargé sur
+                 cette page, voir locations-data.min.js) + newLocations, même critère que
+                 admin-scripts/duplicate-check.js (≤50m ou nom identique). -->
+            <div class="live-form">
+                <h2>Reject duplicate location submissions</h2>
+                <p class="sub" style="margin-bottom:14px;">Checks every pending submission in "Location submissions" against locations already on the site (same coordinates within 50m, or the exact same name) and rejects the ones that are already covered. Never touches a submission that's a deliberate correction of an existing location.</p>
+                <button type="button" id="reject-duplicates-btn" class="live-submit-btn" onclick="window.runRejectDuplicateSubmissions()">Check &amp; reject duplicates now</button>
+                <div id="reject-duplicates-result" class="live-form-result hidden"></div>
+            </div>
+
             <!-- "Add a group"/"Add a member" (demande du 18/10/2026, "en mode admin on
                  puisse ajouter de nouveaux groupes et nouveaux membres") — voir
                  getCustomGroups()/adminAddCustomGroup()/adminAddCustomGroupMember() dans
@@ -554,7 +568,7 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
     </div>
 </div>
 
-<script type="module" src="firebase-init.min.js?v=20261219"></script>
+<script type="module" src="firebase-init.min.js?v=20261220"></script>
 <script defer src="countries.min.js?v=20261205"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
@@ -2002,6 +2016,43 @@ recomposée, sans texte ni légende.`;
             ? `Done — ${res.written} location${res.written === 1 ? '' : 's'} indexed.`
             : `Failed: ${res.code || 'unknown error'}${res.message ? ' — ' + res.message : ''}`;
         result.classList.remove('hidden');
+    };
+
+    // "Reject duplicate location submissions" (demande du 20/12/2026) — voir
+    // window.rejectDuplicateLocationSubmissions() dans firebase-init.js.
+    window.runRejectDuplicateSubmissions = async function () {
+        const btn = document.getElementById('reject-duplicates-btn');
+        const result = document.getElementById('reject-duplicates-result');
+        btn.disabled = true;
+        btn.textContent = 'Checking…';
+        result.classList.add('hidden');
+        if (typeof window.rejectDuplicateLocationSubmissions !== 'function') {
+            btn.disabled = false;
+            btn.textContent = 'Check & reject duplicates now';
+            result.textContent = 'Not available — firebase-init.js failed to load.';
+            result.classList.remove('hidden');
+            return;
+        }
+        const res = await window.rejectDuplicateLocationSubmissions();
+        btn.disabled = false;
+        btn.textContent = 'Check & reject duplicates now';
+        result.classList.remove('hidden');
+        if (!res.success) {
+            result.textContent = 'Failed: ' + res.code;
+            result.className = 'live-form-result err';
+            return;
+        }
+        if (!res.rejected.length) {
+            result.textContent = `No duplicates found among ${res.totalPending} pending submission(s).`;
+            result.className = 'live-form-result ok';
+        } else {
+            const lines = res.rejected.map(r => `"${r.name}" — already on the site as "${r.matchedName}"${r.reason === 'distance' ? ` (${r.distanceMeters}m away)` : ' (same name)'}`);
+            result.innerHTML = `Rejected ${res.rejected.length} of ${res.totalPending} pending submission(s):<br>` + lines.map(l => escapeHtml(l)).join('<br>');
+            result.className = 'live-form-result ok';
+        }
+        // Rafraîchit l'onglet "Location submissions" s'il a déjà été chargé, pour que les
+        // soumissions tout juste rejetées disparaissent immédiatement de sa liste.
+        if (typeof loadSubmissions === 'function') loadSubmissions();
     };
 
     let allSiteLocationsCache = null;
