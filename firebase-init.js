@@ -1932,6 +1932,78 @@ window.listPendingSubmissions = async function () {
     }
 };
 
+// Nettoyage "doublons déjà publiés" (demande du 20/12/2026, "supprime les lieux de
+// 'Location submissions' qui sont déjà vérifiés dans mon site") — même principe que
+// admin-scripts/duplicate-check.js (distance ≤ 50m OU nom strictement identique une fois
+// les mots réordonnés, voir normalizedNameKeyForDupCheck() ci-dessous), réécrit ici en
+// pur JS navigateur plutôt que require()-é (ce fichier est un module ES, duplicate-check.js
+// un module CommonJS Node) — admin.html charge déjà locations-data.min.js
+// (window.STATIC_LOCATIONS) et a un accès Firestore authentifié en tant qu'admin pour
+// newLocations, donc pas besoin d'un compte de service ni d'un script à part : l'admin
+// clique un bouton dans l'onglet "Maintenance" et ça tourne immédiatement avec sa propre
+// session. Ne touche JAMAIS une soumission qui a `matchedLocId` renseigné — c'est une
+// CORRECTION volontaire d'un lieu déjà publié (voir submitLocationForReview() plus haut),
+// jamais un doublon accidentel à rejeter.
+function haversineMetersForDupCheck(lat1, lng1, lat2, lng2) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const R = 6371000;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function normalizedNameKeyForDupCheck(name) {
+    if (!name) return '';
+    return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean).sort().join(' ');
+}
+window.rejectDuplicateLocationSubmissions = async function () {
+    const isAdmin = await window.isCurrentUserAdmin();
+    if (!isAdmin) return { success: false, code: 'not-admin' };
+    try {
+        const pending = await window.listPendingSubmissions();
+        const newLocsSnap = await getDocs(collection(db, 'newLocations'));
+        const newLocs = [];
+        newLocsSnap.forEach(d => newLocs.push(d.data()));
+        const existing = (window.STATIC_LOCATIONS || []).concat(newLocs)
+            .filter(l => typeof l.lat === 'number' && typeof l.lng === 'number');
+
+        const rejected = [];
+        for (const sub of pending) {
+            if (sub.matchedLocId) continue;
+            let match = null;
+            if (typeof sub.lat === 'number' && typeof sub.lng === 'number') {
+                let closest = null;
+                for (const loc of existing) {
+                    const d = haversineMetersForDupCheck(sub.lat, sub.lng, loc.lat, loc.lng);
+                    if (d <= 50 && (!closest || d < closest.distanceMeters)) closest = { location: loc, distanceMeters: Math.round(d) };
+                }
+                if (closest) match = Object.assign({ reason: 'distance' }, closest);
+            }
+            if (!match) {
+                const key = normalizedNameKeyForDupCheck(sub.name);
+                if (key) {
+                    const nameMatch = existing.find(loc => normalizedNameKeyForDupCheck(loc.name) === key);
+                    if (nameMatch) match = { location: nameMatch, reason: 'name' };
+                }
+            }
+            if (match) {
+                const note = match.reason === 'distance'
+                    ? `Automatically rejected: already on the site as "${match.location.name}" (${match.distanceMeters}m away).`
+                    : `Automatically rejected: already on the site as "${match.location.name}" (same name).`;
+                await setDoc(doc(db, 'locationSubmissions', sub.id), {
+                    status: 'rejected', reviewedAt: serverTimestamp(), reviewNote: note
+                }, { merge: true });
+                rejected.push({ id: sub.id, name: sub.name, matchedName: match.location.name, reason: match.reason, distanceMeters: match.distanceMeters });
+            }
+        }
+        return { success: true, rejected, totalPending: pending.length };
+    } catch (e) {
+        console.warn('Nettoyage des doublons Location submissions échoué :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
 // Publie la proposition : les champs "contenu" (Story/infos pratiques/conseils/vidéo)
 // vont dans locationContent/{id} (lu par TOUT visiteur via fetchLocationContent, voir
 // plus haut) ; s'il s'agit d'un NOUVEAU lieu (pas de matchedLocId), les champs "légers"
