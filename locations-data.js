@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-20T13:40:09.538Z.
+// Généré le 2026-12-20T22:40:57.955Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -31918,6 +31918,114 @@ window.STATIC_LOCATIONS = [
     ],
     "officialLink": "https://instagram.com/leejaehyo_gallery",
     "pinterestUrl": "https://in.pinterest.com/pin/1085367578918456757/"
+  },
+  {
+    "id": "new-PsvnOivG6S2lgbaFKuET",
+    "name": "Uijeongbu Art Library (의정부미술도서관)",
+    "group": "BTS",
+    "member": "RM",
+    "country": "South Korea",
+    "city": "Uijeongbu",
+    "category": "Landmark",
+    "year": "2020, 2022",
+    "address": "100 Minrak-ro 248beon-gil, Uijeongbu-si, Gyeonggi-do, South Korea (경기도 의정부시 민락로 248번길 100)",
+    "lat": 37.738,
+    "lng": 127.047,
+    "img": "images/admin-upload-new-PsvnOivG6S2lgbaFKuET-photo.jpg",
+    "addedAt": 1797801831808,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Find RM’s Donated Books"
+        },
+        "text": {
+          "en": "Head up to check out the dedicated corner displaying the rare Korean art volumes RM helped reprint, complete with his printed message and framed visit photo."
+        }
+      },
+      {
+        "title": {
+          "en": "Spot A Bigger Book on the 1st Floor"
+        },
+        "text": {
+          "en": "Before leaving the Art Ground level, look for the oversized edition of David Hockney’s A Bigger Book—a fitting highlight for fans of RM’s own art interests."
+        }
+      },
+      {
+        "title": {
+          "en": "Keep It Quiet & Peaceful"
+        },
+        "text": {
+          "en": "Because this is an active public library frequented by local readers and students, remember to keep voices low, mute your phone, and take photos respectfully without disturbing visitors in the atrium."
+        }
+      }
+    ],
+    "instagramUrl": "https://www.instagram.com/p/CYlSRzblNwX/?img_index=1",
+    "fullDescription": {
+      "en": "<p>Inaugurated in December 2019 in Uijeongbu just north of Seoul, the Uijeongbu Art Library is South Korea’s first public library dedicated specifically to the visual arts. (Note: It is a distinct venue from the Uijeongbu Music Library located in the same city, though their names are sometimes mixed up online.) Celebrated for its award-winning, open-concept architecture free of interior partitions, the building unfolds across three sunlit levels:</p><p>1st Floor (Art Ground): Features a temporary exhibition space alongside a specialized collection of nearly 10,000 art, design, and photography books—including David Hockney’s monumental edition A Bigger Book.<br>2nd Floor: Houses general book collections, a children's zone, and curated thematic selections.<br>3rd Floor (Multi Ground): Brings together a café, open studios for artists-in-residence, and the library’s donation collection.</p><!--stss:footsteps--><p>RM’s connection to the Uijeongbu Art Library reflects both his generosity toward Korea’s public arts infrastructure and his love for quiet reading spaces:</p><p>2020: To celebrate his birthday, RM donated 100 million KRW to the National Museum of Modern and Contemporary Art (MMCA) Cultural Foundation to republish eight rare Korean art books—including volumes dedicated to Kim Whanki and Lee Jung-seob—and distribute them to 400 public libraries and schools nationwide. The Uijeongbu Art Library was one of the recipients of this special set.</p><p>2022: In January 2022, RM visited the library in person and shared photos on social media of himself reading quietly in the bright, open atrium.</p><p>Dedicated RM Corner: Today, the library proudly displays the donated art books alongside RM’s printed message and a framed photo commemorating his visit.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "From Seoul, the trip takes roughly 40 minutes by public transit. Take the Uijeongbu LRT line to Tapseok Station (Exit 1), then transfer to local bus #10-3 to reach the library. If arriving by car, use the outdoor parking lot located immediately to the right after the entrance, as the underground parking garage is very narrow."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Entry is completely free. Standard public library hours typically run Tuesday through Sunday (closed on Mondays and national holidays; verify exact opening times before visiting)."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Thanks to its modern open-concept design without interior walls, the building offers step-free access, wide open pathways, elevators connecting all three floors, and accessible restrooms."
+        }
+      }
+    ],
+    "ytId": "",
+    "imgCredit": "Screentostreet",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-PsvnOivG6S2lgbaFKuET-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.737,
+            "y": 0.535,
+            "member": "RM"
+          }
+        ]
+      },
+      {
+        "url": "images/admin-upload-new-PsvnOivG6S2lgbaFKuET-recreated-1.jpg",
+        "markers": [
+          {
+            "x": 0.5807,
+            "y": 0.6371,
+            "member": "RM"
+          }
+        ]
+      }
+    ],
+    "officialLink": "https://www.uilib.go.kr/art/index.do"
   },
   {
     "member": "J-Hope",
