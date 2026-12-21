@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-21T07:44:00.583Z.
+// Généré le 2026-12-21T21:48:19.967Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -31559,6 +31559,139 @@ window.STATIC_LOCATIONS = [
     ]
   },
   {
+    "id": "new-o1ClMjcsk7vmJN5bYcXW",
+    "name": "Josun Palace Hotel",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Run BTS",
+    "year": "2021, 2025",
+    "address": "Teheran-ro, 231 Gangnam District, Seoul, South Korea",
+    "lat": 37.5026,
+    "lng": 127.0416,
+    "img": "images/admin-upload-new-o1ClMjcsk7vmJN5bYcXW-photo.jpg",
+    "addedAt": 1797885816749,
+    "episodeLabel": "Run BTS",
+    "episode": "150, 151",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Enjoy the Atmosphere at 1914 Lounge & Bar"
+        },
+        "text": {
+          "en": "If a full overnight stay isn't in your travel budget, stop by the soaring 1914 Lounge & Bar for afternoon tea, coffee, or evening cocktails to experience the exact Art Deco glamour of the property."
+        }
+      },
+      {
+        "title": {
+          "en": "Book Dining Well in Advance"
+        },
+        "text": {
+          "en": "Both the Michelin-starred Eatanic Garden and the Constans buffet are among Seoul’s most sought-after reservations—secure a table weeks ahead if you want to turn your visit into a culinary highlight."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Ongoing Renovation Dates"
+        },
+        "text": {
+          "en": "If you plan to stay overnight specifically for the pool or fitness amenities, note that renovation work runs from December 1, 2026 through mid-May 2027, affecting the 26th-floor wellness club and part of the 27th-floor guest room level."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Opened in 2021 in the heart of Seoul’s sleek Gangnam business district, Josun Palace is the flagship property of Josun Hotels &amp; Resorts under Marriott’s prestigious The Luxury Collection. Drawing inspiration from the grandeur of early 20th-century Joseon-era luxury hotels fused with contemporary Art Deco elegance, the 5-star tower houses 254 guest rooms and suites offering sweeping skyline views over Gangnam. The property boasts five distinct dining venues—including the Michelin-starred Korean fine dining restaurant Eatanic Garden and the acclaimed buffet Constans—alongside the dramatic, high-ceilinged 1914 Lounge &amp; Bar, an indoor swimming pool, and 24-hour room service.</p><!--stss:footsteps--><p>2021: Josun Palace became an instant fan favorite after serving as the opulent backdrop for one of Run BTS!’s most iconic two-part specials:</p><p>All seven members checked into suites and guest rooms across the hotel for a two-part luxury staycation special. Tasked with completing missions and enjoying room service within their allotted budgets, the episodes captured unforgettable behind-the-scenes hangouts and chaotic Zoom calls connecting the members between their separate rooms.</p><p>2025, Jin: Beyond Run BTS!, the hotel continued to pop up in BTS coverage tied to luxury fashion events—including a notable appearance by Jin at a dinner hosted by high jewelry house Fred in March 2025.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Conveniently located along Teheran-ro right between two subway stations on Seoul Subway Line 2: Yeoksam Station (Exit 8, about a 5-to-7-minute walk) and Seolleung Station (about a 10-minute walk)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Typical nightly rates sit broadly in the €410–€450 range (varying by season, room category, and booking partner). Wellness facilities are closed on the first Monday of each month, and renovations affecting the 26th-floor wellness club and part of the 27th-floor guest room level are scheduled from December 1, 2026 through mid-May 2027."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "As a modern 5-star luxury hotel, Josun Palace is fully accessible for wheelchair users, featuring step-free main entrances, high-speed elevators serving all guest floors, lounges, and restaurants, accessible guest rooms, and accessible restrooms."
+        }
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "pinterestUrl": "https://fr.pinterest.com/pin/521150988140939959/",
+    "officialLink": "https://www.marriott.com/en-us/hotels/sellc-josun-palace-a-luxury-collection-hotel-seoul-gangnam/overview/?scid=f2ae0541-1279-4f24-b197-a979c79310b0",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-o1ClMjcsk7vmJN5bYcXW-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.1146,
+            "y": 0.4951,
+            "member": "Suga"
+          },
+          {
+            "x": 0.2552,
+            "y": 0.4876,
+            "member": "Jin"
+          },
+          {
+            "x": 0.4089,
+            "y": 0.515,
+            "member": "RM"
+          },
+          {
+            "x": 0.5495,
+            "y": 0.4926,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.6615,
+            "y": 0.5249,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.763,
+            "y": 0.5622,
+            "member": "J-Hope"
+          },
+          {
+            "x": 0.8802,
+            "y": 0.6194,
+            "member": "V"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=aiS1pMTDXUA"
+    ],
+    "ytId": "md0lNGmDvzk",
+    "episodeLink": "https://weverse.io/bts/media/0-6745521"
+  },
+  {
     "year": "2020",
     "address": "708 Kkotbatyangji-gil, Daegwalnyeong-myeon, Pyeongchang-gun, Gangwon-do, South Korea",
     "lng": 128.749,
@@ -32983,6 +33116,134 @@ window.STATIC_LOCATIONS = [
     "fullDescription": {
       "en": "<p>Designed by the renowned architect Frank Gehry, the Fondation Louis Vuitton is a striking contemporary art museum nestled in the Bois de Boulogne on the edge of Paris. Opened in 2014, its futuristic glass sails and avant-garde architecture have quickly established it as a major global hub for contemporary art exhibitions and cultural events. Beyond its permanent collections and striking geometry, the venue serves as a prestigious backdrop for high-fashion milestones, bridging the worlds of modern architecture, fine art, and luxury design.</p><!--stss:footsteps--><p>2023, J-Hope, Jimin: Jimin &amp; J-Hope's Fashion Week Break\nDuring their highly publicized trip for Paris Fashion Week in January 2023, Jimin and J-Hope took a well-deserved break from the bustling runways to explore the Fondation. J-Hope famously shared photos of his visit to the immersive Monet - Mitchell exhibition, showcasing his appreciation for the delicate interplay between classical impressionism and abstract expressionism. For fans, it was a delight to see the duo soaking in Parisian culture beyond their ambassador duties.</p><p>2026, RM: RM's \"Namjooning\" Excursion\nLater in 2026, RM added the spectacular museum to his ever-growing \"Namjooning\" map. Wandering through the sunlit, cutting-edge galleries, he appreciated both the monumental architecture and the contemporary installations. His visit perfectly illustrated his well-known passion for international art spaces where structure and creativity seamlessly converge.</p>"
     }
+  },
+  {
+    "id": "new-xCx3Efd0fyYdTCDqX66s",
+    "name": "Korea Table Tennis Gymnasium (코리아탁구체육관)",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Run BTS",
+    "year": "2021",
+    "address": "South Korea, Seoul, Gangdong-gu, Gucheonmyeon-ro, 304 5층",
+    "lat": 37.54674,
+    "lng": 127.13478,
+    "img": "images/admin-upload-new-xCx3Efd0fyYdTCDqX66s-photo.jpg",
+    "addedAt": 1797887521022,
+    "episodeLabel": "Run BTS",
+    "episode": "138, 139",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tiktokUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect the Active Local Club"
+        },
+        "text": {
+          "en": "Because this is a working neighborhood sports facility used by regular members and league players, avoid walking in purely to take photos without permission. If you want to play a casual match, inquire politely about visitor table fees and wear clean indoor athletic shoes."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Current Setup & Leagues Online"
+        },
+        "text": {
+          "en": "Before heading over to Amsa-dong, you can check the club's Instagram page or its listing on the Korea Takgu portal to see the current table layout and verify whether a Sunday league or private coaching session is taking place."
+        }
+      },
+      {
+        "title": {
+          "en": "Rewatch the Episodes Before You Go"
+        },
+        "text": {
+          "en": "Pull up Run BTS! Episode 138 and 139 right before your visit so you can spot the exact wall markings and table layout from the \"Kim Line vs. 3J\" showdown."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Tucked into the residential neighborhood of Amsa-dong in Seoul’s eastern Gangdong-gu district, the Korea Table Tennis Gymnasium (코리아탁구체육관) is a lively, active local table tennis club. Unlike massive stadium venues, this authentic neighborhood gym is frequented daily by local players for casual practice sessions, coaching, and competitive weekly tournaments—such as its popular Sunday league. Its classic indoor court layout and rows of regulation ping-pong tables make it a genuine slice of everyday Korean community sports culture.</p><!--stss:footsteps--><p>This gymnasium became a beloved Run BTS! landmark after hosting Episodes 138 and 139, titled \"BTS Table Tennis Class\" (방탄 탁구 교실), which aired on April 20 and April 27, 2021:<br><br>Training with an Olympic Champion: The six participating members received an intensive table tennis crash course led by South Korean Olympic gold medalist Ryu Seung-min, alongside club director Park Jong-mo.<br><br>Teams &amp; Precision Drills (Episode 138): Divided by surname into the \"Kim Line\" (Jin, V, RM) and \"3J\" (J-Hope, Jimin, Jungkook), the members practiced the fundamentals of forehand, backhand, and serving—complete with chaotic accuracy mini-games.<br><br>The Final Tournament &amp; Penalty (Episode 139): The second part ramped up the competition with a solo knockout tournament. V (Kim Taehyung) ultimately claimed victory against Jin in the final match, while the losing members were left with the classic penalty of gathering every single ping-pong ball scattered across the gymnasium floor.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located in Amsa-dong in eastern Seoul (Gangdong-gu). The neighborhood is accessible via Seoul Subway Line 8 (Amsa Station), followed by a short local walk or bus ride depending on the exact street entrance—use Naver Map or KakaoMap with the Korean name 코리아탁구체육관 for turn-by-turn directions."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Operating hours and drop-in table fees vary based on open play, private lessons, and weekly league schedules (such as the Sunday league). Check ahead via their Instagram or Korea Takgu listing before visiting."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "As a local neighborhood table tennis club, accessibility features (such as elevators, ramps, or step-free entrances) vary by building level—verify directly with the club prior to visiting if step-free access is required."
+        }
+      }
+    ],
+    "facebookUrl": "",
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=Uam08CESn9E"
+    ],
+    "ytId": "2TXln2hCD7o",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-xCx3Efd0fyYdTCDqX66s-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.0677,
+            "y": 0.5249,
+            "member": "Jin"
+          },
+          {
+            "x": 0.1771,
+            "y": 0.5473,
+            "member": "V"
+          },
+          {
+            "x": 0.3177,
+            "y": 0.6045,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.7031,
+            "y": 0.5025,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.8177,
+            "y": 0.5796,
+            "member": "J-Hope"
+          },
+          {
+            "x": 0.9375,
+            "y": 0.5622,
+            "member": "RM"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "officialLink": "http://www.koreatakgu.com/",
+    "episodeLink": "https://weverse.io/bts/media/2-6756820"
   },
   {
     "lng": 55.65,
