@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-20T22:40:57.955Z.
+// Généré le 2026-12-21T07:44:00.583Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -634,8 +634,8 @@ window.STATIC_LOCATIONS = [
     "year": "2019",
     "ytId": "dl3QLdm2uts",
     "address": "5 Rue Saint-Éleuthère, 75018 Paris, France",
-    "lat": 48.8856,
-    "lng": 2.3432,
+    "lat": 48.8858933,
+    "lng": 2.342343,
     "img": "images/admin-upload-8-photo.jpg",
     "fullDescription": {
       "fr": "<p>L'escalier abrupt et emblématique de la rue Foyatier grimpe la butte Montmartre en direction de la basilique du Sacré-Cœur, sa voie centrale de funiculaire encadrée par près de 300 marches qui ont figuré dans d'innombrables films et photographies.</p><p>Jimin y a été photographié lors d'une promenade tranquille dans le quartier, ajoutant une couche supplémentaire au statut déjà légendaire de cet escalier auprès des visiteurs en quête du panorama parisien parfait.</p>",
@@ -31929,8 +31929,8 @@ window.STATIC_LOCATIONS = [
     "category": "Landmark",
     "year": "2020, 2022",
     "address": "100 Minrak-ro 248beon-gil, Uijeongbu-si, Gyeonggi-do, South Korea (경기도 의정부시 민락로 248번길 100)",
-    "lat": 37.738,
-    "lng": 127.047,
+    "lat": 37.74521,
+    "lng": 127.10571,
     "img": "images/admin-upload-new-PsvnOivG6S2lgbaFKuET-photo.jpg",
     "addedAt": 1797801831808,
     "pinterestUrls": [],
