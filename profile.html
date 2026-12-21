@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <script>
 /* RGPD/ePrivacy (demande du 07/12/2026) : indique a Google "Consent Mode" que les cookies
    publicitaires sont refuses par defaut, AVANT que le script AdSense juste en dessous ne se
@@ -93,7 +94,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.min.css?v=20261221" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261221-2" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -928,7 +929,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="firebase-init.min.js?v=20261220"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261221"></script>
+<script defer src="script.min.js?v=20261221-2"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     const profileParams = new URLSearchParams(location.search);

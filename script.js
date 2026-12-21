@@ -34,15 +34,15 @@ window.COMMUNITY_ENABLED = false;
 window.ADD_CONTENT_ENABLED = false;
 
 // ==========================================
-// MODE SOMBRE (demande du 21/12/2026, "dans la page settings, ajoute un bouton pour passer
-// le site en mode sombre") — préférence par appareil (localStorage, jamais synchronisée
-// dans le compte cloud, purement visuelle), appliquée via un attribut `data-theme` sur
-// <html> que style.css lit pour redéfinir ses variables de couleur partagées (voir
-// [data-theme="dark"] tout en haut de style.css). Appliqué ici, tout en haut de script.js
-// (chargé sur presque toutes les pages), le plus tôt possible une fois ce script exécuté —
-// un bref flash de la palette claire reste possible le temps que ce script `defer` tourne
-// (le CSS a déjà fini de s'appliquer à ce moment-là), accepté pour éviter de devoir toucher
-// le <head> de chaque page rien que pour l'éviter.
+// MODE SOMBRE (demande du 21/12/2026, palette remplacée le 22/12/2026 par "Midnight Ink")
+// — préférence par appareil (localStorage), SYNCHRONISÉE dans le compte cloud quand
+// connecté (voir window.syncUserData() dans settings.html au clic, et la relecture dans
+// le bloc cloudData plus bas dans ce fichier). Appliquée via un attribut `data-theme` sur
+// <html> que style.css/games.css lisent pour redéfinir leurs variables de couleur
+// partagées. Un petit script inline dans le <head> de chaque page (sauf admin.html, qui
+// reste volontairement toujours clair) pose déjà cet attribut AVANT le premier rendu —
+// l'appel ci-dessous (à l'exécution de ce script, après coup) ne fait donc que
+// re-confirmer/normaliser l'état, jamais provoquer de flash.
 window.getTheme = function () {
     try { return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; }
 };
@@ -50,7 +50,25 @@ window.applyTheme = function (theme) {
     const next = theme === 'dark' ? 'dark' : 'light';
     try { localStorage.setItem('theme', next); } catch (e) { /* navigation privée : juste pas persisté */ }
     document.documentElement.setAttribute('data-theme', next);
+    // BUG corrigé (repéré par un test Playwright avant publication) : refreshAllTileLayersForTheme()
+    // est bien une fonction hissée (hoisted), DISPONIBLE dès ici — mais son CORPS lit des
+    // `const` (OSM_TILE_URL, DARK_TILE_URL...) déclarées bien plus bas dans ce fichier, qui ne
+    // sont elles-mêmes initialisées qu'une fois leur propre ligne atteinte (zone morte
+    // temporelle — hissage de nom seulement, pas de valeur). Appeler cette fonction ICI, dès
+    // l'auto-application tout en haut du fichier (juste en dessous), la faisait planter avec
+    // "Cannot access 'OSM_TILE_URL' before initialization" — une exception non rattrapée qui
+    // arrêtait l'exécution du RESTE de script.js, cassant au passage des fonctionnalités sans
+    // aucun rapport (ex: groupColors jamais défini). window.__themeTileEngineReady (posé juste
+    // après ces const, voir plus bas) protège cet appel tant qu'elles ne sont pas prêtes — sans
+    // perte : avant ce point, aucune carte Leaflet n'existe encore de toute façon.
+    if (window.__themeTileEngineReady && typeof refreshAllTileLayersForTheme === 'function') refreshAllTileLayersForTheme();
 };
+// Un autre onglet/fenêtre du même navigateur a changé le thème (ex: Settings ouvert à
+// côté de map.html) : localStorage ne déclenche l'évènement 'storage' que dans les AUTRES
+// onglets, jamais celui qui a fait le changement — jamais de double-application ici.
+window.addEventListener('storage', (e) => {
+    if (e.key === 'theme') window.applyTheme(e.newValue || 'light');
+});
 window.applyTheme(window.getTheme());
 
 // ==========================================
@@ -118,6 +136,48 @@ const OSM_TILE_URL = 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png';
 // une carte lisible dans une langue que pas de carte du tout. Voir attachOSMFallback().
 const OSM_TILE_FALLBACK_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+// Tuiles sombres (demande du 22/12/2026, mode sombre "Midnight Ink") — CARTO Dark Matter,
+// comme demandé. ATTENTION (voir la note sur OSM_TILE_URL juste au-dessus) : CARTO a changé
+// sa politique en août 2026 et impose désormais une clé API pour ses tuiles JOUR, ce qui
+// avait motivé l'abandon de ce fournisseur à l'époque — impossible de vérifier depuis
+// l'environnement sandbox où ce correctif a été écrit (réseau externe restreint) si ses
+// tuiles "dark_all" sont concernées par la même restriction. Par précaution,
+// USE_CSS_TILE_FALLBACK démarre à `true` (repli CSS : les tuiles Wikimedia déjà fiables en
+// clair, avec un filtre `filter` sombre sur .leaflet-tile-pane, zéro nouveau service
+// externe) — passe-la à `false` pour essayer CARTO Dark Matter à la place, et vérifie bien
+// que la carte se charge encore (pas de tuiles grises) avant de publier.
+const DARK_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+const DARK_TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const USE_CSS_TILE_FALLBACK = true;
+
+// Un seul registre, alimenté par CHAQUE appel à createOSMTileLayer() plus bas (carte
+// principale, carte "en direct", mini-cartes des jeux quotidiens, popups de fiche lieu,
+// itinéraire, page de voyage, Mode Tournée...) — permet de rebasculer TOUTES les tuiles
+// déjà posées d'un coup au changement de thème, sans recréer aucune carte Leaflet (voir
+// refreshAllTileLayersForTheme() ci-dessous, appelée par window.applyTheme()).
+window.__activeTileLayers = window.__activeTileLayers || [];
+function isDarkTileModeActive() {
+    return typeof window.getTheme === 'function' && window.getTheme() === 'dark' && !USE_CSS_TILE_FALLBACK;
+}
+function currentTileUrlForTheme() {
+    return isDarkTileModeActive() ? DARK_TILE_URL : OSM_TILE_URL;
+}
+function currentTileAttributionForTheme() {
+    return isDarkTileModeActive() ? DARK_TILE_ATTRIBUTION : OSM_ATTRIBUTION;
+}
+function refreshAllTileLayersForTheme() {
+    const url = currentTileUrlForTheme();
+    window.__activeTileLayers.forEach(layer => {
+        try { layer.setUrl(url); } catch (e) { /* calque déjà détruit (carte fermée) — ignoré */ }
+    });
+    const useCssFilter = typeof window.getTheme === 'function' && window.getTheme() === 'dark' && USE_CSS_TILE_FALLBACK;
+    document.querySelectorAll('.leaflet-container').forEach(el => el.classList.toggle('map-css-dark-filter', useCssFilter));
+}
+// Posé une fois les `const` ci-dessus réellement initialisées (voir la note dans
+// window.applyTheme() tout en haut de ce fichier) — débloque son appel à
+// refreshAllTileLayersForTheme() pour tout changement de thème à partir d'ici.
+window.__themeTileEngineReady = true;
 
 // Échappe du texte fourni par un·e utilisateur·rice (message de chat, pseudo, nom de
 // voyage...) avant de l'insérer via innerHTML — sans ça, un message de la messagerie
@@ -1552,8 +1612,16 @@ function attachOSMFallback(tileLayer, map) {
 }
 
 function createOSMTileLayer(map, opts) {
-    const layer = L.tileLayer(OSM_TILE_URL, Object.assign({ attribution: OSM_ATTRIBUTION, maxZoom: 19, maxNativeZoom: 18 }, opts));
+    const layer = L.tileLayer(currentTileUrlForTheme(), Object.assign({ attribution: currentTileAttributionForTheme(), maxZoom: 19, maxNativeZoom: 18 }, opts));
     if (map) attachOSMFallback(layer, map);
+    // Reflète immédiatement le repli CSS (filtre sombre) s'il est actif, sans attendre un
+    // futur changement de thème — nécessaire ici pour toute carte créée APRÈS que le thème
+    // sombre soit déjà actif (ouverture normale de map.html en mode sombre, par exemple).
+    if (map && map.getContainer) {
+        const useCssFilter = typeof window.getTheme === 'function' && window.getTheme() === 'dark' && USE_CSS_TILE_FALLBACK;
+        map.getContainer().classList.toggle('map-css-dark-filter', useCssFilter);
+    }
+    window.__activeTileLayers.push(layer);
     return layer;
 }
 
@@ -4131,6 +4199,13 @@ window.addEventListener('firebase-ready', async (e) => {
 
     const cloudData = await window.loadUserCloudData();
     if (cloudData) {
+        // Mode sombre (demande du 22/12/2026, "synchronise-le aussi dans son document
+        // Firestore") : le document cloud fait foi une fois connecté — localStorage reste
+        // la valeur IMMÉDIATE (déjà appliquée dès ce script, sans attendre ce fetch
+        // réseau), ceci ne fait que la réconcilier avec un autre appareil le cas échéant.
+        if (typeof cloudData.theme === 'string' && typeof window.applyTheme === 'function') {
+            window.applyTheme(cloudData.theme);
+        }
         if (Array.isArray(cloudData.wishlistLocs)) {
             localStorage.setItem('wishlistLocs', JSON.stringify(cloudData.wishlistLocs));
             // Recale la référence locale sur l'état cloud SANS déclencher de delta sur

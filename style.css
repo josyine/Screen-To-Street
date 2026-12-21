@@ -6,45 +6,75 @@ body { background: var(--page-bg); color: var(--text-main); height: 100vh; width
 .hidden { display: none !important; }
 
 /* ==========================================
-   MODE SOMBRE (demande du 21/12/2026, "ajoute un bouton pour passer le site en mode
-   sombre", onglet Settings) — voir window.applyTheme()/getTheme() dans script.js
-   (appelé sur toutes les pages qui le chargent) et le bouton de settings.html.
-   Un seul attribut `data-theme="dark"` sur <html>, et ce bloc redéfinit les variables
-   déjà en place ci-dessus PLUS les classes partagées les plus courantes (presque
-   toutes les pages "fiche" — settings/wishlist/visited/account/trips/badges/
-   friends/feed/map-artists/map-destinations/payment/legal — reprennent le même
-   gabarit .page/.card/.row/.box-container copié-collé d'une page à l'autre, chacune
-   dans son PROPRE <style> plutôt que depuis ce fichier partagé). Les sélecteurs
-   ci-dessous sont volontairement plus spécifiques ([data-theme="dark"] X a plus de
-   poids qu'un simple X) pour l'emporter sur ces styles en ligne, peu importe l'ordre
-   de chargement. Portée : le tronc commun (fond, cartes, texte, champs, boutons,
-   barre latérale de la carte) — les composants très spécifiques à une page (jeux
-   quotidiens, classement, tableaux admin, embeds réseaux sociaux) ne sont pas
-   retouchés dans cette première passe. */
+   MODE SOMBRE — palette "Midnight Ink" (demande du 22/12/2026, remplace la première
+   version du 21/12/2026 : "je n'aime pas ses couleurs actuelles... remplace-les par
+   la palette Midnight Ink (version 1 de dark_mode_5_versions.html)"). Même mécanisme
+   que la version précédente (inchangé) : un seul attribut `data-theme="dark"` sur
+   <html>, posé par window.applyTheme()/getTheme() (script.js, chargé sur presque
+   toutes les pages) ; le mode clair n'est JAMAIS modifié par ce bloc (aucune variable
+   ni couleur codée en dur du mode clair n'est touchée ailleurs dans ce fichier).
+   Portée élargie à cette passe : tout le tronc commun du site, PLUS la carte
+   (sidebar, pills, boutons ronds, zoom/popups Leaflet, marqueurs) — voir aussi
+   games.css pour le hub de jeux quotidiens/classement (mêmes variables --dg-*,
+   redéfinies dans son propre bloc [data-theme="dark"]). Composants qui restent au
+   mieux couverts par ce tronc commun plutôt que retouchés un par un : embeds réseaux
+   sociaux (Instagram/TikTok/etc, contenu tiers dans une iframe, hors de notre CSS),
+   tableaux très spécifiques de l'onglet admin (volontairement laissé en clair, voir
+   admin.html qui ne charge jamais ce data-theme). */
 [data-theme="dark"] {
-    --sidebar-bg: linear-gradient(160deg,#1A1625,#211C30);
-    --accent-pink: #3A2230;
-    --text-main: #E4E6EB;
-    --border-color: #3A3A4A;
-    --muted-text: #9397A6;
-    --page-bg: #15131C;
-    --card-bg: #1E1B29;
-    --input-bg: #2A2636;
+    --sidebar-bg: #171A21;
+    --accent-pink: rgba(255,61,122,.14);
+    --primary-magenta: #FF3D7A;
+    --text-main: #ECEEF2;
+    --border-color: #262B36;
+    --muted-text: #8C93A1;
+    --page-bg: #12151B;
+    --card-bg: #1E222B;
+    --input-bg: #1B1F27;
+    /* Variables supplémentaires (pas d'équivalent en mode clair — jamais utilisées
+       hors d'un sélecteur [data-theme="dark"], donc pas besoin de les déclarer dans
+       le :root clair tout en haut de ce fichier). */
+    --card-2-bg: #252A35;
+    --input-border: #323846;
+    --text-2: #C6CAD3;
+    /* Éclairci par rapport à la maquette (#6E7584 → #8E949E) : la valeur d'origine ne
+       passait que 3,44:1 sur --card-bg (texte en capitales, petite taille — en dessous du
+       4,5:1 demandé). #8E949E passe 5,22:1 sur --card-bg, 4,71:1 sur --card-2-bg et
+       encore plus sur --page-bg. */
+    --muted-2: #8E949E;
+    --accent: #FF3D7A;
+    --accent-soft: rgba(255,61,122,.14);
+    --accent-text: #FF6B98;
+    --marker-ring: #A97BFF;
+    --marker-ring-soft: rgba(169,123,255,.14);
+    --map-water: #0E1116;
+    --shadow-color: 0 8px 24px -8px rgba(0,0,0,.6);
+    --pill-border: #2C323E;
 }
 [data-theme="dark"] body,
-[data-theme="dark"] .page { background: var(--page-bg); color: var(--text-main); }
+[data-theme="dark"] .page,
+[data-theme="dark"] .app-container { background: var(--page-bg); color: var(--text-main); }
 [data-theme="dark"] .card,
 [data-theme="dark"] .box-container,
 [data-theme="dark"] .modal-box,
+[data-theme="dark"] .modal-content,
 [data-theme="dark"] .submission-card,
 [data-theme="dark"] .provider-badge,
 [data-theme="dark"] .state-box,
 [data-theme="dark"] .dropdown-menu,
-[data-theme="dark"] .field-value { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] .field-value,
+[data-theme="dark"] .leaderboard-card { background: var(--card-bg) !important; color: var(--text-main); border-color: var(--border-color) !important; }
 [data-theme="dark"] .row { border-bottom-color: var(--border-color); }
 [data-theme="dark"] .row-label,
 [data-theme="dark"] .dropdown-option,
-[data-theme="dark"] .filter-item-label { color: var(--text-main); }
+[data-theme="dark"] .filter-item-label,
+[data-theme="dark"] .stat-pill-text { color: var(--text-main) !important; }
+/* h1.pg-title/.back-link sont posés en #D42759 codé en dur (pas via var(--primary-magenta))
+   dans le <style> propre à chaque page — il leur faut donc un override explicite ici pour
+   passer eux aussi au framboise éclairci du mode sombre (demande explicite : "le framboise
+   d'origine reste utilisé en clair, en sombre utilise --accent, sinon il paraît terne"). */
+[data-theme="dark"] h1.pg-title,
+[data-theme="dark"] .back-link { color: var(--accent) !important; }
 [data-theme="dark"] .dropdown-option:hover { background: rgba(255,255,255,.06); }
 [data-theme="dark"] .row-sub,
 [data-theme="dark"] .sub,
@@ -53,17 +83,64 @@ body { background: var(--page-bg); color: var(--text-main); height: 100vh; width
 [data-theme="dark"] .field-label,
 [data-theme="dark"] .state-box { color: var(--muted-text); }
 [data-theme="dark"] select,
-[data-theme="dark"] input[type="text"],
-[data-theme="dark"] input[type="email"],
-[data-theme="dark"] input[type="password"],
-[data-theme="dark"] input[type="url"],
-[data-theme="dark"] input[type="date"],
-[data-theme="dark"] input[type="search"],
-[data-theme="dark"] textarea { background: var(--input-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] input,
+[data-theme="dark"] textarea,
+[data-theme="dark"] .input-field { background: var(--input-bg) !important; color: var(--text-main) !important; border-color: var(--input-border) !important; }
+[data-theme="dark"] select::placeholder,
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder { color: var(--muted-text); }
 [data-theme="dark"] .btn-outline,
 [data-theme="dark"] .gmaps-btn,
-[data-theme="dark"] .header-icon-btn { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] .header-icon-btn,
+[data-theme="dark"] .user-avatar-btn,
+[data-theme="dark"] .locate-country-btn,
+[data-theme="dark"] .badges-fab-btn,
+[data-theme="dark"] .games-fab-btn { background: var(--card-bg) !important; color: var(--text-main) !important; border-color: var(--pill-border) !important; }
 [data-theme="dark"] .toggle.off { background: #3A3A4A; }
+[data-theme="dark"] .edit-btn,
+[data-theme="dark"] .btn-primary-sm,
+[data-theme="dark"] .live-submit-btn { background: var(--accent) !important; }
+
+/* ---- Barre latérale / onglets de la carte ---- */
+[data-theme="dark"] .sidebar { border-right-color: var(--border-color); }
+[data-theme="dark"] .top-tab-btn { color: var(--muted-text); }
+[data-theme="dark"] .top-tab-btn:hover,
+[data-theme="dark"] .top-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ---- Pills au-dessus de la carte ("X LOCATIONS | Y COUNTRIES", "VERIFIED") :
+   fond posé en style INLINE dans map.html — !important nécessaire pour l'emporter
+   (un style inline a toujours priorité sur une règle de feuille de style, quelle que
+   soit sa spécificité, sauf avec !important). ---- */
+[data-theme="dark"] .map-kpi-pill > div,
+[data-theme="dark"] .admin-verified-kpi-pill { background: var(--card-bg) !important; box-shadow: var(--shadow-color) !important; }
+
+/* ---- Marqueurs : la couleur de catégorie (bordure/icône, var(--marker-color) posée
+   par lieu) reste inchangée — seul le fond BLANC des gros marqueurs (qui jurerait sur
+   des tuiles sombres) passe en --card-bg, et les petits points pleins (vue dézoomée)
+   gagnent un fin contour sombre pour se détacher des tuiles. ---- */
+[data-theme="dark"] .custom-category-marker div { background-color: var(--card-bg); }
+[data-theme="dark"] .location-dot-marker div { box-shadow: 0 0 0 2px var(--map-water), 0 1px 4px rgba(0,0,0,.6); }
+[data-theme="dark"] .location-dot-marker-multi .loc-multi-group-dot { background: var(--card-bg); box-shadow: 0 0 0 1px var(--map-water), 0 1px 4px rgba(0,0,0,.5); }
+
+/* ---- Leaflet (popups/tooltips/contrôles natifs — jamais stylés par ce site jusqu'ici,
+   d'où le blanc par défaut de leaflet.css qui jurerait sur des tuiles sombres). ---- */
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-tooltip { background: var(--card-bg); color: var(--text-main); box-shadow: var(--shadow-color); }
+[data-theme="dark"] .leaflet-popup-tip { background: var(--card-bg); }
+[data-theme="dark"] .leaflet-bar a,
+[data-theme="dark"] .leaflet-control-zoom a { background: var(--card-bg); color: var(--text-main); border-color: var(--input-border); }
+[data-theme="dark"] .leaflet-bar a:hover { background: var(--card-2-bg); }
+[data-theme="dark"] .leaflet-control-attribution { background: rgba(18,21,27,.85); color: var(--muted-text); }
+[data-theme="dark"] .leaflet-control-attribution a { color: var(--accent); }
+
+/* Repli CSS pour les tuiles sombres (voir USE_CSS_TILE_FALLBACK dans script.js, activé
+   par défaut) : filtre sur le PANNEAU DE TUILES uniquement (jamais .leaflet-container
+   entier, qui inverserait aussi les marqueurs/popups/contrôles déjà recolorés ci-dessus). */
+.map-css-dark-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.3); }
+
+/* ---- Barres de défilement (webkit) ---- */
+[data-theme="dark"] ::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,.12) !important; }
+[data-theme="dark"] #sidebar-details::-webkit-scrollbar-thumb { background: #2A303B !important; }
 
 .app-container { width: 100%; height: 100%; display: flex; background: #fff; position: relative; }
 

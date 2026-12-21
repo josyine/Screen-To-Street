@@ -16,6 +16,25 @@
     --dg-mute: #8A8FA0;
 }
 
+/* MODE SOMBRE (demande du 22/12/2026, palette "Midnight Ink") — redéfinit les
+   variables de ce fichier (--dg-*) dans le même attribut [data-theme="dark"] que
+   style.css (posé sur <html>, les variables sont donc visibles ici aussi) ; --card-bg
+   est celle déjà déclarée par style.css. Les quelques fonds blancs codés en dur
+   (pas via --dg-lav/--dg-pink) sont listés individuellement ci-dessous. */
+[data-theme="dark"] {
+    --dg-mag: #FF3D7A;
+    --dg-ink: #ECEEF2;
+    --dg-lav: #252A35;
+    --dg-pink: rgba(255,61,122,.14);
+    --dg-mute: #8C93A1;
+}
+[data-theme="dark"] .games-fab-btn,
+[data-theme="dark"] .dg-sheet,
+[data-theme="dark"] .dg-minicard,
+[data-theme="dark"] .dg-trip-dot,
+[data-theme="dark"] .dg-lb-fandom-opt,
+[data-theme="dark"] .dg-lb-seg button.on { background: var(--card-bg) !important; }
+
 /* ---------- Bouton déclencheur (pile FAB bas-droite, voir map.html) ---------- */
 /* Contrairement au bouton framboise de référence (.badges-fab-btn, masqué sur
    ordinateur), CE bouton reste visible sur ordinateur ET mobile puisque le hub doit
