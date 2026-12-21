@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script>(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 <script>
 /* RGPD/ePrivacy (demande du 07/12/2026) : indique a Google "Consent Mode" que les cookies
    publicitaires sont refuses par defaut, AVANT que le script AdSense juste en dessous ne se
@@ -92,7 +93,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.min.css?v=20261221" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261221-2" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -592,7 +593,7 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
 <script defer src="countries.min.js?v=20261205"></script>
 <script type="module" src="firebase-init.min.js?v=20261220"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261221"></script>
+<script defer src="script.min.js?v=20261221-2"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     // La fenêtre "Unlock Passes" est entièrement gérée par script.js (openCartModal /
@@ -990,9 +991,11 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
     }
 
     // ==========================================
-    // MODE SOMBRE (demande du 21/12/2026) — voir window.getTheme()/applyTheme() dans
-    // script.js (appliqué sur toutes les pages qui le chargent, pas seulement ici).
-    // ==========================================
+    // MODE SOMBRE (demande du 21/12/2026, palette "Midnight Ink" le 22/12/2026) — voir
+    // window.getTheme()/applyTheme() dans script.js (appliqué sur toutes les pages qui le
+    // chargent, pas seulement ici). Synchronisé dans le compte cloud quand connecté (même
+    // mécanisme — window.syncUserData() — que les autres préférences de cette page) ;
+    // reste fonctionnel sans compte, juste local dans ce cas.
     const darkModeToggle = document.getElementById('dark-mode-toggle');
     if (darkModeToggle) {
         setToggleState(darkModeToggle, typeof window.getTheme === 'function' && window.getTheme() === 'dark');
@@ -1000,6 +1003,7 @@ select{border:1px solid #cbd5e1;border-radius:8px;padding:10px 16px;font-size:13
             const next = darkModeToggle.classList.contains('on') ? 'light' : 'dark';
             setToggleState(darkModeToggle, next === 'dark');
             if (typeof window.applyTheme === 'function') window.applyTheme(next);
+            if (typeof window.syncUserData === 'function') window.syncUserData({ theme: next });
         });
     }
     if (cookiePrefsSave) {
