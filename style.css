@@ -1,9 +1,69 @@
-:root { --sidebar-bg: linear-gradient(160deg,#F5F3FC,#E9DFF6); --accent-pink: #FCE7F0; --primary-magenta: #D42759; --text-main: #1e293b; --border-color: #cbd5e1; --muted-text: #64748b; --marker-size: 28px; --icon-size: 14px;}
+:root { --sidebar-bg: linear-gradient(160deg,#F5F3FC,#E9DFF6); --accent-pink: #FCE7F0; --primary-magenta: #D42759; --text-main: #1e293b; --border-color: #cbd5e1; --muted-text: #64748b; --marker-size: 28px; --icon-size: 14px; --page-bg: #E7E9EC; --card-bg: #ffffff; --input-bg: #f8fafc;}
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
 a { text-decoration: none; }
 
-body { background: #E7E9EC; color: var(--text-main); height: 100vh; width: 100vw; display: flex; overflow: hidden; }
+body { background: var(--page-bg); color: var(--text-main); height: 100vh; width: 100vw; display: flex; overflow: hidden; }
 .hidden { display: none !important; }
+
+/* ==========================================
+   MODE SOMBRE (demande du 21/12/2026, "ajoute un bouton pour passer le site en mode
+   sombre", onglet Settings) — voir window.applyTheme()/getTheme() dans script.js
+   (appelé sur toutes les pages qui le chargent) et le bouton de settings.html.
+   Un seul attribut `data-theme="dark"` sur <html>, et ce bloc redéfinit les variables
+   déjà en place ci-dessus PLUS les classes partagées les plus courantes (presque
+   toutes les pages "fiche" — settings/wishlist/visited/account/trips/badges/
+   friends/feed/map-artists/map-destinations/payment/legal — reprennent le même
+   gabarit .page/.card/.row/.box-container copié-collé d'une page à l'autre, chacune
+   dans son PROPRE <style> plutôt que depuis ce fichier partagé). Les sélecteurs
+   ci-dessous sont volontairement plus spécifiques ([data-theme="dark"] X a plus de
+   poids qu'un simple X) pour l'emporter sur ces styles en ligne, peu importe l'ordre
+   de chargement. Portée : le tronc commun (fond, cartes, texte, champs, boutons,
+   barre latérale de la carte) — les composants très spécifiques à une page (jeux
+   quotidiens, classement, tableaux admin, embeds réseaux sociaux) ne sont pas
+   retouchés dans cette première passe. */
+[data-theme="dark"] {
+    --sidebar-bg: linear-gradient(160deg,#1A1625,#211C30);
+    --accent-pink: #3A2230;
+    --text-main: #E4E6EB;
+    --border-color: #3A3A4A;
+    --muted-text: #9397A6;
+    --page-bg: #15131C;
+    --card-bg: #1E1B29;
+    --input-bg: #2A2636;
+}
+[data-theme="dark"] body,
+[data-theme="dark"] .page { background: var(--page-bg); color: var(--text-main); }
+[data-theme="dark"] .card,
+[data-theme="dark"] .box-container,
+[data-theme="dark"] .modal-box,
+[data-theme="dark"] .submission-card,
+[data-theme="dark"] .provider-badge,
+[data-theme="dark"] .state-box,
+[data-theme="dark"] .dropdown-menu,
+[data-theme="dark"] .field-value { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] .row { border-bottom-color: var(--border-color); }
+[data-theme="dark"] .row-label,
+[data-theme="dark"] .dropdown-option,
+[data-theme="dark"] .filter-item-label { color: var(--text-main); }
+[data-theme="dark"] .dropdown-option:hover { background: rgba(255,255,255,.06); }
+[data-theme="dark"] .row-sub,
+[data-theme="dark"] .sub,
+[data-theme="dark"] .pg-sub,
+[data-theme="dark"] .section-title,
+[data-theme="dark"] .field-label,
+[data-theme="dark"] .state-box { color: var(--muted-text); }
+[data-theme="dark"] select,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="url"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] textarea { background: var(--input-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] .btn-outline,
+[data-theme="dark"] .gmaps-btn,
+[data-theme="dark"] .header-icon-btn { background: var(--card-bg); color: var(--text-main); border-color: var(--border-color); }
+[data-theme="dark"] .toggle.off { background: #3A3A4A; }
 
 .app-container { width: 100%; height: 100%; display: flex; background: #fff; position: relative; }
 

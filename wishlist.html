@@ -93,7 +93,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.min.css?v=20261205" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261221" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -357,7 +357,6 @@ h1.pg-title { font-size: 28px; font-weight: 700; color: #D42759; text-align: cen
 
 <div class="page">
     <div class="card">
-      <a href="map.html" class="back-link" data-i18n="backToMap">← Back to Map</a>
       <h1 class="pg-title" data-i18n="wishTitle">My Wishlist</h1>
       <div class="pg-sub" id="wish-count-sub">0 places saved</div>
 
@@ -445,7 +444,7 @@ h1.pg-title { font-size: 28px; font-weight: 700; color: #D42759; text-align: cen
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script type="module" src="firebase-init.min.js?v=20261220"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
-<script defer src="script.min.js?v=20261218"></script>
+<script defer src="script.min.js?v=20261221"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     // La fenêtre "Unlock Passes" est entièrement gérée par script.js (openCartModal /
