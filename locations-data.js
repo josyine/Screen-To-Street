@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-21T21:48:19.967Z.
+// Généré le 2026-12-22T07:50:41.245Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -20149,6 +20149,107 @@ window.STATIC_LOCATIONS = [
       "https://www.youtube.com/watch?v=sZTk6rrnPgg"
     ],
     "ytId": "xewcmM_msiY"
+  },
+  {
+    "id": "new-ghOjz2PMJSAtEzkTrAWv",
+    "name": "Smob Hanam",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Hanam",
+    "category": "Run BTS",
+    "year": "2018",
+    "address": "4F, Starfield Hanam, 750 Misa-daero, Hanam-si, Gyeonggi-do, South Korea (경기도 하남시 미사대로 750 스타필드 하남 4층)",
+    "lat": 37.5455,
+    "lng": 127.2236,
+    "img": "images/admin-upload-new-ghOjz2PMJSAtEzkTrAWv-photo.jpg",
+    "addedAt": 1797894101465,
+    "episodeLabel": "Run BTS",
+    "episode": "42",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Dress for Active Play"
+        },
+        "text": {
+          "en": "Wear comfortable athletic clothes and closed-toe sneakers—you will need proper footwear to participate in the climbing walls, high-ropes course, and Free Fall jump. Lockers are available on-site for bags and jackets."
+        }
+      },
+      {
+        "title": {
+          "en": "Watch Your 2-Hour Clock"
+        },
+        "text": {
+          "en": "Standard tickets cover a 2-hour session, and overtime fees are billed in 10-minute increments. Keep an eye on your wristband timer so you can hit the archery, basketball, and ropes courses without rushing at the exit."
+        }
+      },
+      {
+        "title": {
+          "en": "Double-Check the Branch Location"
+        },
+        "text": {
+          "en": "While the brand operates several similar Smob / Sports Monster locations across South Korea—including Starfield Goyang, Suwon, Anseong, and Daejeon—Hanam is the exact branch where Run BTS! Episode 42 was filmed."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Located on the 4th floor of Starfield Hanam—one of South Korea’s largest mega-malls just east of Seoul—Sports Monster Hanam (now also known as Smob) is a sprawling indoor sports and adventure theme park designed for both casual fun and adrenaline seekers. Spanning four themed zones (Basic, Exciting, Adventure, and Digital), the complex packs climbing walls, high-ropes courses, ziplines, archery ranges, basketball courts, and interactive VR games under one roof, making it a popular weekend outing regardless of the weather.</p><!--stss:footsteps--><p>BTS brought their signature chaotic competitiveness to Sports Monster Hanam for Run BTS! Episode 42, which aired in February 2018. For the episode, the members went head-to-head on a timed indoor obstacle course combining physical and precision challenges, including archery, basketball, rock climbing, a high-ropes course with a zipline, and the Free Fall drop. The episode remains a fan favorite—especially for V (Kim Taehyung)’s memorable leap from the elevated platform and the members' fierce rivalry across the agility and shooting stations.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 5 (Hanam Line) to Hanam Geomdansan Station (Exit 1), then walk about 10 minutes straight to Starfield Hanam. Take the mall elevators up to the 4th floor."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Open daily from 10:00 AM to 10:00 PM. Standard 2-hour admission is approximately 26,000–30,000 KRW per person, with an additional fee charged for every 10 minutes past the limit."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Starfield Hanam is fully wheelchair accessible with step-free entrances, spacious elevators directly to the 4th floor, and accessible restrooms. Inside Smob/Sports Monster, spectator areas and lower-level zones are flat, though active attractions (such as the climbing wall, high-ropes course, and Free Fall) have physical and safety restrictions."
+        }
+      }
+    ],
+    "episodeLink": "https://weverse.io/bts/media/0-105457273",
+    "ytId": "sLTPVCAF7uE",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-ghOjz2PMJSAtEzkTrAWv-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5417,
+            "y": 0.6144,
+            "member": "Jimin"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "imgCredit": "Screentostreet",
+    "officialLink": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=65501"
   },
   {
     "id": "new-H96elbxdaie2bELUgxcW",
