@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-27T18:33:52.968Z.
+// Généré le 2026-12-27T23:09:14.123Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -32444,6 +32444,132 @@ window.STATIC_LOCATIONS = [
             "member": "RM"
           }
         ]
+      }
+    ]
+  },
+  {
+    "id": "new-SP468PbNnQkJRIJftmOu",
+    "name": "Dobong Forest Village",
+    "group": "BTS",
+    "member": "RM, Jin, J-Hope, Jimin, V, Jungkook",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Run BTS",
+    "year": "2021",
+    "address": "54-14 Dobongsan-gil, Dobong-gu, Seoul, South Korea (서울특별시 도봉구 도봉산길 54-14)",
+    "lat": 37.6873704,
+    "lng": 127.04504,
+    "img": "images/admin-upload-new-SP468PbNnQkJRIJftmOu-photo.jpg",
+    "addedAt": 1798407937511,
+    "episodeLabel": "Run BTS",
+    "episode": "133, 134, 135",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect the Working Retreat Center"
+        },
+        "text": {
+          "en": "Because Dobong Forest Village is an active seminar and accommodation facility hosting real workshops and private groups, refrain from entering interior meeting rooms or lodging buildings uninvited. Viewing the exterior and surrounding forest paths is the best way to experience the location respectfully."
+        }
+      },
+      {
+        "title": {
+          "en": "Combine with RM & SUGA Spots Nearby"
+        },
+        "text": {
+          "en": "The center sits right near the trailheads for Mount Dobongsan, making it easy to link multiple BTS landmarks in a single northern Seoul outing—including Sinseondae Peak (hiked by RM) and the Suga Forest commemorative area."
+        }
+      },
+      {
+        "title": {
+          "en": "Bring Walking Shoes"
+        },
+        "text": {
+          "en": "Even if you only stroll around the forest entrance area near the center before heading up the park trails, comfortable walking shoes are recommended for the gentle incline leading from the subway station toward the mountain."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Nestled at the base of Mount Dobongsan and surrounded by the lush forests of Bukhansan National Park, Dobong Forest Village (도봉숲속마을) is an eco-friendly training, retreat, and accommodation center in northern Seoul. Primarily designed for corporate seminars, workshops, and group retreats, its peaceful wooded setting offers a refreshing escape from the city’s busy center while remaining directly accessible via the Seoul subway network.</p><!--stss:footsteps--><p>Dobong Forest Village served as the main filming location for the three-part \"Workshop Special\" arc of Run BTS! (Episodes 133, 134, and 135), which aired in March 2021. Across the seminar rooms and conference halls, the members leaned into the corporate-retreat theme with a mix of chaotic indoor challenges:<br><br>Giant Floor Keyboard Challenge: Members raced to type accurately on an oversized keyboard laid across the floor.<br>Conference Room Treasure Hunt: A frantic search for hidden items tucked away throughout the meeting rooms.<br>Corporate-Style Item Presentations: Members pitched personal objects with deadpan office-meeting flair, turning everyday items into mock business presentations.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 1 or Line 7 to Dobongsan Station (Exit 1), then walk approximately 10 minutes straight toward the Mount Dobongsan trailhead along Dobongsan-gil."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Facility access and overnight stays are intended for booked seminars, workshops, and groups; check the official Dobong Forest Village website for current reservation details and facility availability. The surrounding neighborhood paths leading to Bukhansan National Park are free and open daily."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The main approach from Dobongsan Station follows a slightly inclined mountain-access road, though paved pathways lead up to the center. Specific interior elevator and step-free access details depend on the individual seminar building—verify directly with the center if visiting for a booked event requiring wheelchair accessibility."
+        }
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "tweetUrl": "https://x.com/iIlejeons/status/1372052255751344132",
+    "episodeLink": "https://weverse.io/bts/media/1-6750997",
+    "ytId": "Vf3a8tiaUZ8",
+    "officialLink": "http://www.forestville.co.kr/xe/",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-SP468PbNnQkJRIJftmOu-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.1198,
+            "y": 0.51,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.2891,
+            "y": 0.5423,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.4453,
+            "y": 0.5548,
+            "member": "RM"
+          },
+          {
+            "x": 0.5781,
+            "y": 0.5622,
+            "member": "V"
+          },
+          {
+            "x": 0.7214,
+            "y": 0.5548,
+            "member": "Jin"
+          },
+          {
+            "x": 0.8542,
+            "y": 0.5771,
+            "member": "J-Hope"
+          }
+        ],
+        "format": "landscape"
       }
     ]
   },
