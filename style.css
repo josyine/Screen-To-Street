@@ -142,6 +142,44 @@ body { background: var(--page-bg); color: var(--text-main); height: 100vh; width
 [data-theme="dark"] ::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,.12) !important; }
 [data-theme="dark"] #sidebar-details::-webkit-scrollbar-thumb { background: #2A303B !important; }
 
+/* ---- BUG signalé le 27/12/2026, "le menu des filtres et la liste des locations... le
+   fond est toujours blanc" : .card-box (map.html — panneau GROUP/MEMBER/AREA/YEAR ET
+   panneau CATEGORIES/LOCATIONS, les DEUX utilisent cette même classe) n'était pas encore
+   couvert (seul .card l'était, nom de classe différent). Les champs/dropdowns qu'il
+   contient (.filter-select, .multi-select-btn/-panel/-option) avaient le même oubli. ---- */
+[data-theme="dark"] .card-box { background: var(--card-bg) !important; }
+[data-theme="dark"] .filter-select,
+[data-theme="dark"] .multi-select-btn,
+[data-theme="dark"] .multi-select-panel { background: var(--input-bg) !important; color: var(--text-main) !important; border-color: var(--input-border) !important; }
+[data-theme="dark"] .multi-select-option { color: var(--text-main); }
+[data-theme="dark"] .multi-select-option:hover { background: var(--card-2-bg); }
+[data-theme="dark"] .reset-filters-btn { color: var(--muted-text); }
+
+/* ---- BUG signalé le 27/12/2026, "le logo Screentostreet ne se voit plus" : l'icône (un
+   <path> SVG) et "Screen To" (.brand-text) sont postés en encre foncée #2E3644, illisibles
+   sur un fond maintenant sombre — "Street" (fill/color inline, voir le <b style="color:
+   #D42759">) passe à --accent comme le reste des accents magenta du site. ---- */
+[data-theme="dark"] .universal-logo svg path { fill: var(--text-main); }
+[data-theme="dark"] .universal-logo svg circle { fill: var(--accent); }
+[data-theme="dark"] .brand-text { color: var(--text-main) !important; }
+[data-theme="dark"] .brand-text b { color: var(--accent) !important; }
+[data-theme="dark"] .tagline { color: var(--muted-text) !important; }
+
+/* ---- BUG signalé le 27/12/2026, "le fond est animé... il faut garder cette animation...
+   mais l'adapter avec la nouvelle palette" (settings/wishlist/visited/account/trips/
+   badges/friends/feed/payment/profile/legal partagent ce même fond animé — dégradé
+   "blobs" + ligne pointillée + points, voir .hero-background, .blob-1/2/3, .route-line,
+   .dot-a/b/c dans le <style> propre à chaque page). Animation INCHANGÉE (mêmes @keyframes) :
+   seules les couleurs changent ici. ---- */
+[data-theme="dark"] .hero-background { background: linear-gradient(135deg, #12151B, #1A1D28, #20242F, #1A1D28); background-size: 200% 200%; }
+[data-theme="dark"] .blob-1 { background: #2A2440; }
+[data-theme="dark"] .blob-2 { background: rgba(255,61,122,.18); }
+[data-theme="dark"] .blob-3 { background: #241F38; }
+[data-theme="dark"] .route-line { stroke: #3A3F56; }
+[data-theme="dark"] .dot-a,
+[data-theme="dark"] .dot-b { fill: #6B6F94; }
+[data-theme="dark"] .dot-c { fill: var(--accent); }
+
 .app-container { width: 100%; height: 100%; display: flex; background: #fff; position: relative; }
 
 /* Top Nav (pour Map et Trips) */
