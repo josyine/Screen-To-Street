@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-28T08:41:22.208Z.
+// Généré le 2026-12-28T23:29:31.091Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -31473,6 +31473,118 @@ window.STATIC_LOCATIONS = [
     "imgCredit": "Tjwlgns / CC BY 4.0"
   },
   {
+    "id": "new-njRhi1xCMqihx5gtHRYj",
+    "name": "AD646 Pool Villa Pension",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Gapyeong",
+    "category": "Run BTS",
+    "year": "2018, 2019",
+    "address": "508-78 Yongchu-ro, Gapyeong-eup, Gapyeong-gun, Gyeonggi-do, South Korea (경기 가평군 가평읍 용추로 508-78)",
+    "lat": 37.86156,
+    "lng": 127.46977,
+    "img": "images/admin-upload-new-njRhi1xCMqihx5gtHRYj-photo.jpg",
+    "addedAt": 1798493405975,
+    "episodeLabel": "Run BTS",
+    "episode": "53, 54, 55, 56, 73",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "episodeLink": "https://weverse.io/bts/media/2-105470581",
+    "naverLink": "",
+    "officialLink": "https://www.ad646.com/",
+    "imgCredit": "AI-generated illustrative image",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect Private Guests"
+        },
+        "text": {
+          "en": "Because AD646 is an active private pool villa rental, avoid entering the grounds or peeking over fences if you do not have a confirmed overnight booking."
+        }
+      },
+      {
+        "title": {
+          "en": "Plan a Group Stay"
+        },
+        "text": {
+          "en": "If you are traveling with a group of friends, you can book one of the three independent villas (Units A, B, or C) directly through the official AD646 website to recreate the BTS Picnic barbecue and pool experience."
+        }
+      },
+      {
+        "title": {
+          "en": "Enjoy Yongchu Valley Nearby"
+        },
+        "text": {
+          "en": "Even if you aren't staying overnight, the surrounding Yongchu Valley area in Gapyeong is a wonderful nature stop known for its forested trails, mountain streams, and scenic day-trip spots."
+        }
+      }
+    ],
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take the ITX-Cheongchun or Gyeongchun Line train to Gapyeong Station, then take a taxi (about 15–20 minutes) or local bus toward Yongchu Valley. A car or taxi is strongly recommended for door-to-door access."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Room details, seasonal rates, and bookings for Units A, B, and C are available directly on the official AD646 Pool Villa Pension website."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "As a private villa property nestled in a mountainous valley, terrain includes outdoor slopes and multi-level villa features—verify specific step-free access details directly with the pension before booking."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Nestled in the scenic forests right beside Yongchu Valley in Gapyeong County, AD646 Pool Villa Pension (AD646 풀빌라펜션) is a serene private getaway tailored for group retreats. The property features three standalone villas (Units A, B, and C), each equipped with private barbecue areas and swimming pools—offering a peaceful escape into nature just outside Seoul.</p><!--stss:footsteps--><p>AD646 holds a special place in Run BTS! history after hosting two memorable arcs:</p><p>2018: Run BTS! Episodes 53–56 (\"BTS Picnic\"): All seven members spent a relaxing retreat at the villa, filled with classic group moments—cooking a lively outdoor barbecue, playing board games, belting out songs during karaoke, and sharing heartfelt, hilarious readings of their own handwritten poems.</p><p>2019: Run BTS! Episode 73 (\"Run BTS Drama\"): The group returned to the property to use its spacious interiors and natural backdrop as the filming set for a mini-drama written, directed, and acted out by the members themselves.</p>"
+    },
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=sAjsD2UDrdY"
+    ],
+    "ytId": "cc2tKVmjjT4",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-njRhi1xCMqihx5gtHRYj-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.2734,
+            "y": 0.5287,
+            "member": "Suga"
+          },
+          {
+            "x": 0.5651,
+            "y": 0.4808,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.7422,
+            "y": 0.4767,
+            "member": "V"
+          }
+        ]
+      }
+    ],
+    "pinterestUrl": "https://in.pinterest.com/pin/693061830157808644/"
+  },
+  {
     "id": "new-Nso4Pon4f7XU4fev5YfV",
     "name": "Whitney Museum of American Art",
     "group": "BTS",
@@ -32154,6 +32266,94 @@ window.STATIC_LOCATIONS = [
     "pinterestUrl": "https://in.pinterest.com/pin/1085367578918456757/"
   },
   {
+    "id": "new-PJZ3lOP0b8Qz6PZMMrRS",
+    "name": "Art of Tennis (아트오브테니스)",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Run BTS",
+    "year": "2021",
+    "address": "B2, Any Tower, 7 Gangnam-daero 53-gil, Seocho-gu, Seoul, South Korea (서울특별시 서초구 강남대로53길 7 애니타워 지하 2층)",
+    "lat": 37.4959,
+    "lng": 127.028,
+    "img": "",
+    "addedAt": 1798489164049,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "recreatedPhotos": [],
+    "episodeLink": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "recreatedPhoto": "",
+    "imgCredit": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect the Private Lesson Space"
+        },
+        "text": {
+          "en": "Because Art of Tennis is an active, indoor membership/lesson facility located inside a commercial office building, avoid entering the courts to film or take photos without permission."
+        }
+      },
+      {
+        "title": {
+          "en": "Rewatch Before You Visit"
+        },
+        "text": {
+          "en": "Pull up Run BTS! Episodes 129–130 or Jin’s September 2021 BANGTAN BOMB on YouTube beforehand to relive the members' training progression."
+        }
+      },
+      {
+        "title": {
+          "en": "Easy Gangnam Add-On"
+        },
+        "text": {
+          "en": "Since it sits just 1 to 2 minutes from Gangnam Station Exit 5, you can easily pass by the exterior of Any Tower while exploring other BTS filming spots, cafés, and restaurants in the Gangnam/Seocho area."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Tucked underground on the B2 level of Any Tower right near Gangnam Station in Seoul's Seocho-gu district, Art of Tennis (아트오브테니스) is a sleek, climate-controlled indoor tennis club designed for convenient year-round lessons and private practice. Its central location just steps from the subway makes it a popular spot for office workers and enthusiasts looking to train without worrying about Seoul's summer heat or winter chill.</p><!--stss:footsteps--><p>Art of Tennis is recognized by fans as one of the indoor training grounds connected to BTS’s multi-month tennis arc:<br><br>Run BTS! Long-Term Tennis Project (Episodes 129 &amp; 130): Aired in February 2021, these episodes followed the members as they learned tennis from scratch over several months in preparation for their internal BTS Tennis Championship. Alongside group sessions on outdoor courts, several members took individual and small-group indoor lessons—including at Art of Tennis.<br><br>Jin’s Dedicated Practice: Jin, who ultimately won the Run BTS! tournament and continued playing tennis as a personal hobby, was especially fond of practicing at indoor facilities like this one. Clips of his private training sessions were later featured in the official video [BANGTAN BOMB] Jin's Tennis Practice, released on BANGTANTV in September 2021.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take Seoul Subway Line 2 or the Shinbundang Line to Gangnam Station (Exit 5), then walk approximately 1 to 2 minutes straight to Any Tower."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Operating hours and court/lesson rates vary by reservation and membership; check ahead directly with the facility if you are interested in booking a lesson. It is also listed on fan-curated BTS filming-location maps such as Doltown."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Located on the B2 level of a modern commercial tower (Any Tower), the building features elevator access down to the basement levels, though indoor court access itself involves standard sports-facility flooring and layout."
+        }
+      }
+    ],
+    "ytId": "",
+    "pinterestUrl": "https://it.pinterest.com/pin/753227106429407823/",
+    "officialLink": "https://m.blog.naver.com/bja1992/222214634906"
+  },
+  {
     "id": "new-PsvnOivG6S2lgbaFKuET",
     "name": "Uijeongbu Art Library (의정부미술도서관)",
     "group": "BTS",
@@ -32457,8 +32657,8 @@ window.STATIC_LOCATIONS = [
     "category": "Run BTS",
     "year": "2021",
     "address": "54-14 Dobongsan-gil, Dobong-gu, Seoul, South Korea (서울특별시 도봉구 도봉산길 54-14)",
-    "lat": 37.6873704,
-    "lng": 127.04504,
+    "lat": 37.68745,
+    "lng": 127.03851,
     "img": "images/admin-upload-new-SP468PbNnQkJRIJftmOu-photo.jpg",
     "addedAt": 1798407937511,
     "episodeLabel": "Run BTS",
