@@ -119,22 +119,39 @@ window.switchAdminViewMode = function (mode) {
 // ==========================================
 // 0. CONFIGURATION DU FOND DE CARTE
 // ==========================================
-// Le style OSM Carto standard (tile.openstreetmap.org) affiche les noms de lieux
-// uniquement dans la langue/écriture locale (ex: 서울특별시 plutôt que "Seoul" en Corée),
-// illisible pour une bonne partie des visiteurs du site. On utilise donc le style
-// "osm-intl" de Wikimedia — construit par Wikimedia précisément pour son public
-// multilingue mondial : mêmes données et mêmes couleurs qu'OSM Carto standard (fond
-// crème, parcs en vert, eau en bleu, routes en jaune/orange), mais avec les noms
-// internationaux/latins ajoutés à côté du nom local. Entièrement gratuit, sans
-// inscription ni clé API, un seul hôte (pas de sous-domaines a/b/c comme OSM standard).
-// (Seule condition d'usage : garder l'attribution "OpenStreetMap contributors" visible,
-// déjà incluse ci-dessous, et rester dans un usage raisonnable — largement le cas ici.)
-// CARTO a été écarté : il a changé sa politique en août 2026 et impose désormais une clé.
-const OSM_TILE_URL = 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png';
-// Repli automatique sur OSM Carto standard (labels locaux uniquement, mais robuste et
-// toujours disponible) si le style Wikimedia venait à devenir inaccessible — mieux vaut
-// une carte lisible dans une langue que pas de carte du tout. Voir attachOSMFallback().
-const OSM_TILE_FALLBACK_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+// BUG corrigé (signalé le 28/12/2026, "pourquoi la carte ne s'affiche plus ?" — carte
+// totalement vide, vérifié ensemble via l'onglet Network du navigateur) : le style
+// "osm-intl" de Wikimedia (utilisé ici depuis le début, voir l'historique ci-dessous)
+// est devenu inaccessible — chaque requête de tuile échoue désormais avec
+// `net::ERR_BLOCKED_BY_ORB` (Chrome bloque la réponse, très probablement parce que
+// Wikimedia a changé quelque chose de son côté — en-têtes de réponse ou politique
+// d'accès — exactement le même genre de rupture déjà rencontrée avec CARTO, voir plus
+// bas). attachOSMFallback() ci-dessous est pourtant CENSÉE rattraper ce cas précis en
+// basculant automatiquement vers OSM standard après quelques échecs — mais soit ce
+// blocage ne déclenche pas l'évènement `tileerror` de Leaflet (contrairement à un 404
+// classique), soit le repli n'a simplement pas le temps de s'activer avant que la
+// personne ne referme déjà la page face à une carte vide. Plutôt que de dépendre
+// entièrement de ce repli pour un service qui ne fonctionne manifestement plus,
+// OSM_TILE_URL pointe maintenant DIRECTEMENT vers le style standard OpenStreetMap
+// (tile.openstreetmap.org) — un service utilisé par un très grand nombre de sites,
+// nettement moins susceptible de subir le même genre de blocage. Compromis assumé :
+// les noms de lieux s'affichent uniquement dans la langue/écriture locale (ex:
+// 서울특별시 plutôt que "Seoul" en Corée) plutôt qu'en complément international/latin —
+// un inconvénient réel, mais sans commune mesure avec une carte qui ne s'affiche plus
+// du tout. L'ancienne URL Wikimedia est gardée ci-dessous à titre de repli (au cas où
+// elle redeviendrait fonctionnelle un jour), inchangée dans son rôle.
+//
+// Historique (pourquoi Wikimedia avait été choisi à l'origine) : le style OSM Carto
+// standard affiche les noms de lieux uniquement dans la langue/écriture locale,
+// illisible pour une bonne partie des visiteurs du site — le style "osm-intl" de
+// Wikimedia, construit précisément pour son public multilingue mondial, ajoutait les
+// noms internationaux/latins à côté du nom local (mêmes données/couleurs qu'OSM Carto
+// par ailleurs). CARTO avait déjà été écarté avant lui : il a changé sa politique en
+// août 2026 et impose désormais une clé.
+const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+// Repli (voir la note ci-dessus — actuellement inaccessible, gardé au cas où ça
+// redeviendrait fonctionnel ; voir attachOSMFallback() plus bas).
+const OSM_TILE_FALLBACK_URL = 'https://maps.wikimedia.org/osm-intl/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 // Tuiles sombres (demande du 22/12/2026, mode sombre "Midnight Ink") — CARTO Dark Matter,
