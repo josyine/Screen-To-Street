@@ -1060,6 +1060,18 @@ recomposée, sans texte ni légende.`;
     // (445px) ne collait pas au vrai format de chaque épingle, laissant du vide. Hauteur
     // réelle récupérée via l'API oEmbed publique de Pinterest ; 445/345 (ratio d'avant) en
     // repli si cet appel échoue.
+    // BUG corrigé (signalé le 29/12/2026 pour le lieu AD646, lien
+    // https://in.pinterest.com/pin/693061830157808644/) : ce correctif-ci n'avait jamais
+    // reçu la suite du MÊME correctif que renderPinterestEmbedOnDetails() dans script.js
+    // (demande du 11/12/2026, lieu "Korean Folk Village") — l'API oEmbed PUBLIQUE de
+    // Pinterest ne reconnaît fiablement que le domaine canonique www.pinterest.com dans son
+    // paramètre `url`, jamais un sous-domaine RÉGIONAL (in./kr./fr.pinterest.com, que
+    // Pinterest génère couramment et que ce site accepte à dessein) : passée telle quelle,
+    // cette URL régionale faisait échouer silencieusement fetchPinterestEmbedHeight() (repli
+    // sur 445px, pensé pour une épingle portrait) — pour une épingle d'un format différent,
+    // ce repli laissait un grand vide ou rognait l'aperçu. Reconstruit maintenant une URL
+    // canonique à partir du pinId déjà extrait (fiable quel que soit le sous-domaine
+    // d'origine) avant d'interroger oEmbed, exactement comme côté fiche publique.
     async function fetchPinterestEmbedHeight(pinterestUrl) {
         try {
             const r = await fetch(`https://www.pinterest.com/oembed.json?url=${encodeURIComponent(pinterestUrl)}`);
@@ -1074,7 +1086,8 @@ recomposée, sans texte ni légende.`;
     async function renderPinterestEmbed(container, pinterestUrl) {
         const pinId = extractPinterestPinId(pinterestUrl);
         if (pinId) {
-            const height = (await fetchPinterestEmbedHeight(pinterestUrl)) || 445;
+            const canonicalPinUrl = `https://www.pinterest.com/pin/${pinId}/`;
+            const height = (await fetchPinterestEmbedHeight(canonicalPinUrl)) || 445;
             container.innerHTML = `<iframe src="https://assets.pinterest.com/ext/embed.html?id=${encodeURIComponent(pinId)}" height="${height}" width="345" frameborder="0" scrolling="no" style="max-width:100%;"></iframe>`;
             return;
         }
