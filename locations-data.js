@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-30T08:23:19.455Z.
+// Généré le 2026-12-30T20:24:10.998Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -9288,79 +9288,6 @@ window.STATIC_LOCATIONS = [
     "officialLink": "",
     "tweetUrls": [],
     "recreatedPhoto": ""
-  },
-  {
-    "id": 173,
-    "name": "XGame Resort (Inje Bungee Jump)",
-    "group": "BTS",
-    "member": "All",
-    "country": "South Korea",
-    "city": "Inje-gun, Gangwon-do",
-    "category": "Run BTS",
-    "year": "2015",
-    "ytId": "WkWLu-Awxf4",
-    "episodeLink": "https://www.youtube.com/watch?v=KrJfIKaXhY4",
-    "address": "221-12 Hapgang-ri, Inje-eup, Inje-gun, Gangwon-do",
-    "lat": 38.07,
-    "lng": 128.17,
-    "img": "https://images.unsplash.com/photo-1546874177-9e664107314e?w=600",
-    "fullDescription": {
-      "fr": "<p>Dans un épisode légendaire des débuts de Run BTS ! (le Silmido Special), les garçons se sont rendus au XGame Resort, dans les montagnes d'Inje, Gangwon-do, pour affronter leur peur du saut à l'élastique. L'épisode est resté célèbre pour l'hésitation larmoyante de J-Hope et le saut sans peur, tout sourire, de Jungkook.</p><p>Loin du centre de Séoul, la tour de saut du complexe attire encore des ARMY venus revivre les décomptes hurlés des membres avant de sauter à leur tour.</p>",
-      "en": "<p>In a legendary early episode of Run BTS! (Episode 9), the boys went to the X-Game Resort in Inje, Gangwon-do, to face their fears by jumping off Korea’s highest bungee platform, which stands at 63 meters. The episode is famous for the unique challenge where members had to guess a song title while in the air, as well as J-Hope's extreme nervousness contrasting with Jungkook's fearless attitude.</p><p>For ARMYs, walking up to this massive 63-meter-high leaning tower brings back hilarious and touching memories of the members jumping into the night sky over the Naerincheon Stream. It is a true test of courage, exactly like the boys experienced!</p>"
-    },
-    "tipsList": [
-      {
-        "title": {
-          "en": "The T-Express"
-        },
-        "text": {
-          "en": "After seeing the bungee jump, make sure to ride the T-Express, one of the steepest wooden rollercoasters in the world!"
-        }
-      },
-      {
-        "title": {
-          "en": "Safari World"
-        },
-        "text": {
-          "en": "Don't miss the animal enclosures that the members also visited during their rest time."
-        }
-      }
-    ],
-    "practicalInfo": [
-      {
-        "title": {
-          "en": "Pricing"
-        },
-        "text": {
-          "en": "A full day pass is around 50,000 - 60,000 KRW depending on the season."
-        }
-      },
-      {
-        "title": {
-          "en": "What to expect"
-        },
-        "text": {
-          "en": "South Korea's largest theme park, featuring massive rollercoasters and a zoo."
-        }
-      },
-      {
-        "title": {
-          "en": "How to get there"
-        },
-        "text": {
-          "en": "Take the Everline light rail to Jeondae-Everland Station, then the free shuttle bus."
-        }
-      }
-    ],
-    "tiktokUrls": [],
-    "facebookUrl": "",
-    "tweetUrl": "",
-    "instagramUrls": [],
-    "facebookUrls": [],
-    "instagramUrl": "",
-    "youtubeUrls": [],
-    "tiktokUrl": "",
-    "tweetUrls": []
   },
   {
     "id": 178,
@@ -19144,6 +19071,137 @@ window.STATIC_LOCATIONS = [
     }
   },
   {
+    "id": "new-8rFkqGjNRGuc7y8MPOS5",
+    "name": "The Isaac Flower (더이삭플라워)",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Seoul",
+    "category": "Run BTS",
+    "year": "2020",
+    "address": "102 Jindalrae Shopping Mall, 313 Eonju-ro, Gangnam-gu, Seoul, South Korea (서울특별시 강남구 언주로 313 진달래상가 102호)",
+    "lat": 37.49561,
+    "lng": 127.04581,
+    "img": "images/admin-upload-new-8rFkqGjNRGuc7y8MPOS5-photo.jpg",
+    "addedAt": 1798626758232,
+    "episodeLabel": "Run BTS",
+    "episode": "99",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Book a Floral Workshop in Advance"
+        },
+        "text": {
+          "en": "If you want the full Run BTS! experience, inquire ahead about booking one of the shop’s floral arrangement classes—or simply stop by to enjoy a floral tea at the café while admiring the fresh displays."
+        }
+      },
+      {
+        "title": {
+          "en": "Rewatch Episode 99 First"
+        },
+        "text": {
+          "en": "The full \"Florist\" episode is available to watch for free on the official BANGTANTV YouTube channel as well as on Weverse, making it easy to spot the workspace and recall each member's birth flower before visiting."
+        }
+      },
+      {
+        "title": {
+          "en": "Be Respectful of the Family Shop"
+        },
+        "text": {
+          "en": "Keep in mind that The Isaac Flower is a small, active neighborhood business and café; purchase a drink or a small bouquet if you spend time taking photos inside."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Located inside the Jindalrae Shopping Mall along Eonju-ro in Seoul’s Gangnam district, The Isaac Flower (더이삭플라워) is a charming family-run flower studio and café. Combining a working floral arrangement workshop with a cozy café serving beverages and floral teas, it offers visitors a calm, fragrant corner in the middle of busy Gangnam. The shop also hosts hands-on floral arrangement classes by reservation.</p><!--stss:footsteps--><p>The Isaac Flower became an instant ARMY landmark after hosting Run BTS! Episode 99 (\"Florist\"), which aired on April 7, 2020:<br><br>Florists for a Day: All seven members stepped into the shop to take a floral design class led by shop director Isaac Kim, who quickly won over both BTS and fans worldwide with his calm charisma, warm humor, and endless patience.<br><br>Birth Flowers &amp; Arrangements: During the episode, the members first learned the hidden meanings behind their respective birth flowers before putting their skills to the test by crafting boutonnieres and flower crowns.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located in Gangnam-gu along Eonju-ro. Take Seoul Subway Line 3 or the Bundang Line to Dogok Station, or Line 2 / Bundang Line to Seolleung Station, then walk or take a short local bus ride to Jindalrae Shopping Mall (using 더이삭플라워 in Naver Map or KakaoMap for exact walking directions)."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Free to enter as a retail shop and café (pay for drinks, flowers, or reserved workshops). Check ahead on their official channels for current daily opening hours and workshop availability."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "Situated on the ground-floor level (102) of Jindalrae Shopping Mall, the shop is relatively easy to access with minimal steps, though interior aisles inside a compact flower boutique can be narrow when busy."
+        }
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-8rFkqGjNRGuc7y8MPOS5-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.1536,
+            "y": 0.4801,
+            "member": "V"
+          },
+          {
+            "x": 0.2708,
+            "y": 0.5075,
+            "member": "RM"
+          },
+          {
+            "x": 0.3516,
+            "y": 0.5647,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.4453,
+            "y": 0.5572,
+            "member": "Jimin"
+          },
+          {
+            "x": 0.5755,
+            "y": 0.5548,
+            "member": "J-Hope"
+          },
+          {
+            "x": 0.6875,
+            "y": 0.5821,
+            "member": "Suga"
+          },
+          {
+            "x": 0.8281,
+            "y": 0.6194,
+            "member": "Jin"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "officialLink": "https://www.instagram.com/theisaacflower_official/",
+    "episodeLink": "https://weverse.io/bts/media/2-6474196?srsltid=AY6E961LVc-80IAgt8yIgRsrU2I3f4oz8FJkZSj6JycbPRdcnEy6ryKt",
+    "ytId": "76Syt8Y1tJQ"
+  },
+  {
     "lat": 40.7794,
     "group": "BTS",
     "category": "Museums",
@@ -20670,6 +20728,223 @@ window.STATIC_LOCATIONS = [
         "official": true
       }
     ]
+  },
+  {
+    "id": "new-JVWiQiebpzcyNoV0898X",
+    "name": "X-Game Resort (엑스게임리조트)",
+    "group": "BTS",
+    "member": "All",
+    "country": "South Korea",
+    "city": "Inje",
+    "category": "Run BTS",
+    "year": "2015",
+    "address": "2254 Seorak-ro, Inje-eup, Inje-gun, Gangwon-do, South Korea (강원도 인제군 인제읍 설악로 2254)",
+    "lat": 38.07612,
+    "lng": 128.18623,
+    "img": "images/admin-upload-new-JVWiQiebpzcyNoV0898X-photo.jpg",
+    "addedAt": 1798659287951,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "fullDescription": {
+      "en": "<p>Located in the mountainous landscapes of Inje in Gangwon Province—right next to Hapgangjeong Park and the rest area along the Naerincheon River—X-Game Resort (엑스게임리조트) is one of South Korea’s premier destinations for adrenaline sports. The resort is best known for its 63-meter bungee jumping tower, the highest in South Korea, offering jumps with either waist or ankle harnesses. Alongside bungee jumping, the complex features a human slingshot, ziplines, and seasonal rafting on the Naerincheon River.</p><!--stss:footsteps--><p>X-Game Resort became a staple of early Run BTS! lore after serving as the filming location for Episodes 7 through 10 (filmed in October 2015 and aired in late 2015). Across this four-part adventure arc, all seven members took on a series of outdoor challenges:<br><br>Survival Game &amp; ATV Riding: The members faced off in paintball/survival battles and drove ATVs through the rugged terrain.<br>The 63-Meter Bungee Jump (Episode 9): The highlight of the trip was taking the leap from the towering platform overlooking the Naerincheon River. The jump produced some of the show's most iconic reactions—contrasting Jungkook’s fearless enthusiasm with the palpable apprehension of J-Hope and SUGA standing at the edge.</p>"
+    },
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Book Your Jump Ahead"
+        },
+        "text": {
+          "en": "If you plan to recreate Episode 9 and take the 63-meter bungee plunge yourself, check the official X-Game Resort Inje website in advance for seasonal schedules, weather closures, and reservation availability."
+        }
+      },
+      {
+        "title": {
+          "en": "Watch the Season"
+        },
+        "text": {
+          "en": "Outdoor extreme activities like bungee jumping, the slingshot, and rafting are weather-dependent and typically scale back or pause during harsh winter conditions."
+        }
+      },
+      {
+        "title": {
+          "en": "Combine with Gangwon Nature"
+        },
+        "text": {
+          "en": "Because Inje is located in scenic Gangwon-do, pair your visit to the jumping tower and adjacent Hapgangjeong Park with a broader day trip exploring the Naerincheon River valley."
+        }
+      }
+    ],
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Take an intercity bus from Dong Seoul Bus Terminal to Inje Intercity Bus Terminal (approximately 2 hours). From the terminal, take a short local taxi or bus ride (about 5–10 minutes) to Hapgangjeong / X-Game Resort."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Free to view the exterior park and tower from the ground; tickets are required for activities (63m bungee jump, slingshot, zipline, rafting). Verify current pricing and operating hours directly on the official X-Game Resort Inje website."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The surrounding rest area and Hapgangjeong Park viewing zones are relatively flat and paved, though the extreme sports attractions (tower climb, bungee jump, slingshot, and rafting) involve strict physical and safety requirements."
+        }
+      }
+    ],
+    "officialLink": "http://www.injejump.co.kr/",
+    "tweetUrl": "https://x.com/bts_bighit/status/666507804128120832",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-JVWiQiebpzcyNoV0898X-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.1563,
+            "y": 0.6791,
+            "member": "Jin"
+          },
+          {
+            "x": 0.3724,
+            "y": 0.6468,
+            "member": "Jungkook"
+          },
+          {
+            "x": 0.5885,
+            "y": 0.6095,
+            "member": "RM"
+          },
+          {
+            "x": 0.8099,
+            "y": 0.6368,
+            "member": "V"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "imgCredit": "AI-generated illustrative image",
+    "episodeLink": "https://weverse.io/bts/media/1-105471073",
+    "ytId": "iSxvE82RC3o",
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=JgmGvoDnN4w",
+      "https://www.youtube.com/watch?v=WkWLu-Awxf4",
+      "https://www.youtube.com/watch?v=vh4arZ1Cz4Y"
+    ]
+  },
+  {
+    "id": "new-jZP7Ke9JvGNgar8CBjqb",
+    "name": "Six Flags Great America",
+    "group": "BTS",
+    "member": "All",
+    "country": "United States",
+    "city": "Gurnee",
+    "category": "Run BTS",
+    "year": "2015",
+    "address": "1 Great America Parkway, Gurnee, IL 60031",
+    "lat": 42.3658,
+    "lng": -87.9359,
+    "img": "images/admin-upload-new-jZP7Ke9JvGNgar8CBjqb-photo.jpg",
+    "addedAt": 1798632103535,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "youtubeUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "facebookUrls": [],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Hit the Three BTS Coasters in Order"
+        },
+        "text": {
+          "en": "To recreate the episode's exact progression, ride The Flash: Vertical Velocity first, then brave Goliath, and finish with X-Flight."
+        }
+      },
+      {
+        "title": {
+          "en": "Grab a Pretzel & Ice Cream"
+        },
+        "text": {
+          "en": "Stop at one of the park's snack stands to recreate the members' laid-back summer break—and rewatch Run BTS! EP.3 beforehand (free on Weverse and YouTube)."
+        }
+      },
+      {
+        "title": {
+          "en": "Check Seasonal Opening Dates"
+        },
+        "text": {
+          "en": "Six Flags Great America operates seasonally (typically spring through fall/late autumn) rather than year-round. Verify operating days, hours, and any ride closures before planning your trip from Chicago."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Located in Gurnee, Illinois, roughly halfway between Chicago and Milwaukee, Six Flags Great America is one of the Midwest’s premier amusement parks. Packed with record-breaking wooden and steel roller coasters, family rides, and classic boardwalk-style food stands, it has drawn thrill-seekers since opening in 1976. Because the park is open to the general public during its seasonal run, it offers an iconic American theme park atmosphere.</p><!--stss:footsteps--><p>On July 23, 2015—during a rare day off in the Chicago area ahead of their July 24 concert at the Rosemont Theatre on the 2015 BTS Live Trilogy Episode II: The Red Bullet world tour—all seven members visited Six Flags Great America to film the 12-minute third episode of Run BTS! (EP.3 — \"Theme Park\"), which aired on August 18, 2015.<br><br>Walking through the park in casual summer outfits right alongside everyday parkgoers (the park was not closed off for filming), the members warmed up on a gentle hot-air-balloon-style ride and grabbed ice cream plus a heart-shaped pretzel symbolically dedicated to ARMY before tackling the park’s biggest roller coasters:<br><br>Vertical Velocity (now The Flash: Vertical Velocity): A vertical launched shuttle coaster chosen to break the ice.<br>Goliath: One of the tallest and fastest wooden roller coasters at the park, which famously intimidated the members before dispatch.<br>X-Flight: A dramatic \"wing coaster\" (with seats suspended on either side of the track) that capped off their coaster run.<br><br>The episode became an instant early Run BTS! classic thanks to J-Hope’s legendary terror on the rides—his panicked expressions and screaming were so intense that editors famously covered his face with a smiley sticker \"to protect his human rights.\" By contrast, Jungkook stayed fearless and thrilled from start to finish, while Jimin kept smiling through his nerves.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located about 45–60 minutes north of downtown Chicago via I-94 West/North. Driving by car or rideshare is the easiest option; alternatively, take the Metra Union Pacific North Line from Chicago’s Ogilvie Transportation Center to Waukegan Station, followed by a short taxi or rideshare (about 15 minutes) to the park entrance."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Seasonal ticketed park (single-day admission and parking fees vary by date and advance online booking). Check the official Six Flags Great America website for current hours and coaster availability."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The park features paved walkways, step-free dining and shopping areas, accessible restrooms, and an Accessibility Guide detailing boarding requirements and ride accommodations for every attraction."
+        }
+      }
+    ],
+    "imgCredit": "Feather Better / CC BY 4.0",
+    "officialLink": "https://www.sixflags.com/greatamerica",
+    "instagramUrl": "",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-jZP7Ke9JvGNgar8CBjqb-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5547,
+            "y": 0.6741,
+            "member": "Jimin"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "ytId": "HMG7jim0Bqc"
   },
   {
     "address": "54 Samcheong-ro, Jongno-gu, Seoul, South Korea",
@@ -31019,6 +31294,103 @@ window.STATIC_LOCATIONS = [
     "pinterestUrl": "https://fr.pinterest.com/pin/600104719111965811/",
     "naverLink": "https://naver.me/xB7itvR8",
     "officialLink": "https://peakvisor.com/hiking-map?routeId=dobongsan-sinseondae-2681299203"
+  },
+  {
+    "id": "new-manual-1798635399605-try5i7",
+    "name": "California's Great America",
+    "group": "BTS",
+    "member": "Jin",
+    "country": "United States",
+    "year": "2026",
+    "address": "4701 Great America Parkway, Santa Clara, CA 95054, United States",
+    "lat": 37.3976,
+    "lng": -121.9746,
+    "city": "Santa Clara",
+    "category": "Landmark",
+    "img": "images/admin-upload-new-manual-1798635399605-try5i7-photo.jpg",
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "facebookUrls": [],
+    "youtubeUrls": [],
+    "fullDescription": {
+      "en": "<p>Located in the heart of Silicon Valley in Santa Clara, California—right across from Levi's Stadium—California's Great America is a classic Bay Area amusement park operated by Six Flags. Originally opened in 1976 by Marriott alongside its sister park in Gurnee, Illinois (Six Flags Great America, where BTS filmed Run BTS! EP.3 in 2015), it shares a similar heritage, layout, and classic wooden-and-steel coaster lineup. Featuring thrill rides, family attractions, and a seasonal water park, it has long been a beloved staple for Northern California locals—even as its future hangs in the balance due to a threatened land lease.</p><!--stss:footsteps--><p>On May 16, 2026, Jin visited California's Great America and shared photos from his outing on Instagram. The visit took place during a break on the BTS WORLD TOUR 'ARIRANG', right ahead of the group’s highly anticipated three-night run at Stanford Stadium on May 17, 18, and 20, 2026 (KST)—BTS’s first full-group concerts in the San Francisco Bay Area since their 2018 shows at Oakland Arena.<br><br>Jin happened to visit on the park’s busy Physics Day, when local student groups flooded the walkways. Although excited students tried to snap photos with him, his security team kept fans at a respectful distance so he could enjoy his downtime before taking the stage. The surprise appearance made local headlines (including SFGATE), bringing an unexpected wave of global attention to the Bay Area park.</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Easily accessible by public transit via the VTA Light Rail (Great America Station) or ACE / Amtrak Capitol Corridor trains (Great America Station), located just a short walk from the main entrance. If driving from San Francisco or San Jose, take US-101 directly to the Great America Parkway exit."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Seasonal ticketed amusement park (single-day admission and parking vary by date and advance online booking). Check the official California's Great America website for current schedules and ticket pricing."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "The park features paved walkways, step-free dining and retail spaces, accessible restrooms, and an official Accessibility Guide detailing boarding requirements and accommodations for each ride."
+        }
+      }
+    ],
+    "tweetUrls": [],
+    "pinterestUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "episodeLink": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Don't Confuse the Two"
+        },
+        "text": {
+          "en": "Because both parks share the same Marriott origin and Six Flags operator, fans sometimes mix them up. Chicago’s Six Flags Great America (Gurnee, IL) is the filming location for Run BTS! EP.3 (2015), while California’s Great America (Santa Clara, CA) is where Jin visited in May 2026."
+        }
+      },
+      {
+        "title": {
+          "en": "Pair with Stanford Stadium"
+        },
+        "text": {
+          "en": "If you are doing a Bay Area BTS itinerary, combine a visit to the park in Santa Clara with a stop at nearby Stanford Stadium in Palo Alto to round out the ARIRANG tour memories."
+        }
+      },
+      {
+        "title": {
+          "en": "Verify Operating Status & Dates"
+        },
+        "text": {
+          "en": "California's Great America operates seasonally and has faced long-term closure uncertainty surrounding its land lease. Always double-check the official park calendar for current operating days, hours, and seasonal status before making the trip."
+        }
+      }
+    ],
+    "instagramUrl": "https://www.instagram.com/p/DYYKKOYAaTz/?evlk=MXdyN2sxeTgxaDNkcQ==",
+    "tiktokUrl": "",
+    "ytId": "",
+    "officialLink": "https://www.sixflags.com/cagreatamerica/",
+    "imgCredit": "AI-generated illustrative image",
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-manual-1798635399605-try5i7-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.5104,
+            "y": 0.6433,
+            "member": "Jin"
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "new-Mkhd3jsXQAZKaynitOOB",
