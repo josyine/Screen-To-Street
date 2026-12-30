@@ -870,7 +870,24 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
    tuiles (routes, ombres, contours restent lisibles). C'est beaucoup plus précis et
    prévisible que d'essayer de faire pivoter la couleur d'origine (sepia/hue-rotate),
    qui donnait un résultat trop imprévisible selon les zones de la carte. */
-.leaflet-tile-pane { filter: grayscale(100%) brightness(1.18); position: relative; }
+/* Contraste océan/terre, version "Cool Slate" (demande du 30/12/2026, maquette
+   couleurs_carte_5_versions.html fournie — terre #FFFFFF inchangée, océan #D3D8E1).
+   Mesure AVANT ce correctif (grayscale(100%) brightness(1.18) seul, sur de vraies tuiles
+   OSM, zooms 2 et 6) : océan #F0F0F0 contre terre #FFFFFF — à peine 15/255 d'écart,
+   quasi indiscernables. Plutôt que de retoucher brightness/contrast (imprécis, agit
+   globalement sur toute la tuile sans viser une couleur exacte), on chaîne un filtre SVG
+   feComponentTransfer après le filtre existant : url(#s2s-map-light) (défini une fois par
+   page par ensureS2SMapLightFilter() dans script.js). Il applique une fonction linéaire
+   par canal R/G/B calculée pour que le blanc (terre) reste 1.0 inchangé, et que le gris
+   mesuré de l'océan APRÈS le filtre existant (#F0F0F0) soit envoyé exactement vers la
+   cible #D3D8E1 (slope/intercept par canal : R 2.9333/-1.9333, G 2.6/-1.6, B 2.0/-1.0).
+   Jamais appliqué aux marqueurs/popups/contrôles, uniquement au panneau de tuiles — et
+   sans effet en mode sombre, qui remplace entièrement `filter` via la règle
+   .map-css-dark-filter plus bas, non modifiée. Vérifié aux zooms 2/6/10/15 sur de vraies
+   tuiles OSM (mer du Japon et Séoul) : océan mesuré (211,216,225) = #D3D8E1 exact, terre
+   inchangée (255,255,255), routes/libellés/parcs/bâtiments restent lisibles à tous les
+   niveaux de zoom testés — pas besoin d'atténuer le filtre à l'approche des hauts zooms. */
+.leaflet-tile-pane { filter: grayscale(100%) brightness(1.18) url(#s2s-map-light); position: relative; }
 .leaflet-tile-pane::after {
     content: '';
     position: absolute;
