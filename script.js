@@ -1628,41 +1628,7 @@ function attachOSMFallback(tileLayer, map) {
     return tileLayer;
 }
 
-// Filtre SVG feComponentTransfer "Cool Slate" (demande du 30/12/2026, contraste
-// océan/terre) : chaîné après le filtre CSS existant sur .leaflet-tile-pane (voir
-// style.css) via url(#s2s-map-light). Doit exister dans le DOM AVANT que des tuiles
-// ne soient ajoutées à une carte, d'où l'appel en tout début de createOSMTileLayer()
-// (construction du layer uniquement — la mise en page reste au .addTo() de l'appelant,
-// qui arrive toujours après). Idempotent : ne fait rien si déjà injecté sur la page.
-function ensureS2SMapLightFilter() {
-    if (document.getElementById('s2s-map-light')) return;
-    const svgNS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(svgNS, 'svg');
-    svg.setAttribute('width', '0');
-    svg.setAttribute('height', '0');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;';
-    const filter = document.createElementNS(svgNS, 'filter');
-    filter.setAttribute('id', 's2s-map-light');
-    filter.setAttribute('color-interpolation-filters', 'sRGB');
-    const transfer = document.createElementNS(svgNS, 'feComponentTransfer');
-    // slope/intercept par canal : calculés pour que 1.0 (blanc, terre) reste 1.0, et que
-    // le gris mesuré de l'océan APRÈS grayscale+brightness(1.18) (#F0F0F0) devienne
-    // exactement la cible #D3D8E1 — voir le calcul détaillé en commentaire dans style.css.
-    [['feFuncR', 2.9333, -1.9333], ['feFuncG', 2.6, -1.6], ['feFuncB', 2, -1]].forEach(([tag, slope, intercept]) => {
-        const fn = document.createElementNS(svgNS, tag);
-        fn.setAttribute('type', 'linear');
-        fn.setAttribute('slope', String(slope));
-        fn.setAttribute('intercept', String(intercept));
-        transfer.appendChild(fn);
-    });
-    filter.appendChild(transfer);
-    svg.appendChild(filter);
-    document.body.appendChild(svg);
-}
-
 function createOSMTileLayer(map, opts) {
-    ensureS2SMapLightFilter();
     const layer = L.tileLayer(currentTileUrlForTheme(), Object.assign({ attribution: currentTileAttributionForTheme(), maxZoom: 19, maxNativeZoom: 18 }, opts));
     if (map) attachOSMFallback(layer, map);
     // Reflète immédiatement le repli CSS (filtre sombre) s'il est actif, sans attendre un

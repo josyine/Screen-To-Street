@@ -849,59 +849,11 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
     .simple-toast { font-size: 11.5px; padding: 9px 14px; white-space: normal; text-align: center; }
 }
 
-/* L'océan des tuiles CartoDB est teinté d'un violet doux, cohérent avec la charte
-   graphique du site, au lieu du bleu par défaut. Le filtre est appliqué au pane des
-   tuiles (pas image par image) pour éviter tout artefact de raccord entre tuiles. */
-/* Les tuiles OpenStreetMap sont par défaut plus colorées que celles utilisées avant ;
-   ce filtre les éclaircit et les teinte d'un violet doux pour rester cohérent avec la
-   charte graphique du site. Appliqué sur l'ensemble des cartes du site (map.html,
-   trips.html, itinéraires, mini-cartes des popups) pour un rendu homogène partout. */
-/* Teinte violette douce cohérente avec la charte du site : on passe d'abord par un
-   sépia (qui donne de la "couleur" aux tuiles OSM, très pâles à l'origine), puis on
-   fait pivoter cette teinte vers le violet, et on ajuste la saturation pour qu'elle
-   soit bien visible sans devenir criarde. */
-/* Teinte violette sobre, façon Carto : on neutralise d'abord toute la couleur
-   d'origine (grayscale), puis on applique UNE seule teinte uniforme par-dessus
-   (sepia + hue-rotate) — cette méthode est prévisible, contrairement à teinter
-   directement les couleurs d'origine (bleu de l'eau, beige des terres), qui donnait
-   un résultat trop saturé et inégal selon les zones. Saturation volontairement
-   faible pour rester pâle et discret. */
-/* Teinte violette pâle et uniforme, façon Carto : passage complet par le gris puis
-   le sépia (au lieu d'un mélange partiel imprévisible comme avant), ce qui donne un
-   duoton totalement homogène qu'on peut ensuite faire pivoter vers un violet précis
-   et éclaircir pour rester très pâle, comme demandé. */
-/* Teinte violet pâle exacte demandée : on neutralise toute la couleur d'origine des
-   tuiles (grayscale), puis on impose LA couleur cible avec mix-blend-mode:"color" —
-   ce mode ne change que la teinte/saturation, en gardant la luminosité d'origine des
-   tuiles (routes, ombres, contours restent lisibles). C'est beaucoup plus précis et
-   prévisible que d'essayer de faire pivoter la couleur d'origine (sepia/hue-rotate),
-   qui donnait un résultat trop imprévisible selon les zones de la carte. */
-/* Contraste océan/terre, version "Cool Slate" (demande du 30/12/2026, maquette
-   couleurs_carte_5_versions.html fournie — terre #FFFFFF inchangée, océan #D3D8E1).
-   Mesure AVANT ce correctif (grayscale(100%) brightness(1.18) seul, sur de vraies tuiles
-   OSM, zooms 2 et 6) : océan #F0F0F0 contre terre #FFFFFF — à peine 15/255 d'écart,
-   quasi indiscernables. Plutôt que de retoucher brightness/contrast (imprécis, agit
-   globalement sur toute la tuile sans viser une couleur exacte), on chaîne un filtre SVG
-   feComponentTransfer après le filtre existant : url(#s2s-map-light) (défini une fois par
-   page par ensureS2SMapLightFilter() dans script.js). Il applique une fonction linéaire
-   par canal R/G/B calculée pour que le blanc (terre) reste 1.0 inchangé, et que le gris
-   mesuré de l'océan APRÈS le filtre existant (#F0F0F0) soit envoyé exactement vers la
-   cible #D3D8E1 (slope/intercept par canal : R 2.9333/-1.9333, G 2.6/-1.6, B 2.0/-1.0).
-   Jamais appliqué aux marqueurs/popups/contrôles, uniquement au panneau de tuiles — et
-   sans effet en mode sombre, qui remplace entièrement `filter` via la règle
-   .map-css-dark-filter plus bas, non modifiée. Vérifié aux zooms 2/6/10/15 sur de vraies
-   tuiles OSM (mer du Japon et Séoul) : océan mesuré (211,216,225) = #D3D8E1 exact, terre
-   inchangée (255,255,255), routes/libellés/parcs/bâtiments restent lisibles à tous les
-   niveaux de zoom testés — pas besoin d'atténuer le filtre à l'approche des hauts zooms. */
-.leaflet-tile-pane { filter: grayscale(100%) brightness(1.18) url(#s2s-map-light); position: relative; }
-.leaflet-tile-pane::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: #E7E1F5; /* couleur cible — dis-moi le code hex exact si ce n'est pas parfait */
-    mix-blend-mode: color;
-    pointer-events: none;
-}
+/* Tuiles OpenStreetMap affichées sans filtre de couleur (demande du 30/12/2026,
+   "garde ces couleurs d'origine [...] ne touche pas aux couleurs de la carte") : retire
+   la teinte violette et le correctif de contraste "Cool Slate" qui s'étaient accumulés
+   ici — couleurs natives OSM partout en mode clair. Mode sombre inchangé (voir plus bas,
+   .map-css-dark-filter, qui remplace entièrement `filter` quand ce mode est actif). */
 
 /* REVISION KPI COUNTRIES (0 en rose, hover rose que sur le texte).
    .map-kpi-pill (demande du 09/09/2026) : cette bannière (map.html, "X LOCATIONS | Y
