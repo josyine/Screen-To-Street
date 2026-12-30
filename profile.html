@@ -96,7 +96,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.min.css?v=20261231" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261232" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
 a{text-decoration:none;}
@@ -492,12 +492,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
      Continents), et la carte elle-même quitte le plein écran "jusqu'en bas de la nav"
      pour une hauteur fixe dans un cadre arrondi à bordure dégradée, cohérent avec le
      reste de la page (qui reprend déjà ses marges .page de 16px, contrairement à
-     l'ancien traitement plein-bleed qui les annulait).
-     #profile-mini-map .leaflet-tile-pane::after : même mécanisme de teinte que TOUT le
-     site (voir .leaflet-tile-pane::after dans style.css, mix-blend-mode:"color"), mais
-     ciblé UNIQUEMENT à cette carte pour remplacer le violet pâle habituel par la couleur
-     de fond de CETTE page (#E7E9EC, voir body ci-dessus) — sans toucher à map.html ni aux
-     autres cartes du site. */
+     l'ancien traitement plein-bleed qui les annulait). */
   .profile-map-stats { display: none; }
   .profile-map-header { display: flex; }
   .profile-mini-map-frame { display: block; padding: 3px; border-radius: 24px; background: linear-gradient(135deg, #8E52D6, #E0156B); margin-bottom: 16px; }
@@ -505,7 +500,6 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
   .profile-map-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
   .profile-map-empty-hint.show { display: block; text-align: center; font-size: 12px; color: #8F8B99; }
   .profile-map-empty-hint.show b { color: #D42759; }
-  #profile-mini-map .leaflet-tile-pane::after { background: #E7E9EC; }
   /* BUG corrigé (demande du 16/10/2026, "quand je clique sur 'full screen', grandis
      juste la carte pour qu'elle prenne tout l'écran avec les lieux visités") : la carte
      passe en position:fixed plein écran — voir window.toggleProfileMapFullscreen() plus
@@ -935,7 +929,7 @@ body.profile-editing .profile-avatar-edit-badge { background: #D42759; }
      lieu (voir generateLocationsLight() dans scripts/minify.js), seulement son nom/sa
      description/ses coordonnees (openLocModal(), script.js). -->
 <script defer src="locations-data-light.min.js?v=20261230"></script>
-<script defer src="script.min.js?v=20261230-2"></script>
+<script defer src="script.min.js?v=20261230-3"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
     const profileParams = new URLSearchParams(location.search);
