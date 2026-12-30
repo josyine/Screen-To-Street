@@ -23,6 +23,47 @@ const JS_FILES = [
 ];
 const CSS_FILES = ['style.css', 'welcome-style.css', 'mei-onboarding.css', 'games.css'];
 
+// locations-data-light.js (demande du 30/12/2026, "améliore le temps de chargement du
+// site") : locations-data.js pèse ~1,4Mo minifié, surtout à cause de practicalInfo/
+// tipsList/recreatedPhotos/directions/storyImage/tip (infos pratiques, conseils, galerie
+// "Mei's Pictures", story image...) — des champs que seules les 3 pages carte
+// (map.html/map-artists.html/map-destinations.html, fiche lieu complète via
+// renderLocationRichContent() dans script.js) et admin.html (formulaire d'édition) lisent
+// réellement. wishlist.html/visited.html/account.html/settings.html/badges.html/
+// friends.html/payment.html/profile.html n'ont besoin que du reste (nom/coordonnées/
+// catégorie/fullDescription pour la modale générique openLocModal()...) — trips.html et
+// feed.html gardent le fichier complet (itinéraire auto-généré via loc.directions pour le
+// premier, galerie recreatedPhotos pour le second). Régénéré ICI, à partir de
+// locations-data.js, à chaque build : locations-data.js lui-même reste la seule source de
+// vérité (réexporté depuis Firestore par admin-scripts/export-locations.js), jamais édité
+// à la main ni dupliqué.
+const LOCATIONS_LIGHT_HEAVY_FIELDS = ['practicalInfo', 'tipsList', 'recreatedPhotos', 'recreatedPhoto', 'directions', 'storyImage', 'tip'];
+function generateLocationsLight() {
+    const srcPath = path.join(ROOT, 'locations-data.js');
+    const raw = fs.readFileSync(srcPath, 'utf8');
+    const jsonPart = raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1);
+    const locs = JSON.parse(jsonPart);
+    const light = locs.map(loc => {
+        const out = {};
+        for (const k in loc) { if (!LOCATIONS_LIGHT_HEAVY_FIELDS.includes(k)) out[k] = loc[k]; }
+        return out;
+    });
+    const header = '// ==========================================\n'
+        + '// AUTO-GÉNÉRÉ — NE PAS ÉDITER À LA MAIN.\n'
+        + '// ==========================================\n'
+        + '// Régénéré par scripts/minify.js (npm run build:minify) à partir de\n'
+        + '// locations-data.js, en retirant ' + LOCATIONS_LIGHT_HEAVY_FIELDS.join('/') + '\n'
+        + '// — voir le commentaire au-dessus de generateLocationsLight() dans ce script pour\n'
+        + '// la liste des pages qui chargent cette version allégée. locations-data.js reste\n'
+        + '// la seule source de vérité ; ne jamais éditer ce fichier-ci directement.\n';
+    const destPath = path.join(ROOT, 'locations-data-light.js');
+    fs.writeFileSync(destPath, header + 'window.STATIC_LOCATIONS = ' + JSON.stringify(light) + ';\n', 'utf8');
+    const before = fs.statSync(srcPath).size;
+    const after = fs.statSync(destPath).size;
+    const pct = (100 * (1 - after / before)).toFixed(1);
+    console.log(`  locations-data-light.js généré depuis locations-data.js: ${before} -> ${after} octets (-${pct}%)`);
+}
+
 function minifyJs(file) {
     const src = path.join(ROOT, file);
     const dest = path.join(ROOT, file.replace(/\.js$/, '.min.js'));
@@ -56,8 +97,9 @@ function report(file, src, dest) {
     console.log(`  ${file}: ${before} -> ${after} octets (-${pct}%)`);
 }
 
+generateLocationsLight();
 console.log('Minification JS...');
-JS_FILES.forEach(minifyJs);
+JS_FILES.concat(['locations-data-light.js']).forEach(minifyJs);
 console.log('Minification CSS...');
 CSS_FILES.forEach(minifyCss);
 console.log('Terminé.');

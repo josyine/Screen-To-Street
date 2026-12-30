@@ -323,6 +323,36 @@ function showStep(step) {
     }
 }
 
+// mei-onboarding.min.css/.js (demande du 30/12/2026, "améliore le temps de chargement du
+// site") : ~940Ko à eux deux (surtout les illustrations de Mei encodées en base64 dans le
+// .js), pour une fonctionnalité mobile uniquement qu'une bonne partie des visites
+// n'utilise jamais (desktop, ou mobile sans jamais cliquer "Create an account"). Chargés
+// désormais à la demande, au premier clic qui en a réellement besoin, plutôt que par un
+// <link>/<script defer> statique dans le <head> d'index.html qui les téléchargeait pour
+// TOUT visiteur. mo one-time promise : un second clic pendant le chargement réutilise la
+// même requête au lieu d'en relancer une deuxième ; un succès déjà obtenu renvoie
+// immédiatement window.MeiOnboarding, sans re-télécharger quoi que ce soit.
+let meiOnboardingLoadPromise = null;
+function loadMeiOnboarding() {
+    if (window.MeiOnboarding) return Promise.resolve(window.MeiOnboarding);
+    if (meiOnboardingLoadPromise) return meiOnboardingLoadPromise;
+    meiOnboardingLoadPromise = new Promise((resolve) => {
+        if (!document.querySelector('link[data-mei-onboarding]')) {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'mei-onboarding.min.css?v=20261205';
+            link.dataset.meiOnboarding = '1';
+            document.head.appendChild(link);
+        }
+        const script = document.createElement('script');
+        script.src = 'mei-onboarding.min.js?v=20261205';
+        script.onload = () => resolve(window.MeiOnboarding || null);
+        script.onerror = () => resolve(null);
+        document.body.appendChild(script);
+    });
+    return meiOnboardingLoadPromise;
+}
+
 // Sur mobile (demande du 03/10/2026), "Create an account" ouvre l'onboarding guidé par
 // Mei (window.MeiOnboarding, voir mei-onboarding.js) à la place du formulaire classique
 // ci-dessous — inchangé sur desktop. Vérifié au moment du clic (pas une fois pour toutes
@@ -330,12 +360,16 @@ function showStep(step) {
 // deux clics. window.MeiAuth (plus bas dans ce fichier) fournit à mei-onboarding.js les
 // 3 points d'intégration Firebase dont il a besoin (créer le compte, sauvegarder le
 // profil, activer un pass) — repli sur le formulaire classique si jamais ce script
-// n'a pas chargé pour une raison quelconque.
+// n'a pas chargé pour une raison quelconque (échec réseau compris, maintenant que son
+// chargement n'est plus garanti avant le premier clic).
 document.querySelectorAll('.open-auth-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        if (window.matchMedia('(max-width: 760px)').matches && window.MeiOnboarding) {
-            window.MeiOnboarding.open();
-            return;
+    btn.addEventListener('click', async () => {
+        if (window.matchMedia('(max-width: 760px)').matches) {
+            const wasLoading = !window.MeiOnboarding;
+            if (wasLoading) { btn.style.opacity = '.6'; btn.style.pointerEvents = 'none'; }
+            const mei = await loadMeiOnboarding();
+            if (wasLoading) { btn.style.opacity = ''; btn.style.pointerEvents = ''; }
+            if (mei) { mei.open(); return; }
         }
         if(modal) modal.classList.remove('hidden');
         showStep(0);

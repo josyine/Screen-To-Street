@@ -48,12 +48,22 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 <meta name="twitter:description" content="Screen To Street is a fan-made site for following the footsteps of your favorite K-pop artists — real places, real stories, all on one map.">
 <meta name="twitter:image" content="https://screentostreet.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- welcome-script.js importe le SDK Firebase directement depuis www.gstatic.com (pas
+     firebase-init.js sur cette page) : même préconnexion que sur les autres pages, juste
+     vers le bon host. -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="welcome-style.min.css?v=20261221-3" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
-<!-- Onboarding de Mei (demande du 03/10/2026), mobile uniquement — voir mei-onboarding.css/
-     .js et la note dans welcome-script.js (.open-auth-btn). Chargé ici seulement, jamais sur
-     les autres pages du site. -->
-<link rel="stylesheet" href="mei-onboarding.min.css?v=20261205">
+<!-- Onboarding de Mei (demande du 30/12/2026, "améliore le temps de chargement du
+     site") : mei-onboarding.min.css/.js (~940Ko à eux deux, surtout les illustrations de
+     Mei encodées en base64 dans le .js) ne sont plus chargés ici au chargement de la page,
+     mais à la demande, au moment précis où ils deviennent utiles — voir
+     window.loadMeiOnboarding() dans welcome-script.js (.open-auth-btn, mobile
+     uniquement). Avant cette demande, les deux fichiers étaient chargés par une simple
+     balise link/script defer ici, pour TOUT visiteur d'index.html (desktop compris, qui
+     n'utilise jamais cette fonctionnalité), même s'il ne cliquait jamais sur "Create an
+     account". -->
 <style>
     a { text-decoration: none !important; }
     
@@ -478,7 +488,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
 </div>
 
 <script defer src="countries.min.js?v=20261205"></script>
-<script type="module" src="welcome-script.min.js?v=20261212-3"></script>
+<script type="module" src="welcome-script.min.js?v=20261230"></script>
 
 <!-- Onboarding de Mei (demande du 03/10/2026) — markup repris du prototype fourni, voir
      mei-onboarding.css/.js. Masqué par défaut (.hidden) : window.MeiOnboarding.open()
@@ -523,6 +533,5 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
   </div>
  </div>
 </div>
-<script defer src="mei-onboarding.min.js?v=20261205"></script>
 </body>
 </html>
