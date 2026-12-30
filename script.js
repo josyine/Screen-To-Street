@@ -1642,6 +1642,20 @@ function createOSMTileLayer(map, opts) {
     return layer;
 }
 
+// Empêche de dézoomer une carte au point où le carré du monde (projection Web
+// Mercator, 256 * 2^zoom px) ne recouvre plus tout le conteneur — ce qui laissait
+// apparaître des bandes vides (fond de page) en haut/bas ou sur le côté sur mobile
+// (signalé le 30/12/2026, captures à l'appui : pincer-dézoomer au-delà du niveau où
+// la carte remplit l'écran). Calculé dynamiquement à partir de la taille réelle du
+// conteneur plutôt qu'une valeur fixe, pour rester valide sur tout écran (mobile,
+// tablette, portrait/paysage) : il faut que le carré du monde couvre la plus grande
+// des deux dimensions du conteneur.
+function applyS2SMinZoom(map, container) {
+    if (!map || !container) return;
+    const size = Math.max(container.clientWidth || 0, container.clientHeight || 0) || Math.max(window.innerWidth, window.innerHeight);
+    map.setMinZoom(Math.ceil(Math.log2(size / 256)));
+}
+
 // ==========================================
 // 0ter. MODE TOURNÉE EN DIRECT (Tour Mode)
 // ==========================================
@@ -2329,6 +2343,7 @@ function liveMapEnsureMap() {
     if (liveMapResizeObserver) { liveMapResizeObserver.disconnect(); liveMapResizeObserver = null; }
     liveMapUserInteracted = false;
     liveMapLeafletMap = L.map('live-map-container', { zoomControl: false }).setView([20, 0], 2);
+    applyS2SMinZoom(liveMapLeafletMap, container);
     createOSMTileLayer(liveMapLeafletMap).addTo(liveMapLeafletMap);
     L.control.zoom({ position: 'bottomright' }).addTo(liveMapLeafletMap);
     liveMapLeafletMap.on('dragstart zoomstart', () => { liveMapUserInteracted = true; });
@@ -5237,6 +5252,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // cloud a une valeur différente/plus fraîche).
         const initialCenter = window.getMapCenterForCountry ? window.getMapCenterForCountry(localStorage.getItem('userCountry')) : [37.541, 127.025, 7];
         map = L.map('map', { zoomControl: false }).setView([initialCenter[0], initialCenter[1]], initialCenter[2]);
+        applyS2SMinZoom(map, document.getElementById('map'));
         L.control.zoom({ position: 'bottomright' }).addTo(map);
         // Alignement du bouton de géolocalisation (#locate-country-btn) sur le même axe
         // vertical que le control de zoom Leaflet (demande du 13/09/2026, toujours signalé
@@ -5329,6 +5345,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const resettleMap = () => {
             if (!map) return;
             map.invalidateSize();
+            applyS2SMinZoom(map, document.getElementById('map'));
             if (!mapUserInteracted) map.setView([initialCenter[0], initialCenter[1]], initialCenter[2]);
         };
         [200, 600, 1200].forEach(delay => setTimeout(resettleMap, delay));
@@ -13554,6 +13571,7 @@ window.generateItinerary = function() {
                 itiLeafletMap = null;
             }
             itiLeafletMap = L.map('iti-map-container', { zoomControl: false }).setView([0,0], 2);
+            applyS2SMinZoom(itiLeafletMap, document.getElementById('iti-map-container'));
             createOSMTileLayer(itiLeafletMap).addTo(itiLeafletMap);
             itiLayerGroup = L.featureGroup().addTo(itiLeafletMap);
 
