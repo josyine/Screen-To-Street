@@ -8,7 +8,7 @@
 // Toute modification manuelle de ce fichier serait silencieusement écrasée au
 // prochain export — passez par l'icône crayon sur la carte (admin) ou l'agent IA
 // (locationSubmissions) pour changer un lieu, jamais ici directement.
-// Généré le 2026-12-29T20:55:50.066Z.
+// Généré le 2026-12-30T08:23:19.455Z.
 window.STATIC_LOCATIONS = [
   {
     "id": 1,
@@ -24801,59 +24801,20 @@ window.STATIC_LOCATIONS = [
     "pinterestUrl": "https://fr.pinterest.com/pin/610097080767925340/",
     "ytId": "9M15Ua-A9B8",
     "imgCredit": "Acediscovery / CC BY 4.0",
-    "fullDescription": {
-      "en": "<p>Kjosfossen is a magnificent 225-meter (738-ft) cascading waterfall located in the majestic fjord landscapes of Norway. It is one of the most famous and visited tourist attractions in the country, primarily because it is exclusively accessible via the world-renowned Flåm Railway (Flåmsbana). The train makes a special stop right in front of the waterfall, allowing passengers to disembark on a viewing platform to feel the mist and admire the sheer, roaring power of the water. During the summer tourist season, a performer dressed as a Huldra—a seductive forest spirit from Scandinavian mythology—dances on the rocks beside the waterfall to traditional Norwegian folk music.</p><!--stss:footsteps--><p>During the first season of BTS Bon Voyage, filmed in May 2016 to celebrate the group's 3rd anniversary, the members embarked on an unforgettable backpacking trip across Northern Europe. During their time in Norway, they took the scenic Flåm Railway to experience the country's spectacular nature firsthand. Their breathtaking stop at the Kjosfossen waterfall is specifically featured in Episode 3, at the 25:23 mark.\nWhen the train made its designated stop at Kjosfossen, the members stepped out onto the viewing platform and were visibly amazed by the massive cascade. They took a memorable group photo here, bundled up in their jackets against the cold, roaring mist, with the waterfall framing them perfectly in the background. It was a classic, early-career \"Bon Voyage\" moment, capturing their youthful wonder and tight-knit camaraderie as they explored the world together.</p>"
-    },
     "episodeLink": "https://www.bilibili.tv/video/2048079812",
     "officialLink": "https://www.visitnorway.com/listings/kjosfossen/142513/",
+    "naverLink": "",
+    "fullDescription": {
+      "en": "<p>Kjosfossen is a magnificent 225-meter (738-ft) cascading waterfall located in the majestic fjord landscapes of Norway. It is one of the most famous and visited tourist attractions in the country, primarily because it is exclusively accessible via the world-renowned Flåm Railway (Flåmsbana). The train makes a special stop right in front of the waterfall, allowing passengers to disembark on a viewing platform to feel the mist and admire the sheer, roaring power of the water. During the summer tourist season, a performer dressed as a Huldra—a seductive forest spirit from Scandinavian mythology—dances on the rocks beside the waterfall to traditional Norwegian folk music.</p><!--stss:footsteps--><p>During the first season of BTS Bon Voyage, filmed in May 2016 to celebrate the group's 3rd anniversary, the members embarked on an unforgettable backpacking trip across Northern Europe. During their time in Norway, they took the scenic Flåm Railway to experience the country's spectacular nature firsthand. Their breathtaking stop at the Kjosfossen waterfall is specifically featured in Episode 3, at the 25:23 mark.<br>When the train made its designated stop at Kjosfossen, the members stepped out onto the viewing platform and were visibly amazed by the massive cascade. They took a memorable group photo here, bundled up in their jackets against the cold, roaring mist, with the waterfall framing them perfectly in the background. It was a classic, early-career \"Bon Voyage\" moment, capturing their youthful wonder and tight-knit camaraderie as they explored the world together.</p>"
+    },
     "recreatedPhotos": [
       {
         "url": "images/admin-upload-new-manual-1792418761687-2uw4ul-recreated-0.jpg",
         "markers": [
           {
+            "x": 0.5977,
             "y": 0.5088,
-            "member": "V",
-            "x": 0.5977
-          }
-        ]
-      },
-      {
-        "url": "images/admin-upload-new-manual-1792418761687-2uw4ul-recreated-1.jpg",
-        "markers": [
-          {
-            "x": 0,
-            "y": 0.75,
-            "member": "Jimin"
-          },
-          {
-            "x": 0.0638,
-            "y": 0.5132,
-            "member": "Jungkook"
-          },
-          {
-            "x": 0.2174,
-            "y": 0.9059,
-            "member": "J-Hope"
-          },
-          {
-            "x": 0.5065,
-            "y": 0.3956,
             "member": "V"
-          },
-          {
-            "x": 0.5794,
-            "y": 0.8965,
-            "member": "Jin"
-          },
-          {
-            "x": 0.8216,
-            "y": 0.9082,
-            "member": "RM"
-          },
-          {
-            "x": 0.9935,
-            "y": 0.5259,
-            "member": "Suga"
           }
         ]
       }
@@ -32166,6 +32127,107 @@ window.STATIC_LOCATIONS = [
     ],
     "tweetUrls": [],
     "recreatedPhoto": ""
+  },
+  {
+    "id": "new-oqC6XhXWKx6F7XlYaGVt",
+    "name": "Simcoe Lake House Oasis",
+    "group": "BTS",
+    "member": "All",
+    "country": "Canada",
+    "city": "Ontario",
+    "category": "Run BTS",
+    "year": "2019",
+    "address": "57b Maplewood Parkway, Oro-Medonte / Orillia, Ontario L3V 0K2, Canada (based on fan-sourced location records)",
+    "lat": 44.52968,
+    "lng": -79.42039,
+    "img": "images/admin-upload-new-oqC6XhXWKx6F7XlYaGVt-photo.jpg",
+    "addedAt": 1798585654001,
+    "pinterestUrls": [],
+    "tiktokUrls": [],
+    "instagramUrls": [],
+    "tiktokUrl": "",
+    "facebookUrl": "",
+    "tweetUrl": "",
+    "facebookUrls": [],
+    "instagramUrl": "",
+    "tweetUrls": [],
+    "imgCredit": "",
+    "pinterestUrl": "",
+    "naverLink": "",
+    "tipsList": [
+      {
+        "title": {
+          "en": "Respect the Private Property"
+        },
+        "text": {
+          "en": "Simcoe Lake House Oasis is a private vacation rental with no public walk-in access. Do not trespass onto the driveway or shoreline grounds unless you have a confirmed overnight booking."
+        }
+      },
+      {
+        "title": {
+          "en": "Rewatch the Episodes Before Planning"
+        },
+        "text": {
+          "en": "Both Run BTS! 2019 - EP.70 and EP.71 are available on Weverse and YouTube—perfect for spotting the exact living spaces, kitchen, and lakeside views from the \"BTS in Toronto\" special."
+        }
+      },
+      {
+        "title": {
+          "en": "Plan for the Season"
+        },
+        "text": {
+          "en": "If you book a group stay, exercise caution around the lake and avoid swimming during the off-season when Lake Simcoe water temperatures drop significantly."
+        }
+      }
+    ],
+    "fullDescription": {
+      "en": "<p>Situated right along the peaceful shores of Lake Simcoe in the Oro-Medonte / Orillia area of Ontario, Canada, Simcoe Lake House Oasis is a spacious private waterfront retreat built for large groups. According to corresponding rental listings, the property accommodates up to 16 guests across 6 bedrooms and 5 bathrooms, blending cozy cottage-country charm with sweeping lakeside views. Set away from the bustle of Toronto, it offers a tranquil Canadian getaway framed by wooded shorelines and open water.</p><!--stss:footsteps--><p>The lakeside house became a beloved North American filming landmark thanks to the group's 2019 Canadian trip:<br><br>Run BTS! Episodes 70 &amp; 71 (\"BTS in Toronto\"): The house served as the cozy setting for the continuation of the group's Canadian arc—capturing classic BTS moments including games to pick their bedrooms, a lively group dinner, improvised challenges, and the chaotic musical wake-up call and breakfast featured in Episode 71.<br><br>Connection to Jimin (\"Promise\"): Fan-community sightings have also associated the serene aesthetic and lakeside Ontario setting of this property with photos surrounding Jimin’s solo single \"Promise.\"</p>"
+    },
+    "practicalInfo": [
+      {
+        "title": {
+          "en": "How to get there"
+        },
+        "text": {
+          "en": "Located roughly 1.5 hours north of downtown Toronto. Driving by rental car via Highway 400 North toward Orillia / Oro-Medonte is the most practical way to reach the lakeside property."
+        }
+      },
+      {
+        "title": {
+          "en": "Operating Hours & Admission"
+        },
+        "text": {
+          "en": "Access is strictly limited to overnight rental guests. Listings and availability can be found under Simcoe Lake House Oasis on RentByOwner or via its dedicated profile on Postcard."
+        }
+      },
+      {
+        "title": {
+          "en": "Accessibility"
+        },
+        "text": {
+          "en": "As a large multi-bedroom private lakeside house (6 bedrooms, 5 bathrooms), interior layouts typically include stairs and natural outdoor shoreline terrain; verify specific step-free access details directly with the rental host before booking."
+        }
+      }
+    ],
+    "ytId": "jchwFiaMDuc",
+    "episodeLink": "https://weverse.io/bts/media/3-104695814",
+    "youtubeUrls": [
+      "https://www.youtube.com/watch?v=dW7CcalTpvo"
+    ],
+    "recreatedPhotos": [
+      {
+        "url": "images/admin-upload-new-oqC6XhXWKx6F7XlYaGVt-recreated-0.jpg",
+        "markers": [
+          {
+            "x": 0.3828,
+            "y": 0.7139,
+            "member": "V"
+          }
+        ],
+        "format": "landscape"
+      }
+    ],
+    "officialLink": "https://www.rentbyowner.com/property/simcoe-lake-house-oasis-sleeps-up-to-16/AB-23612697"
   },
   {
     "id": "new-PagRKmNUDIKTaw2a4YBG",
