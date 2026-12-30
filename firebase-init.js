@@ -2004,6 +2004,69 @@ window.rejectDuplicateLocationSubmissions = async function () {
     }
 };
 
+// Import depuis la carte Google My Maps "ARMYS WORLD MAP (BTSMAP1)" (demande du
+// 29/12/2026, "ajoute tous les lieux non présents dans mon site en vérifiant qu'ils
+// n'existent pas déjà dans location submission") — window.BTS_MYMAP_CANDIDATES (voir
+// admin-import-bts-mymap-data.js, chargé uniquement par admin.html) contient 407 lieux
+// extraits du fichier KML exporté depuis My Maps par l'utilisatrice, déjà filtrés une
+// première fois (hors de ce navigateur, lors de la préparation de cet import) contre les
+// lieux PUBLIÉS au moment de la génération du fichier. Cette fonction refait le contrôle
+// ICI, dans le navigateur, avec l'état PUBLIÉ actuel (peut avoir changé depuis) ET surtout
+// contre les soumissions déjà EN ATTENTE — lecture réservée à l'admin (voir
+// firestore.rules), impossible à vérifier autrement que depuis une session admin déjà
+// connectée comme celle-ci. Contenu volontairement minimal (choix explicite de
+// l'utilisatrice vu le volume) : nom/membre/pays/ville/catégorie déduits du texte brut de
+// la carte, sans adresse ni description rédigée — à compléter lors de la relecture comme
+// n'importe quelle soumission.
+window.importBtsMyMapCandidates = async function (onProgress) {
+    const isAdmin = await window.isCurrentUserAdmin();
+    if (!isAdmin) return { success: false, code: 'not-admin' };
+    const candidates = window.BTS_MYMAP_CANDIDATES || [];
+    if (!candidates.length) return { success: false, code: 'no-data' };
+    try {
+        const newLocsSnap = await getDocs(collection(db, 'newLocations'));
+        const newLocs = [];
+        newLocsSnap.forEach(d => newLocs.push(d.data()));
+        const published = (window.STATIC_LOCATIONS || []).concat(newLocs)
+            .filter(l => typeof l.lat === 'number' && typeof l.lng === 'number');
+
+        const pendingQ = query(collection(db, 'locationSubmissions'), where('status', '==', 'pending'));
+        const pendingSnap = await getDocs(pendingQ);
+        const pending = [];
+        pendingSnap.forEach(d => { const data = d.data(); if (typeof data.lat === 'number' && typeof data.lng === 'number') pending.push(data); });
+
+        // Un seul tableau de référence, complété au fur et à mesure (voir plus bas) pour
+        // qu'un candidat ne fasse pas non plus doublon avec un AUTRE candidat de cette
+        // même liste déjà soumis un peu plus tôt dans cette même exécution.
+        const existingAll = published.concat(pending);
+
+        let submitted = 0, skippedDup = 0, failed = 0;
+        for (let i = 0; i < candidates.length; i++) {
+            const c = candidates[i];
+            const isDup = existingAll.some(e => haversineMetersForDupCheck(c.lat, c.lng, e.lat, e.lng) <= 75);
+            if (isDup) {
+                skippedDup++;
+            } else {
+                const res = await window.submitLocationForReview({
+                    name: c.name, group: c.group, member: c.member, country: c.country,
+                    city: c.city, category: c.category, lat: c.lat, lng: c.lng, sourceNote: c.sourceNote
+                }, 'BTSMAP1-import');
+                if (res.success) {
+                    submitted++;
+                    existingAll.push({ lat: c.lat, lng: c.lng });
+                } else {
+                    failed++;
+                }
+            }
+            if (typeof onProgress === 'function') onProgress(i + 1, candidates.length, submitted, skippedDup, failed);
+        }
+        return { success: true, total: candidates.length, submitted, skippedDup, failed };
+    } catch (e) {
+        console.warn('Import carte BTSMAP1 échoué :', e);
+        return { success: false, code: e && e.code || 'unknown' };
+    }
+};
+
 // Publie la proposition : les champs "contenu" (Story/infos pratiques/conseils/vidéo)
 // vont dans locationContent/{id} (lu par TOUT visiteur via fetchLocationContent, voir
 // plus haut) ; s'il s'agit d'un NOUVEAU lieu (pas de matchedLocId), les champs "légers"

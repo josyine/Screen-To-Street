@@ -539,6 +539,22 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
                 <div id="reject-duplicates-result" class="live-form-result hidden"></div>
             </div>
 
+            <!-- Import depuis la carte Google My Maps "ARMYS WORLD MAP (BTSMAP1)" (demande
+                 du 29/12/2026, "ajoute tous les lieux non présents dans mon site en
+                 vérifiant qu'ils n'existent pas déjà dans location submission") — voir
+                 window.importBtsMyMapCandidates() dans firebase-init.js et
+                 admin-import-bts-mymap-data.js (les 407 candidats). Contrôle le doublon
+                 contre les lieux publiés ET contre les soumissions déjà en attente
+                 (lecture réservée à l'admin, possible uniquement depuis une session comme
+                 celle-ci). Bouton à usage unique — prévu pour disparaître une fois cet
+                 import terminé (voir la note au-dessus du bouton). -->
+            <div class="live-form">
+                <h2>Import "BTSMAP1" (Google My Maps)</h2>
+                <p class="sub" style="margin-bottom:14px;">One-off import of 407 candidate locations extracted from the "ARMYS WORLD MAP (BTSMAP1)" Google My Maps KML export. Checks each one against locations already on the site AND against pending submissions (≤75m) before submitting — never touches anything already covered. Content is minimal (name/member/country/city guessed from the raw map data, no address or written description) — review and complete each one like any other submission before approving. This can take a few minutes (407 individual checks).</p>
+                <button type="button" id="import-bts-mymap-btn" class="live-submit-btn" onclick="window.runImportBtsMyMap()">Run import now</button>
+                <div id="import-bts-mymap-result" class="live-form-result hidden"></div>
+            </div>
+
             <!-- "Add a group"/"Add a member" (demande du 18/10/2026, "en mode admin on
                  puisse ajouter de nouveaux groupes et nouveaux membres") — voir
                  getCustomGroups()/adminAddCustomGroup()/adminAddCustomGroupMember() dans
@@ -568,9 +584,15 @@ h1{font-size:22px;color:#212832;margin-bottom:6px;}
     </div>
 </div>
 
-<script type="module" src="firebase-init.min.js?v=20261220"></script>
+<script type="module" src="firebase-init.min.js?v=20261229"></script>
 <script defer src="countries.min.js?v=20261205"></script>
 <script defer src="locations-data.min.js?v=20261205"></script>
+<!-- window.BTS_MYMAP_CANDIDATES (demande du 29/12/2026) : les 407 lieux extraits de la
+     carte Google My Maps "ARMYS WORLD MAP (BTSMAP1)", voir window.importBtsMyMapCandidates()
+     dans firebase-init.js et l'onglet Maintenance ci-dessus. Fichier à part (pas minifié,
+     pur littéral de données) pour ne pas alourdir ce fichier HTML — jamais chargé sur une
+     page publique. -->
+<script defer src="admin-import-bts-mymap-data.js"></script>
 <!-- window.GROUPS (demande du 15/10/2026, "Member(s)" doit lister les membres du groupe
      choisi, pas toujours BTS) : utilisé par memberOptionsForGroup() dans script.js. -->
 <script defer src="artists-content.min.js?v=20261207"></script>
@@ -2065,6 +2087,46 @@ recomposée, sans texte ni légende.`;
         }
         // Rafraîchit l'onglet "Location submissions" s'il a déjà été chargé, pour que les
         // soumissions tout juste rejetées disparaissent immédiatement de sa liste.
+        if (typeof loadSubmissions === 'function') loadSubmissions();
+    };
+
+    // Import "BTSMAP1" (demande du 29/12/2026) — voir window.importBtsMyMapCandidates()
+    // dans firebase-init.js. 407 candidats, une vérification + écriture Firestore chacun :
+    // peut prendre quelques minutes, d'où la barre de progression plutôt qu'un simple
+    // "Checking…" statique (sinon rien ne distingue ça d'un bouton figé/bloqué).
+    window.runImportBtsMyMap = async function () {
+        const btn = document.getElementById('import-bts-mymap-btn');
+        const result = document.getElementById('import-bts-mymap-result');
+        btn.disabled = true;
+        const original = btn.textContent;
+        result.classList.remove('hidden');
+        result.className = 'live-form-result';
+        result.textContent = 'Starting…';
+        if (typeof window.importBtsMyMapCandidates !== 'function') {
+            btn.disabled = false;
+            result.textContent = 'Not available — firebase-init.js failed to load.';
+            result.className = 'live-form-result err';
+            return;
+        }
+        if (!window.BTS_MYMAP_CANDIDATES || !window.BTS_MYMAP_CANDIDATES.length) {
+            btn.disabled = false;
+            result.textContent = 'Not available — admin-import-bts-mymap-data.js failed to load.';
+            result.className = 'live-form-result err';
+            return;
+        }
+        const res = await window.importBtsMyMapCandidates((done, total, submitted, skippedDup, failed) => {
+            btn.textContent = `Running… ${done}/${total}`;
+            result.textContent = `In progress: ${done}/${total} checked — ${submitted} submitted, ${skippedDup} already covered, ${failed} failed so far.`;
+        });
+        btn.disabled = false;
+        btn.textContent = original;
+        if (!res.success) {
+            result.textContent = 'Failed: ' + res.code;
+            result.className = 'live-form-result err';
+            return;
+        }
+        result.textContent = `Done — ${res.submitted} new submission(s) added, ${res.skippedDup} already covered (site or pending queue), ${res.failed} failed, out of ${res.total} candidates.`;
+        result.className = 'live-form-result ok';
         if (typeof loadSubmissions === 'function') loadSubmissions();
     };
 
