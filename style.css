@@ -797,6 +797,12 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
        (pinch-to-zoom) reste le geste naturel sur tactile, ces boutons ne faisaient que
        prendre de la place et chevaucher d'autres contrôles en bas à droite. */
     .leaflet-control-zoom { display: none !important; }
+    /* Attribution Leaflet (demande du 30/12/2026, bandeau du bas en verre sombre) : avec
+       l'ancien fond blanc plein, elle se retrouvait invisible sous la nav (recouverte,
+       jamais vraiment "dégagée") — maintenant que la nav est vitrée/floutée, elle
+       apparaîtrait à moitié prise dans le flou. Même marge que les FAB ci-dessus (80px)
+       pour la remonter proprement au-dessus du bandeau. */
+    .leaflet-bottom.leaflet-right { bottom: 80px; }
     /* "en bas à gauche", symétrique aux FAB ci-dessus (tous les deux à droite) pour ne
        jamais s'en approcher, même marge basse (80px) qu'eux pour dégager la nav. */
     .visited-only-toggle-btn {
@@ -1259,30 +1265,55 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
 /* Chevron PERMANENT intégré à la nav (voir injectLocVisitorsChevron() dans script.js) —
    masqué par défaut (desktop), seule la media query mobile ci-dessous l'affiche. */
 .loc-visitors-chevron-tab { display: none; }
-.mbn-item { background: none; border: none; padding: 6px; margin: 0; cursor: pointer; color: #2E3644; display: flex; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif; text-decoration: none; position: relative; z-index: 1; transition: color .3s; }
-.mbn-add svg { background: #D42759; border-radius: 50%; padding: 8px; box-sizing: content-box; color: #fff; }
-/* Icône active en rose (demande du 08/10/2026, "l'icône active passe en rose") — le
-   bouton "+" (.mbn-add) garde toujours son propre fond rose et n'est jamais une page
-   active, donc exclu ; l'avatar (photo ou lettre sur fond coloré) prend un anneau plutôt
-   qu'un changement de couleur de texte, qui casserait son contraste. */
-.mbn-item[aria-current="page"]:not(.mbn-avatar) { color: #D42759; }
-.mbn-avatar[aria-current="page"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #D42759; }
+/* Icônes blanches (demande du 30/12/2026, verre sombre) : couleur unique, quel que soit
+   l'onglet actif — c'était #2E3644 (gris-bleu, pensé pour l'ancien fond blanc), devenu
+   illisible sur le nouveau fond sombre. */
+.mbn-item { background: none; border: none; padding: 6px; margin: 0; cursor: pointer; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif; text-decoration: none; position: relative; z-index: 1; transition: color .3s; }
+/* Ombre framboise (demande du 30/12/2026, maquette) : seul point de couleur du bandeau,
+   d'où l'ombre teintée plutôt qu'une ombre neutre comme le reste du bandeau. */
+.mbn-add svg { background: #D42759; border-radius: 50%; padding: 8px; box-sizing: content-box; color: #fff; box-shadow: 0 8px 18px -6px rgba(212, 39, 89, .6); }
+/* Onglet actif (demande du 30/12/2026, remplace l'ancienne pastille rose + icône rose) :
+   l'indication d'onglet actif vient maintenant UNIQUEMENT de la capsule .mbn-pill
+   glissante (voir plus bas) — l'icône reste blanche comme les autres, et le bouton "+"
+   (jamais une page active) garde son propre fond rose en toute circonstance. L'avatar
+   garde son contour blanc permanent (ci-dessous), la capsule suffit à marquer qu'il est
+   actif, donc plus besoin de l'anneau rose qui aurait fait un second point de couleur. */
+.mbn-item[aria-current="page"]:not(.mbn-avatar) { color: #fff; }
 /* BUG rapporté le 11/09/2026 : ".mbn-item" (padding:6px, hérité par ".mbn-avatar") ne
    laissait que 14x14px de boîte de contenu dans les 26x26px de l'avatar — la photo de
    profil (width/height:100%) ne remplissait donc que ce petit carré central, laissant la
    couleur de fond (avatarColor, posée par script.js) visible tout autour comme un anneau
    coloré. position:relative ici + position:absolute sur l'<img> (voir script.js) ignore
    ce padding et fait remplir tout le cercle par la photo, comme prévu. */
-.mbn-avatar { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; position: relative; }
+/* Contour blanc permanent (demande du 30/12/2026, verre sombre) : "pour qu'elle se
+   détache du verre sombre" — remplace l'ancien anneau blanc+rose qui n'apparaissait
+   QUE sur la page active ; box-sizing:border-box (règle globale) garde l'avatar à
+   26x26px au total, la bordure mange juste un peu sur la photo elle-même. */
+.mbn-avatar { width: 26px; height: 26px; border-radius: 50%; color: #fff; font-size: 12px; font-weight: 800; position: relative; border: 2px solid #fff; }
 
 @media (max-width: 760px) {
     .top-nav, .universal-icons { display: none !important; }
+    /* Verre sombre flouté (demande du 30/12/2026, maquette bandeau_mobile_5_versions.html,
+       version 3 "Verre sombre") : remplace l'ancien fond blanc plein — même forme/position
+       (barre flottante arrondie, mêmes marges), seul l'habillage change. Un SEUL élément
+       porte le backdrop-filter (ce composant), jamais ses enfants, pour la performance (le
+       flou d'un enfant en plus ne ferait que recalculer la même zone en double). Identique
+       en mode clair ET sombre ("Midnight Ink") — pas de variante par thème, demandé ainsi. */
     .mobile-bottom-nav {
         display: flex; align-items: center; justify-content: space-around;
         position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%);
         width: calc(100% - 24px); max-width: 480px;
-        background: #fff; padding: 8px 18px; border-radius: 100px; box-shadow: 0 10px 30px rgba(0,0,0,.18);
+        background: rgba(18, 21, 27, .55);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+        backdrop-filter: blur(24px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, .12);
+        padding: 8px 18px; border-radius: 100px; box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .5);
         z-index: 3500;
+    }
+    /* Repli si backdrop-filter n'est pas supporté (vieux navigateurs) : fond plus opaque
+       pour que les icônes blanches restent lisibles sans flou derrière elles. */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .mobile-bottom-nav { background: rgba(18, 21, 27, .88); }
     }
     .mobile-bottom-nav.menu-open { display: none !important; }
 
@@ -1349,17 +1380,27 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
        window.toggleProfileMapFullscreen() dans profile.html. */
     #mobile-top-icons.above-fullscreen-overlay { z-index: 10001; }
 
-    /* Pastille rose pâle glissante sous l'onglet actif (demande du 08/10/2026, "une
-       pastille rose pâle glisse derrière l'icône choisie, avec un léger rebond") — reprend
-       le mécanisme de la maquette fournie (.stn-pill : translateX calculé en JS depuis
-       offsetLeft, rebond via cubic-bezier) posé ici sur la vraie nav. Voir mbnSetActive()
-       dans injectMobileBottomNav() (script.js) qui déplace/affiche cette pastille. */
+    /* Capsule glissante sous l'onglet actif (demande du 30/12/2026, verre sombre) :
+       remplace l'ancienne pastille rose pâle pleine par une capsule translucide blanche,
+       cohérente avec le verre sombre du bandeau — seule l'icône (blanche) indique
+       maintenant l'onglet, la capsule ne fait que la mettre en évidence. Transition
+       simplifiée en un fondu/glissé doux (le rebond cubic-bezier d'origine ne collait plus
+       à ce look plus sobre). Mécanisme inchangé par ailleurs : translateX calculé en JS
+       depuis offsetLeft, voir mbnSetActive() dans injectMobileBottomNav() (script.js), qui
+       lit pill.offsetWidth/tab.offsetWidth à l'exécution — s'adapte donc automatiquement
+       à la nouvelle largeur ci-dessous sans changement JS. */
     .mbn-pill {
-        position: absolute; top: 50%; left: 0; width: 40px; height: 40px; margin-top: -20px;
-        border-radius: 50%; background: #FCE7F1; pointer-events: none; opacity: 0;
-        transition: transform .42s cubic-bezier(.5,1.6,.4,1), opacity .25s;
+        position: absolute; top: 50%; left: 0; width: 64px; height: 52px; margin-top: -26px;
+        border-radius: 26px; background: rgba(255, 255, 255, .16); pointer-events: none; opacity: 0;
+        transition: transform .25s ease, opacity .25s ease;
     }
     .mbn-pill.mbn-pill-visible { opacity: 1; }
+    /* Pastilles de notification rouges DANS le bandeau (demande du 30/12/2026) : contour
+       sombre plutôt que blanc pour se détacher du verre sombre — aucune pastille n'y vit
+       actuellement (celle des messages est dans #mobile-top-icons, un composant séparé,
+       non concerné par ce changement), règle posée par anticipation/cohérence si une
+       pastille y apparaît un jour, sans toucher .notif-badge ailleurs sur le site. */
+    .mobile-bottom-nav .notif-badge { border: 1.5px solid #22252D; }
 
     /* BUG rapporté le 11/09/2026 : sur mobile, le bouton "Open in Google Maps" en bas
        de la fiche lieu (#sidebar-details, .tab-panel) reste caché derrière la nav du
@@ -1430,6 +1471,7 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
        haut) — même désalignement vertical déjà corrigé une fois pour .badges-fab-btn. */
     .visited-only-toggle-btn { bottom: 92px; }
     .badges-fab-btn { bottom: 140px; }
+    .leaflet-bottom.leaflet-right { bottom: 92px; }
     .tab-panel { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
     .loc-visitors-chevron-tab { bottom: calc(86px + env(safe-area-inset-bottom)); }
 }

@@ -22,7 +22,7 @@ window.updateAdConsent = function(granted) {
 if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(true);
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8732630128583920" crossorigin="anonymous"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <style>
 /* Ecran de chargement (demande du 07/10/2026, "affiche cet ecran de chargement que lors
    de l'ouverture du site") : le globe plein ecran (.stsl) ne s'affiche qu'une fois par
@@ -112,7 +112,7 @@ if (localStorage.getItem('cookiesAccepted') === 'true') window.updateAdConsent(t
      isolé plus tard dans la même visite soit à nouveau rattrapé une fois. Même correctif
      posé sur le <link> équivalent (style.css/welcome-style.css) de toutes les autres
      pages du site. -->
-<link rel="stylesheet" href="style.min.css?v=20261230-2" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
+<link rel="stylesheet" href="style.min.css?v=20261231" onload="try{sessionStorage.removeItem('cssReloadAttempted');}catch(e){}" onerror="try{if(!sessionStorage.getItem('cssReloadAttempted')){sessionStorage.setItem('cssReloadAttempted','1');location.reload();}}catch(e){}">
 <!-- Daily games (demande du 11/12/2026) : fichier CSS dédié, voir games.js — chargé
      seulement sur cette page (le bouton "jeu" n'existe que sur la carte). -->
 <link rel="stylesheet" href="games.min.css?v=20261221-2">
