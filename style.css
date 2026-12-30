@@ -870,7 +870,18 @@ body:not(.trip-not-owner) .non-owner-only { display: none !important; }
    tuiles (routes, ombres, contours restent lisibles). C'est beaucoup plus précis et
    prévisible que d'essayer de faire pivoter la couleur d'origine (sepia/hue-rotate),
    qui donnait un résultat trop imprévisible selon les zones de la carte. */
-.leaflet-tile-pane { filter: grayscale(100%) brightness(1.18); position: relative; }
+/* BUG corrigé (demande du 30/12/2026, "ajoute plus de contraste de couleur de la map,
+   entre l'océan et la terre") : brightness(1.18) poussait les deux valeurs de gris déjà
+   proches (océan/terre OSM n'ont qu'un écart de luminosité modeste à l'origine) encore
+   plus près de 255, où elles finissaient quasiment confondues une fois cramées vers le
+   blanc — exactement l'effet inverse d'un contraste. Remplacé par un brightness < 1 (pour
+   laisser de la marge avant d'atteindre le blanc) suivi d'un vrai contrast() qui écarte
+   les deux valeurs au lieu de les comprimer ensemble ; la teinte ::after juste en dessous
+   (mix-blend-mode:"color") n'est pas affectée, elle ne touche que teinte/saturation, pas
+   la luminosité d'où vient tout l'écart. Vérifié sur plusieurs niveaux de zoom (tuiles
+   OSM réelles) avant de choisir ces valeurs : assez pour distinguer nettement l'océan de
+   la terre, sans devenir criard ni perdre l'aspect pâle voulu. */
+.leaflet-tile-pane { filter: grayscale(100%) brightness(.88) contrast(1.5); position: relative; }
 .leaflet-tile-pane::after {
     content: '';
     position: absolute;
