@@ -32,6 +32,7 @@ on:
       - 'style.css'
       - 'welcome-style.css'
       - 'mei-onboarding.css'
+      - 'games.css'
       - 'scripts/minify.js'
   workflow_dispatch:
 
@@ -60,7 +61,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -- '*.min.js' '*.min.css'
+          # locations-data-light.js (demande du 30/12/2026, "améliore le temps de
+          # chargement du site") : seul fichier généré par ce script qui n'est PAS un
+          # .min.* — régénéré à partir de locations-data.js à chaque passage (voir
+          # generateLocationsLight() dans scripts/minify.js) mais jamais capté par le
+          # motif générique ci-dessous, d'où l'ajout explicite.
+          git add -- '*.min.js' '*.min.css' locations-data-light.js
           if git diff --cached --quiet; then
             echo "Aucun changement dans les fichiers minifiés."
           else
